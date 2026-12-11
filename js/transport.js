@@ -22,7 +22,7 @@ function lineGeom(l) {
   const stops = l.stops.map(bById).filter(Boolean);
   for (let i = 0; i < stops.length; i++) {
     const a = stops[i], b = stops[(i + 1) % stops.length];
-    const p = l.rail ? railPath(railAccess(a), railAccess(b)) : roadPath(accessTile(a), accessTile(b));
+    const p = l.kind === 'metro' ? { length: Math.max(1, Math.round(dist(bcx(a), bcy(a), bcx(b), bcy(b)))), pts: [[bcx(a), bcy(a)], [bcx(b), bcy(b)]] } : (l.rail ? railPath(railAccess(a), railAccess(b)) : roadPath(accessTile(a), accessTile(b)));
     if (!p) { ok = false; segs.push(null); continue; }
     segs.push(p); len += p.length;
   }
@@ -35,7 +35,7 @@ function lineCapacity(l) {
   const g = lineGeom(l); if (!g.ok) return 0;
   const n = activeBuses(l); if (!n) return 0;
   const loops = (gameDaySec() * (l.rail ? 9 : 6)) / g.len;
-  return n * (l.rail ? PASS_TRAIN_CAP : BUS_CAP) * Math.min(3, loops);
+  return n * (l.kind === 'metro' ? 400 : l.rail ? PASS_TRAIN_CAP : BUS_CAP) * Math.min(3, loops);
 }
 // distância ao longo da linha de stop i → stop j (sentido da linha)
 function rideLen(l, i, j) {
@@ -194,7 +194,7 @@ function drawLinesOverlay() {
   const z = cam.z;
   for (const l of G.lines) {
     const g = lineGeom(l); ctx.strokeStyle = hexA(l.color, 0.55); ctx.lineWidth = Math.max(2, z * 0.18);
-    for (const p of g.segs) { if (!p) continue; ctx.beginPath(); p.forEach((k, i) => { const [x, y] = w2s(k % MAP_W + 0.5, ((k / MAP_W) | 0) + 0.5); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    for (const p of g.segs) { if (!p) continue; ctx.beginPath(); if (p.pts) p.pts.forEach((pt, i) => { const [x, y] = w2s(pt[0], pt[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); else p.forEach((k, i) => { const [x, y] = w2s(k % MAP_W + 0.5, ((k / MAP_W) | 0) + 0.5); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
     ctx.lineWidth = 1;
   }
   for (const s of G.buildings) if (s.built && s.type === 'ponto') { const [x, y] = w2s(bcx(s), bcy(s)); ctx.strokeStyle = 'rgba(159,211,255,0.35)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(x, y, STOP_R * z, 0, 7); ctx.stroke(); ctx.setLineDash([]); }

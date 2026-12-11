@@ -111,10 +111,23 @@ function tutorialDay() {
 // ---------- river life: fishing, freight and passengers from built wharves ----------
 function boatsDay() {
   if (!s04on()) return;
-  const cais = G.buildings.filter(b => b.built && b.type === 'cais').length;
+  const caisB = G.buildings.filter(b => b.built && b.type === 'cais');
+  const cais = caisB.length;
   if (!cais) return;
   addRes('food', 1.5 * cais); // fishing boats land fish at the wharf silos
   G.res.money += 12 * cais; // freight and passenger tolls on the river
+  if (cais >= 2) { // barge shuttle: move food/diesel from the fuller wharf store to the emptier one
+    const [A, B] = caisB;
+    for (const k of ['food', 'diesel']) {
+      const qa = A.store[k] || 0, qb = B.store[k] || 0, diff = qa - qb;
+      if (Math.abs(diff) < 4) continue;
+      const src = diff > 0 ? A : B, dst = diff > 0 ? B : A;
+      const q = Math.min(Math.abs(diff) / 2, 8, B[dst.type].storage.cap - storeUsed(dst));
+      if (q <= 0.01) continue;
+      takeLocal(src, k, q); dst.store[k] = (dst.store[k] || 0) + q; RESRAW[k] = (RESRAW[k] || 0) + q;
+    }
+    if (rng() < 0.08) log('Barcaças entre os cais moveram comida e diesel pelo rio.', 'info');
+  }
   if (rng() < 0.1) log(`Barcaças do cais: pesca e frete fluvial renderam comida e ${12 * cais}₴ hoje.`, 'good');
 }
 function riverX04(y) { return 362 + 34 * Math.sin(y / 62) + 11 * Math.sin(y / 21 + 1.3); }
@@ -161,6 +174,30 @@ function heliDroneDay() {
   }
 }
 
+// ---------- JSON events (data/events.json, moddable): simple authored pool ----------
+function applyEvFx(fx) {
+  if (!fx) return;
+  for (const k in fx.res || {}) {
+    const d = fx.res[k];
+    if (k === 'money') G.res.money = Math.max(0, (G.res.money || 0) + d);
+    else if (d < 0) G.res[k] = Math.max(0, (G.res[k] || 0) + d);
+    else addRes(k, d);
+  }
+  if (fx.morale) G.soc.morale = clamp(G.soc.morale + fx.morale, 0, 100);
+  if (fx.health) G.soc.health = clamp(G.soc.health + fx.health, 0, 100);
+  if (fx.pop) G.pop.commoners = Math.max(0, G.pop.commoners + fx.pop);
+}
+function eventsJsonDay() {
+  if (!s04on() || G.activeEvent || !DATA.events) return;
+  const pop = totalPop();
+  const ids = Object.keys(DATA.events).filter(id => { const e = DATA.events[id]; return G.time >= (e.minDay || 0) && pop >= (e.minPop || 0) && G.time >= ((G.evCd || {})[id] || 0); });
+  if (!ids.length || rng() > 0.035) return;
+  const id = ids[(rng() * ids.length) | 0], e = DATA.events[id];
+  G.evCd = G.evCd || {}; G.evCd[id] = G.time + (e.cd || 40);
+  showEvent({ title: e.title, text: e.text, options: (e.options || []).map(o => ({ label: o.label, desc: o.desc, fx: () => applyEvFx(o.fx) })) });
+}
+
+registerSystem({ name: 'eventos_json04', phase: 'day', order: 64, fn: eventsJsonDay });
 registerSystem({ name: 'epidemia04', phase: 'day', order: 65, fn: epidemicDay });
 registerSystem({ name: 'gerentes04', phase: 'day', order: 66, fn: managersDay });
 registerSystem({ name: 'ruinas04', phase: 'day', order: 67, fn: ruinsDay });

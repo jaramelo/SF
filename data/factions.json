@@ -10,14 +10,16 @@
       "rha": 1.1,
       "ammo": 1.1,
       "concrete": 0.9,
-      "solvente": 1.2
+      "solvente": 1.2,
+      "briquete": 0.9
     },
     "buys": {
       "food": 1.5,
       "medicine": 1.3,
       "electronics": 1.2,
       "plastico": 1.4,
-      "borracha": 1.4
+      "borracha": 1.4,
+      "tecido": 1.3
     },
     "desc": "Siderúrgicas e tanques pesados antigos. Fome crônica (importa 80% da comida). Respeitam força."
   },
@@ -32,7 +34,8 @@
       "explosives": 1.2,
       "ammo": 1.2,
       "plastico": 1.1,
-      "borracha": 1.1
+      "borracha": 1.1,
+      "tecido": 1.1
     },
     "buys": {
       "narcotics": 1,
@@ -40,7 +43,8 @@
       "nafta": 1.3,
       "papel": 1.3,
       "goods": 1.2,
-      "defensivo": 1.2
+      "defensivo": 1.2,
+      "couro": 1.2
     },
     "desc": "Narco-oligarquia fluvial. Technicals, enxames de drones FPV, subornos. Tudo tem preço."
   },
@@ -57,7 +61,8 @@
       "vidro": 1,
       "papel": 1.1,
       "goods": 1.1,
-      "solvente": 1
+      "solvente": 1,
+      "ceramica": 1
     },
     "buys": {
       "steel": 1.2,
@@ -78,7 +83,8 @@
       "food": 0.9,
       "fertilizer": 1,
       "diesel": 1.1,
-      "racao": 0.9
+      "racao": 0.9,
+      "couro": 0.9
     },
     "buys": {
       "medicine": 1.4,

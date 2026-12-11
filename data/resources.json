@@ -128,5 +128,25 @@
     "name": "Insumo Farmacêutico (kg×10)",
     "short": "Fármaco",
     "price": 55
+  },
+  "couro": {
+    "name": "Couro Curtido (t)",
+    "short": "Couro",
+    "price": 28
+  },
+  "ceramica": {
+    "name": "Cerâmica e Telha (t)",
+    "short": "Cerâm.",
+    "price": 18
+  },
+  "briquete": {
+    "name": "Briquete de Carvão (t)",
+    "short": "Briq.",
+    "price": 15
+  },
+  "tecido": {
+    "name": "Tecido (t)",
+    "short": "Tecido",
+    "price": 24
   }
 }

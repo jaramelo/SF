@@ -10,7 +10,7 @@ const RAIL_COST = { steel: 0.4, concrete: 0.2 };
 const WAGON_CAP = 40, PASS_TRAIN_CAP = 300;
 const TRAIN_SPEED = 9; // tiles/s em via
 const TRAIN_DIESEL_PER_TILE = 0.0006;
-const FREIGHT_TRAIN_COST = { steel: 50, money: 900 }, PASS_TRAIN_COST = { steel: 40, money: 800 };
+const FREIGHT_TRAIN_COST = { steel: 50, money: 900 }, PASS_TRAIN_COST = { steel: 40, money: 800 }, METRO_TRAIN_COST = { steel: 30, money: 600 };
 
 function ensureRail() {
   if (!G.rail || G.rail.length !== MAP_W * MAP_H) G.rail = new Uint8Array(MAP_W * MAP_H);
@@ -80,7 +80,24 @@ function createRailLine(stationIds) {
   log(`${l.name} criada: ${st.length} estações, ${g.len} tiles de via.${cargo ? ' Defina no painel de cada estação o que o trem embarca ali.' : ''}`, 'good');
   return null;
 }
+function createMetroLine(stationIds) { // underground passenger line between metro stations (tunnelled, no rails needed)
+  const st = stationIds.map(bById).filter(Boolean);
+  if (st.length < 2) return 'Uma linha de metrô precisa de pelo menos 2 estações de metrô.';
+  if (st.some(s => s.type !== 'estacaoMetro')) return 'O metrô só para em Estações de Metrô.';
+  const l = { id: (G.nextLine = (G.nextLine || 0) + 1), name: 'Metrô ' + G.nextLine, color: LINE_COLORS[(G.nextLine + 5) % LINE_COLORS.length], stops: stationIds.slice(), rail: true, kind: 'metro', load: {}, load2: null, load3: null };
+  G.lines.push(l); l._geo = null;
+  if (!addTrain(l)) { G.lines = G.lines.filter(x => x !== l); return 'Sem recursos para o primeiro trem do metrô (30 t aço, 600₴).'; }
+  log(`${l.name} inaugurada: ${st.length} estações ligadas por túnel, trens elétricos de 400 lugares.`, 'good');
+  return null;
+}
 function addTrain(l) {
+  if (l.kind === 'metro') {
+    if (!canAfford(METRO_TRAIN_COST)) { log('Recursos insuficientes para o trem do metrô (30 t aço, 600₴).', 'bad'); return false; }
+    pay(METRO_TRAIN_COST);
+    const s0 = bById(l.stops[0]); const n = G.trains.filter(t => t.line === l.id).length;
+    G.trains.push({ id: (G.nextTrain = (G.nextTrain || 0) + 1), line: l.id, x: bcx(s0), y: bcy(s0), ang: 0, seg: (n + 1) % l.stops.length, path: null, pi: 0, wait: n * 3, cargo: {}, wagons: 0, trail: [], stalled: false, waitSig: 0, fuelAcc: 0, metro: true });
+    return true;
+  }
   const c = l.kind === 'pass' ? PASS_TRAIN_COST : FREIGHT_TRAIN_COST;
   if (!canAfford(c)) { log(`Recursos insuficientes para o trem (${c.steel} t aço, ${c.money}₴).`, 'bad'); return false; }
   pay(c);
@@ -127,9 +144,18 @@ function updateTrains(dt) {
     if (!l) { for (const k in t.cargo) addRes(k, t.cargo[k]); G.trains.splice(i, 1); continue; }
     if (l.stops.some(id => !bById(id))) { l.stops = l.stops.filter(id => bById(id)); l._geo = null; if (l.stops.length < 2) { G.lines = G.lines.filter(x => x !== l); log(`${l.name} desativada: estações destruídas.`, 'bad'); return; } t.seg = 0; t.path = null; }
     const g = lineGeom(l);
-    t.stalled = noDiesel || !g.ok;
+    t.stalled = l.kind === 'metro' ? !g.ok : (noDiesel || !g.ok); // metro trains are electric
     if (t.stalled) continue;
     if (t.wait > 0) { t.wait -= dt; continue; }
+    if (l.kind === 'metro') { // tunnelled: straight between stations, no rails/signals
+      const s = bById(l.stops[t.seg]);
+      if (!s) { t.seg = (t.seg + 1) % l.stops.length; continue; }
+      const dx = bcx(s) - t.x, dy = bcy(s) - t.y, d = Math.hypot(dx, dy);
+      const step = Math.min(civTps(90) * dt, 3);
+      if (d <= step + 0.3) { t.x = bcx(s); t.y = bcy(s); t.trail.unshift([t.x, t.y]); if (t.trail.length > 12) t.trail.length = 12; t.seg = (t.seg + 1) % l.stops.length; t.wait = gameHoursToRealSec(0.1); }
+      else { t.x += dx / d * step; t.y += dy / d * step; t.ang = Math.atan2(dy, dx); }
+      continue;
+    }
     if (!t.path) {
       const target = railAccess(bById(l.stops[t.seg]));
       const from = G.rail[truckTile(t)] ? truckTile(t) : target;
@@ -239,7 +265,7 @@ function drawTrains() {
       if (x < -30 || y < -30 || x > cv.width + 30 || y > cv.height + 30) return;
       ctx.save(); ctx.translate(x, y); ctx.rotate(c[2]);
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-L / 2 + 1, -W / 2 + 1, L, W);
-      ctx.fillStyle = i === 0 ? '#7a2e24' : (l && l.kind === 'pass' ? (l.color || '#4f7a8c') : '#5a5a52'); ctx.fillRect(-L / 2, -W / 2, L - 1, W);
+      ctx.fillStyle = i === 0 ? '#7a2e24' : (l && (l.kind === 'pass' || l.kind === 'metro') ? (l.color || '#4f7a8c') : '#5a5a52'); ctx.fillRect(-L / 2, -W / 2, L - 1, W);
       if (i === 0) { ctx.fillStyle = '#d99b26'; ctx.fillRect(L / 2 - 3, -W / 2, 2, W); }
       else if (l && l.kind === 'carga') { const f = Math.min(1, trainLoad(t) / Math.max(1, trainCap(t))); ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-L / 2 + 1, -W / 2 + 1, (L - 3) * f, W - 2); }
       ctx.restore();

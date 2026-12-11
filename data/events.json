@@ -1,0 +1,73 @@
+{
+  "caravanaMercadorias": {
+    "title": "Caravana de mercadorias dos Campos",
+    "text": "Tropeiros dos Campos do Sul oferecem um comboio de comida e couro em troca de diesel e dinheiro vivo. O preço é justo, mas atravessar as estradas custa escolta.",
+    "minDay": 12,
+    "minPop": 800,
+    "cd": 35,
+    "options": [
+      { "label": "Comprar o comboio", "desc": "−250₴ e 12 t de diesel; +35 t de comida e 8 t de couro.", "fx": { "res": { "money": -250, "diesel": -12, "food": 35, "couro": 8 } } },
+      { "label": "Trocar só comida", "desc": "−120₴; +18 t de comida.", "fx": { "res": { "money": -120, "food": 18 } } },
+      { "label": "Recusar e cobrar passagem", "desc": "+150₴ de pedágio; os tropeiros juram vingança nas estradas.", "fx": { "res": { "money": 150 }, "morale": -2 } }
+    ]
+  },
+  "circoPopular": {
+    "title": "Circo popular itinerante",
+    "text": "Uma trupe de saltimbancos pede licença para montar a tenda na praça do Palácio. Prometem acrobacias, teatro de rua e um mágico que, segundo eles, cospe fogo de verdade.",
+    "minDay": 20,
+    "minPop": 1200,
+    "cd": 45,
+    "options": [
+      { "label": "Patrocinar o espetáculo", "desc": "−200₴; moral e satisfação sobem por uma semana.", "fx": { "res": { "money": -200 }, "morale": 5 } },
+      { "label": "Cobrar ingresso", "desc": "+320₴ de bilheteria; o povo acha graça — por enquanto.", "fx": { "res": { "money": 320 }, "morale": 2 } },
+      { "label": "Proibir na praça", "desc": "A ordem pública agradece; a cultura, nem tanto.", "fx": { "morale": -3 } }
+    ]
+  },
+  "tecnicosHanse": {
+    "title": "Técnicos de Nova Hanse",
+    "text": "O Protetorado oferece dois técnicos de manutenção por um mês: calibram geradores, remendam redes e deixam as oficinas mais limpas. Pedem pagamento em moeda forte.",
+    "minDay": 25,
+    "minPop": 1500,
+    "cd": 50,
+    "options": [
+      { "label": "Contratar por 400₴", "desc": "Saúde e moral sobem com a cidade funcionando melhor.", "fx": { "res": { "money": -400 }, "health": 4, "morale": 2 } },
+      { "label": "Contratar só os geradores", "desc": "−180₴; saúde sobe um pouco.", "fx": { "res": { "money": -180 }, "health": 2 } },
+      { "label": "Recusar", "desc": "Nossa gente que se vire.", "fx": { "morale": -1 } }
+    ]
+  },
+  "chuvaDeCinzas": {
+    "title": "Chuva de cinzas da estepe",
+    "text": "O vento trouxe dias de cinza dos incêndios da estepe. Os bairros cobertos tossem; dizem que tapar as caixas d'água e ferver a água ajuda.",
+    "minDay": 15,
+    "minPop": 1000,
+    "cd": 40,
+    "options": [
+      { "label": "Distribuir água fervida", "desc": "−6 t de comida e 3 t de remédios; saúde protegida.", "fx": { "res": { "food": -6, "medicine": -3 }, "health": 3 } },
+      { "label": "Ignorar o aviso", "desc": "A cinza passa; a tosse fica.", "fx": { "health": -5, "morale": -3 } }
+    ]
+  },
+  "feiraLivre": {
+    "title": "Feira livre espontânea",
+    "text": "Vendedores montaram barracas sem licença ao redor do mercado. Há de tudo: verdura murcha, couro bom, remédio suspeito e tecido colorido.",
+    "minDay": 18,
+    "minPop": 900,
+    "cd": 38,
+    "options": [
+      { "label": "Legalizar e taxar", "desc": "+260₴ de impostos; bens e couro entram no estoque.", "fx": { "res": { "money": 260, "goods": 10, "couro": 4 } } },
+      { "label": "Tolerar sem taxa", "desc": "O povo compra barato; o mercado negro agradece.", "fx": { "res": { "goods": 6 }, "morale": 2 } },
+      { "label": "Desmontar à força", "desc": "Ordem restaurada; barracas queimam na praça.", "fx": { "morale": -4 } }
+    ]
+  },
+  "bibliotecaMovel": {
+    "title": "Biblioteca sobre rodas",
+    "text": "Uma kombi adaptada percorre os bairros com livros, manuais técnicos e jornais velhos. A tripulação pede papel, tinta e um canto para dormir.",
+    "minDay": 30,
+    "minPop": 1800,
+    "cd": 55,
+    "options": [
+      { "label": "Apoiar com papel e tinta", "desc": "−8 t de papel e 150₴; moral e saúde cultural sobem.", "fx": { "res": { "papel": -8, "money": -150 }, "morale": 4, "health": 1 } },
+      { "label": "Só emprestar o pátio", "desc": "Custo baixo; o povo lê mesmo assim.", "fx": { "morale": 2 } },
+      { "label": "Recusar", "desc": "Livros não enchem panela, diz o ministro.", "fx": { "morale": -2 } }
+    ]
+  }
+}

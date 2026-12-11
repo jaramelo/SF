@@ -47,7 +47,7 @@ Abrir `http://127.0.0.1:8791/index.html`. Evitar a porta 8765 se houver outro pr
 ```
 node tools/build-data.js
 ```
-Gera `js/data.bundle.js` (28 tabelas) e copia o frontend para `desktop/dist`.
+Gera `js/data.bundle.js` (29 tabelas) e copia o frontend para `desktop/dist`.
 
 ### Recompilar o executável
 ```
@@ -173,7 +173,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - Microrrayon existe no cenário inicial, mas **ainda não há ferramenta pronta de microrrayon** (roadmap).
 
 ### 7.2 Prédios e construção
-- **121 tipos de prédio** em `data/buildings.json`.
+- **129 tipos de prédio** em `data/buildings.json`.
 - Arte procedural em `js/art.js`: volumes, fachadas, janelas, telhados, chaminés, andaimes de obra, desgaste, abandono e danos.
 - Construção em etapas, com custo em materiais, mão de obra e tempo; modo planta permite planejar sem construir.
 - Prédios precisam de acesso viário; o Escritório de Distribuição despacha a frota.
@@ -204,7 +204,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - População agregada + personagens nomeados; o GDD prevê 50–150 mil habitantes no futuro.
 
 ### 7.6 Economia e orçamento
-- **26 recursos econômicos implementados:** dinheiro, comida, carvão, minério de ferro, petróleo cru, concreto, aço, RHA (aço laminado), ligas, diesel, nafta, explosivos, fertilizante, munição, eletrônicos, remédios, narcóticos, bens de consumo, plástico, vidro, papel, ração animal, borracha sintética, solvente, defensivo agrícola e insumo farmacêutico.
+- **30 recursos econômicos implementados:** dinheiro, comida, carvão, minério de ferro, petróleo cru, concreto, aço, RHA (aço laminado), ligas, diesel, nafta, explosivos, fertilizante, munição, eletrônicos, remédios, narcóticos, bens de consumo, plástico, vidro, papel, ração animal, borracha sintética, solvente, defensivo agrícola, insumo farmacêutico, couro, cerâmica, briquete e tecido.
 - Cadeias: minério → aço; carvão → coque → alto-forno; petróleo → diesel/nafta; química → fertilizante/explosivos; eletrônica; farmácia; agricultura.
 - O GDD previa 40+ produtos; a expansão da cadeia é roadmap.
 - Orçamento por classe/setor/departamento/distrito; impostos, subsídios, pensões, custeio de ruas, serviços e empresas.
@@ -262,7 +262,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 
 ## 10. Conteúdo, dados e mods
 
-- Conteúdo em `data/*.json` — **28 tabelas**: armorTypes, blocs, blueprints, buildCategories, buildings, chassis, economy, enemyBlueprints, engines, factions, infantry, lawDefaults, laws, modules, networks, regional, research, resourceBar, resources, roads, scenarios, seasons, sensors, services, society, stabilizers, turrets, weapons.
+- Conteúdo em `data/*.json` — **29 tabelas**: armorTypes, blocs, blueprints, buildCategories, buildings, chassis, economy, enemyBlueprints, engines, events, factions, infantry, lawDefaults, laws, modules, networks, regional, research, resourceBar, resources, roads, scenarios, seasons, sensors, services, society, stabilizers, turrets, weapons.
 - `tools/build-data.js` compila tudo em `js/data.bundle.js`; os aliases de `data.js` (B, RES, LAWS, etc.) apontam para `DATA`.
 - Mods em JSON na pasta `mods\` do executável; `applyRuntimeMods` mescla em `DATA` antes do jogo começar, com `$append` para listas e `load_order`.
 - Não há editor visual; mods são arquivos JSON com `meta` e `tables`.
@@ -328,7 +328,7 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 - Transporte público expandido (mais linhas, estações, integração).
 - Redes de utilidades lançadas automaticamente ao longo das ruas.
 - Poluição espacial, desastres naturais amplos e eventos em JSON.
-- 40+ produtos (hoje 26 recursos).
+- 40+ produtos (hoje 30 recursos).
 - Campanha com mais de um cenário e mais narrativa ramificada.
 - Ícone/instalador definitivo do executável.
 

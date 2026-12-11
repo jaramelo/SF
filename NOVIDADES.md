@@ -1,3 +1,12 @@
+# Update 0.57 — conteúdo que faltava (cadeias, eventos JSON, metrô, rio, instalador)
+
+- **4 cadeias novas (30 recursos, 129 prédios):** couro (Curtume → Artefatos de Couro), cerâmica (Olaria → Utilidades), briquete (Briquetagem → Caldeira a Briquete, calor distrital) e tecido (Tecelagem → Confecção). Todas com comércio regional e estoques próprios nas facções.
+- **Eventos editáveis em JSON:** nova tabela `data/events.json` (6 eventos autorais: caravana, circo, técnicos de Hanse, cinzas, feira livre, biblioteca móvel). Mods podem adicionar eventos só com JSON — efeitos são dados (`res`, `morale`, `health`, `pop`), sem código.
+- **Metrô funcional:** ferramenta “Linha de Metrô” entre Estações de Metrô, trens elétricos de 400 lugares em túnel direto (sem trilhos, sem diesel), integrados ao cálculo de deslocamento casa–trabalho.
+- **Rio funcional:** com 2+ cais, barcaças movem comida/diesel diariamente do cais mais cheio para o mais vazio, além da pesca e dos pedágios já existentes.
+- **Instalador:** bundle Tauri ligado (NSIS, categoria Game, textos PT, versão 0.57.0); `node tools/build-desktop.js --installer` gera o instalador quando o Tauri CLI está instalado.
+- **GitHub pronto:** repo local commitado, `.gitignore`, `README.md` e arquivo único (`tools/build-single.js` → `single/index.html`). Falta só o remote do seu GitHub + ativar o Pages.
+
 # Update 0.56 — refinamento e polimento
 
 - **Menu vivo:** cidade renderizando atrás do Novo Jogo, com deriva lenta de câmera e véu em gradiente radial.

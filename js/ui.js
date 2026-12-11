@@ -82,9 +82,10 @@ function renderBuildList() {
       <div class="bitem" data-tool="demolish"><b>Demolir</b><small>Devolve 30% dos materiais · também remove estradas</small></div>
       <div class="bitem" data-tool="line"><b>Linha de Ônibus</b><small>Clique nos pontos em ordem; clique de novo no primeiro para fechar. Exige uma Garagem. Esc cancela.</small></div>
       <div class="bitem" data-tool="railline"><b>Linha Ferroviária</b><small>Clique nas Estações em ordem e feche na primeira. Carga ou passageiros (não misture).</small></div>
+      <div class="bitem" data-tool="metrolinha"><b>Linha de Metrô</b><small>Clique nas Estações de Metrô em ordem e feche na primeira. Túnel direto, trens elétricos de 400 lugares.</small></div>
       <div class="bitem" data-tool="link"><b>Esteira / Duto</b><small>Clique no edifício de origem e depois no destino (máx. ${LINK_MAX} tiles, 0,6 t aço/tile, ${LINK_RATE} t/dia). Sem caminhões nem diesel.</small></div>
       <label class="chk"><input type="checkbox" id="chkContractor" ${UI.contractor ? 'checked' : ''}> Contratar empreiteira nômade (paga em moeda, 2× mais rápido, desvio de material)</label>`;
-    list.querySelectorAll('[data-tool]').forEach(el => el.onclick = () => { UI.placing = el.dataset.tool; UI.linkFrom = null; UI.lineDraft = (el.dataset.tool === 'line' || el.dataset.tool === 'railline') ? [] : null; if (el.dataset.tool === 'line') log('Linha: clique nos Pontos de Ônibus em ordem e feche no primeiro.', 'event'); if (el.dataset.tool === 'link') log('Esteira: clique no edifício de ORIGEM.', 'event'); });
+    list.querySelectorAll('[data-tool]').forEach(el => el.onclick = () => { UI.placing = el.dataset.tool; UI.linkFrom = null; UI.lineDraft = (el.dataset.tool === 'line' || el.dataset.tool === 'railline' || el.dataset.tool === 'metrolinha') ? [] : null; if (el.dataset.tool === 'line') log('Linha: clique nos Pontos de Ônibus em ordem e feche no primeiro.', 'event'); if (el.dataset.tool === 'link') log('Esteira: clique no edifício de ORIGEM.', 'event'); });
     $('chkContractor').onchange = e => { UI.contractor = e.target.checked; renderBuildList(); };
     list.insertAdjacentHTML('beforeend', planBarHTML()); bindCityList(list);
     return;

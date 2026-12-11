@@ -1,6 +1,7 @@
 // Gera o executável desktop (Tauri) do Soberania de Ferro.
 // Uso: node tools/build-desktop.js [--debug|--dev]
 //  Modelo distribuição (padrao): cargo release -> release/SoberaniaDeFerro/ (exe portatil para entregar)
+//  Modelo instalador (--installer): cargo tauri build --bundles nsis -> release/Instalador/ (requer tauri-cli)
 //  Modelo facilitador (--dev): sem cargo; copia o frontend atualizado para release/Dev/ (serve com python -m http.server)
 // 1) compila os dados (data/ + mods/ do projeto) em js/data.bundle.js
 // 2) copia index.html + js/ para desktop/dist
@@ -37,6 +38,17 @@ if (process.argv.includes('--dev')) { // facilitator model: refresh the playable
 }
 
 const tauriDir = path.join(root, 'desktop', 'src-tauri');
+if (process.argv.includes('--installer')) { // NSIS installer via tauri-cli (cargo install tauri-cli)
+  try { cp.execSync('cargo tauri --version', { cwd: tauriDir, stdio: 'inherit' }); }
+  catch (e) { console.error('\nTauri CLI nao encontrado. Instale com: cargo install tauri-cli --version "^2"'); process.exit(1); }
+  run('cargo tauri build --bundles nsis', tauriDir);
+  const bundleDir = path.join(tauriDir, 'target', 'release', 'bundle', 'nsis');
+  const out = path.join(root, 'release', 'Instalador');
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  for (const f of fs.readdirSync(bundleDir).filter(f => f.endsWith('.exe'))) fs.copyFileSync(path.join(bundleDir, f), path.join(out, f));
+  console.log(`\nPRONTO (instalador): ${out}`);
+  process.exit(0);
+}
 run(`cargo build ${debug ? '' : '--release'}`, tauriDir);
 
 const exe = path.join(tauriDir, 'target', debug ? 'debug' : 'release', 'soberania-de-ferro.exe');
