@@ -778,7 +778,7 @@ function dailyUpdate() {
   if (temp < -8) {
     const unheated = (1 - G.heatCov) * pop + Math.max(0, pop - G.cov.housingCap);
     const d = Math.floor(unheated * 0.035 * Math.min(2, (-8 - temp) / 10));
-    if (d) { deaths += d; G.dayStats.coldDeaths += d; log(`Frio de ${temp.toFixed(0)} °C: ${d} pessoas morreram congeladas em casas sem aquecimento.`, 'bad'); }
+    if (d) { deaths += d; G.dayStats.coldDeaths += d; G.hist.coldDeaths = (G.hist.coldDeaths || 0) + d; log(`Frio de ${temp.toFixed(0)} °C: ${d} pessoas morreram congeladas em casas sem aquecimento.`, 'bad'); }
   }
   const disease = (1 - waterR) * 0.004 + (1 - healthR) * 0.0015 + (s.health < 40 ? 0.002 : 0);
   const dd = Math.floor(pop * disease * (0.5 + rng()));

@@ -276,7 +276,7 @@ function unitPower(u) { const base = unitValue(u) * (1 + 0.15 * (u.vet || 0)); r
 function sendExpedition(unitIds, nodeId) {
   const n = rNode(nodeId);
   if (n.owner === 'player') return 'Este local já é seu (use para reforçar a guarnição no futuro).';
-  const units = unitIds.map(uById).filter(u => u && u.alive && u.side === 0);
+  const units = unitIds.map(u => uById(u && u.id !== undefined ? u.id : u)).filter(u => u && u.alive && u.side === 0);
   if (!units.length) return 'Selecione unidades no mapa da cidade antes de abrir o mapa regional.';
   if (n.owner && n.owner !== 'player' && !G.region.diplo[n.owner].war) declareWar(n.owner);
   for (const u of units) { u.alive = false; u.order = null; u.path = null; }
