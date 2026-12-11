@@ -173,7 +173,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - Microrrayon existe no cenário inicial, mas **ainda não há ferramenta pronta de microrrayon** (roadmap).
 
 ### 7.2 Prédios e construção
-- **150 tipos de prédio** em `data/buildings.json`.
+- **153 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis).
 - Arte procedural em `js/art.js`: volumes, fachadas, janelas, telhados, chaminés, andaimes de obra, desgaste, abandono e danos.
 - Construção em etapas, com custo em materiais, mão de obra e tempo; modo planta permite planejar sem construir.
 - Prédios precisam de acesso viário; o Escritório de Distribuição despacha a frota.
@@ -204,7 +204,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - População agregada + personagens nomeados; o GDD prevê 50–150 mil habitantes no futuro.
 
 ### 7.6 Economia e orçamento
-- **40 recursos econômicos implementados:** dinheiro, comida, carvão, minério de ferro, petróleo cru, concreto, aço, RHA (aço laminado), ligas, diesel, nafta, explosivos, fertilizante, munição, eletrônicos, remédios, narcóticos, bens de consumo, plástico, vidro, papel, ração animal, borracha sintética, solvente, defensivo agrícola, insumo farmacêutico, couro, cerâmica, briquete, tecido, óleo vegetal, conserva, papelão, isolante térmico, água potável, sal, ferramentas, baterias, fibra óptica e explosivo plástico.
+- **44 recursos econômicos implementados:** dinheiro, comida, carvão, minério de ferro, petróleo cru, concreto, aço, RHA (aço laminado), ligas, diesel, nafta, explosivos, fertilizante, munição, eletrônicos, remédios, narcóticos, bens de consumo, plástico, vidro, papel, ração animal, borracha sintética, solvente, defensivo agrícola, insumo farmacêutico, couro, cerâmica, briquete, tecido, óleo vegetal, conserva, papelão, isolante térmico, água potável, sal, ferramentas, baterias, fibra óptica, explosivo plástico, urânio e as 3 ogivas (tática/teatro/estratégica).
 - Cadeias: minério → aço; carvão → coque → alto-forno; petróleo → diesel/nafta; química → fertilizante/explosivos; eletrônica; farmácia; agricultura.
 - O GDD previa 40+ produtos; a expansão da cadeia é roadmap.
 - Orçamento por classe/setor/departamento/distrito; impostos, subsídios, pensões, custeio de ruas, serviços e empresas.
@@ -328,7 +328,7 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 - Transporte público expandido (mais linhas, estações, integração).
 - Redes de utilidades lançadas automaticamente ao longo das ruas.
 - Poluição espacial, desastres naturais amplos e eventos em JSON.
-- 40+ produtos (hoje 40 recursos).
+- 40+ produtos (hoje 44 recursos).
 - Campanha com mais de um cenário e mais narrativa ramificada.
 - Ícone/instalador definitivo do executável.
 

@@ -458,6 +458,36 @@
         ]
       },
       "desc": "Bateria ZU-23 e equipes MANPADS."
+    },
+    "fisicaNuclear": {
+      "name": "Física Nuclear",
+      "branch": "quimica",
+      "cost": 500,
+      "req": [
+        "explosivos",
+        "misseis"
+      ],
+      "unlocks": {
+        "buildings": [
+          "plantaNuclear",
+          "siloMissil"
+        ]
+      },
+      "desc": "Reatores, enriquecimento e a física da fissão: abre o programa nuclear."
+    },
+    "ogivas": {
+      "name": "Ogivas",
+      "branch": "armas",
+      "cost": 800,
+      "req": [
+        "fisicaNuclear"
+      ],
+      "unlocks": {
+        "buildings": [
+          "minaUranio"
+        ]
+      },
+      "desc": "Desenho de ogiva e mineração de urânio: teatro e estratégica ficam disponíveis."
     }
   },
   "_custo07": true

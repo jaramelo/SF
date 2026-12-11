@@ -37,6 +37,9 @@ function mpApply(cmd) {
     else if (cmd.k === 'trade') { if (cmd.owner === 1 && typeof p1Trade === 'function') p1Trade(cmd.fid, cmd.res, cmd.buy); else doTrade(cmd.fid, cmd.res, cmd.buy); }
     else if (cmd.k === 'pdiplo') { if (typeof applyPvpDiplo === 'function') applyPvpDiplo(cmd.kind); }
     else if (cmd.k === 'budget') { const B0 = cmd.owner === 1 && G.p1 ? G.p1.budget : ensureBudget(); const id = cmd.id, v = cmd.v; if (id[0] === 'c') B0.classTax[id.slice(1)] = v; else if (id[0] === 's') B0.sectorTax[id.slice(1)] = v; else if (id[0] === 'd') B0.dept[id.slice(1)] = v; else if (id[0] === 'x') B0.district[id.slice(1)] = v; }
+    else if (cmd.k === 'nukeAir') { if (typeof launchNukeAir === 'function') launchNukeAir(cmd.x, cmd.y, cmd.kind); }
+    else if (cmd.k === 'nukeSilo') { if (typeof launchNukeSilo === 'function') launchNukeSilo(cmd.x, cmd.y, cmd.kind, cmd.bid ? bById(cmd.bid) : null); }
+    else if (cmd.k === 'plant') { const u = uById(cmd.uid); if (u && typeof plantNuke === 'function') plantNuke(u, cmd.x, cmd.y, cmd.kind); }
   } catch (e) { console.error('mp apply', e); }
   mp.replaying = false;
 }

@@ -393,6 +393,28 @@ function diplomacyDay() { // treaty tribute: player pays the faction daily while
   }
 }
 registerSystem({ name: 'diplomacia04', phase: 'day', order: 60, fn: diplomacyDay });
+function falloutDay() {
+  if (G.empTiles && G.empTiles.length) { let ch = false; for (let i = G.empTiles.length - 1; i >= 0; i--) if (G.time >= G.empTiles[i].until) { G.nets.power[G.empTiles[i].i] = 1; G.empTiles.splice(i, 1); ch = true; } if (ch) { G.netVer++; log('A rede elétrica queimada pelo EMP foi restaurada (7 dias).', 'event'); } }
+  if (!G.fallout || !G.fallout.length) return;
+  for (let i = G.fallout.length - 1; i >= 0; i--) {
+    const f = G.fallout[i];
+    if (G.time > f.until) { G.fallout.splice(i, 1); continue; }
+    f.x += f.wx; f.y += f.wy; // plume drifts with the prevailing wind
+    for (const u of G.units) if (u.alive && u.kind === 'inf' && dist(u.x, u.y, f.x, f.y) < f.r) { const bb = inBuilding(u); if (!(bb && B[bb.type].bunker)) infCasualties(u, Math.max(1, Math.round(u.men * 0.02)), null); }
+    for (const b of G.buildings) if (b.built && dist(bcx(b), bcy(b), f.x, f.y) < f.r && B[b.type].housing) b.sat = Math.max(0, (b.sat || 50) - 5);
+  }
+}
+registerSystem({ name: 'fallout04', phase: 'day', order: 74, fn: falloutDay });
+function nukeAiDay() { // one-time retaliation ~30 days after your first detonation
+  if (!G.nukeFirstUseAt || G.nukeRetaliated || G.time < G.nukeFirstUseAt + 30 || rng() > 0.02) return;
+  const targets = G.buildings.filter(b => b.built && !(b.owner === 1) && B[b.type].housing);
+  if (!targets.length) return;
+  const t = targets[(rng() * targets.length) | 0];
+  G.nukeRetaliated = true;
+  log('Um silo rival lançou uma ogiva de TEATRO contra a sua cidade!', 'bad');
+  nukeDetonate(bcx(t), bcy(t), 'bombaTeatro', 1);
+}
+registerSystem({ name: 'nukeai04', phase: 'day', order: 75, fn: nukeAiDay });
 
 // ---------- urban espionage: named infiltrators, sabotage, counter-intelligence ----------
 function hireCitySpy() {

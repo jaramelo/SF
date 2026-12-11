@@ -28,8 +28,8 @@ const PAL = {
 // ---------------------------------------------------------------------
 // Terreno
 // ---------------------------------------------------------------------
-const T = { GRASS: 0, FOREST: 1, WATER: 2, COAL: 3, IRON: 4, OIL: 5, RUBBLE: 6, FIELD: 7 };
-const TERRAIN_NAME = ['Campo', 'Floresta', 'Rio', 'Jazida de Carvão', 'Jazida de Ferro', 'Poço/Xisto', 'Escombros', 'Lavoura'];
+const T = { GRASS: 0, FOREST: 1, WATER: 2, COAL: 3, IRON: 4, OIL: 5, RUBBLE: 6, FIELD: 7, URANIUM: 8 };
+const TERRAIN_NAME = ['Campo', 'Floresta', 'Rio', 'Jazida de Carvão', 'Jazida de Ferro', 'Poço/Xisto', 'Escombros', 'Lavoura', 'Urânio'];
 // custo de movimento por classe de locomoção
 const MOVE_COST = {
   inf:     [1.0, 1.4, Infinity, 1.0, 1.0, 1.0, 1.5, 1.1],

@@ -98,6 +98,7 @@ function genMap(seed, genOpts) {
   blob(150, 272, 7 * gDep, T.COAL, 1); blob(70, 410, 8 * gDep, T.COAL, 1); blob(300, 60, 6 * gDep, T.COAL, 1);
   blob(320, 330, 6 * gDep, T.IRON, 1); blob(90, 110, 7 * gDep, T.IRON, 1); blob(430, 440, 6 * gDep, T.IRON, 1);
   blob(440, 300, 6 * gDep, T.OIL, 1); blob(170, 440, 5 * gDep, T.OIL, 1); blob(60, 250, 6 * gDep, T.OIL, 1);
+  blob(430, 130, 6 * gDep, T.URANIUM, 1); blob(90, 430, 5 * gDep, T.URANIUM, 1);
   // ruínas antigas
   blob(212, 205, 9, T.RUBBLE, 0.6); blob(290, 290, 6, T.RUBBLE, 0.55); blob(130, 170, 8, T.RUBBLE, 0.55); blob(330, 200, 7, T.RUBBLE, 0.5); blob(200, 360, 7, T.RUBBLE, 0.5);
   // clareira urbana

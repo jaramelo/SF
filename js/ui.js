@@ -243,6 +243,7 @@ function buildingPanel(b) {
   if (d.barracks) h += `<h4>Recrutar</h4>` + recruitButtons();
   if (d.workshop) h += `<button data-act="shop" class="big">Abrir mesa CAD da Oficina</button>`;
   if (d.supply) h += `<p class="small dim">Reabastece diesel/munição e repara unidades num raio de ${d.supply} tiles.</p>`;
+  if (b.type === 'siloMissil') h += `<button data-act="nukeSilo">☢ Lançar ogiva do silo</button><div class="small dim">Estoque: T ${fmt(G.res.bombaTatica || 0)} · Teatro ${fmt(G.res.bombaTeatro || 0)} · Estratégica ${fmt(G.res.bombaEstrategica || 0)}</div>`;
   if (d.airfield) { const as = (typeof airStatus === 'function') ? airStatus() : null; h += `<div class="kv"><span>Força aérea</span><b>${as ? as.free + '/' + as.planes + ' aviões (' + as.hangars + ' hangares)' : '—'}</b></div><button data-act="patrol">${b.patrol ? '✔ Patrulha aérea: ligada' : 'Patrulha aérea: desligada'}</button><div class="small dim">Patrulha ligada ataca invasões sozinha a cada 4 dias, consumindo diesel/explosivos da cidade.</div>`; }
   if (b.type === 'cais') h += `<button data-act="boatTroops">⛵ Embarcar esquadrão próximo para outro cais</button><div class="small dim">Transporte fluvial armado: leva o esquadrão de infantaria mais perto até o cais mais distante (risco de emboscada no rio).</div>`;
   h += queuesHTML() + '</div>';
@@ -404,6 +405,7 @@ function sideAction(a) {
     case 'direct': if (sel[0]) enterDirect(sel[0]); break;
     case 'patrol': if (G.selB) { G.selB.patrol = !G.selB.patrol; log(`Patrulha aérea ${G.selB.patrol ? 'ligada' : 'desligada'} neste aeródromo.`, 'event'); updateSide(); } break;
     case 'boatTroops': if (G.selB && typeof boatTransfer === 'function') boatTransfer(G.selB); break;
+    case 'nukeSilo': if (G.selB) { UI.nukeSilo = { bid: G.selB.id }; log('Lançamento do silo: clique no alvo no mapa.', 'warn'); } break;
     case 'smoke': for (const u of sel) if (u.kind === 'veh') popSmoke(u); break;
     case 'silent': for (const u of sel) if (u.kind === 'veh' && ENGINES[u.bp.engine].silent) { u.silent = !u.silent; if (u.silent && u.battery < 3) { u.silent = false; log('Baterias insuficientes para o modo silencioso.', 'bad'); } } break;
     case 'jam': for (const u of sel) if (u.kind === 'veh' && u.bp.mods.jammer) u.jamOn = !u.jamOn; break;

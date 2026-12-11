@@ -24,7 +24,8 @@
     "acc": 0.3,
     "morale": 65,
     "rpg": 1,
-    "desc": "Usam cobertura, suprimem e emboscam blindados com RPG."
+    "desc": "Usam cobertura, suprimem e emboscam blindados com RPG.",
+    "medic": true
   },
   "atgm": {
     "name": "Equipe ATGM (Konkurs)",
@@ -38,7 +39,8 @@
     "acc": 0.3,
     "morale": 60,
     "atgm": true,
-    "desc": "Mísseis guiados a 3 km. Vulneráveis a fumaça."
+    "desc": "Mísseis guiados a 3 km. Vulneráveis a fumaça.",
+    "medic": true
   },
   "exo": {
     "name": "Exoesqueletos EXO-4 \"Quebra-Muro\"",
@@ -52,7 +54,8 @@
     "acc": 0.38,
     "morale": 75,
     "exo": true,
-    "desc": "Metralhadora 12,7 mm e cerâmica frontal; entram em fábricas e túneis."
+    "desc": "Metralhadora 12,7 mm e cerâmica frontal; entram em fábricas e túneis.",
+    "medic": true
   },
   "fpv": {
     "name": "Operadores de Drones FPV",

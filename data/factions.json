@@ -12,7 +12,8 @@
       "concrete": 0.9,
       "solvente": 1.2,
       "briquete": 0.9,
-      "isolante": 1.1
+      "isolante": 1.1,
+      "uranio": 1.2
     },
     "buys": {
       "food": 1.5,

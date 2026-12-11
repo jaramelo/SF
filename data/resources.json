@@ -198,5 +198,25 @@
     "name": "Explosivo Plástico (kg×10)",
     "short": "C-4",
     "price": 60
+  },
+  "uranio": {
+    "name": "Urânio (t)",
+    "short": "Urânio",
+    "price": 120
+  },
+  "bombaTatica": {
+    "name": "Ogiva Tática (un)",
+    "short": "Nuke-T",
+    "price": 5000
+  },
+  "bombaTeatro": {
+    "name": "Ogiva de Teatro (un)",
+    "short": "Nuke-Tt",
+    "price": 20000
+  },
+  "bombaEstrategica": {
+    "name": "Ogiva Estratégica (un)",
+    "short": "Nuke-E",
+    "price": 80000
   }
 }

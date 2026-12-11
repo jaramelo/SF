@@ -244,6 +244,7 @@ function inCover(u) {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inb(x + dx, y + dy) && G.bgrid[idx(x + dx, y + dy)]) return true;
   return false;
 }
+function inBuilding(u) { const x = Math.floor(u.x), y = Math.floor(u.y); if (!inb(x, y)) return null; const id = G.bgrid[idx(x, y)]; return id ? BIDX.get(id) : null; }
 function unitSight(u) {
   const n = nightLevel();
   if (u.kind === 'veh') {
@@ -255,7 +256,7 @@ function unitSight(u) {
     return r;
   }
   const day = 1500, night = u.nvg ? 700 : 150;
-  return mToTiles(day * (1 - n) + night * n) * (G.rain ? 0.8 : 1);
+  return mToTiles(day * (1 - n) + night * n) * (G.rain ? 0.8 : 1) * (inBuilding(u) ? 1.3 : 1); // rooftop vision when garrisoned
 }
 function isThermal(u) { return u.kind === 'veh' && u.st.thermal && u.comp.sens > 0.3 && u.battery > 0; }
 function detectMult(target, observerThermal) {
@@ -275,6 +276,7 @@ function canSee(o, t, oSight) {
   const r = (oSight || unitSight(o)) * detectMult(t, isThermal(o));
   const d = dist(o.x, o.y, t.x, t.y);
   if (d > r) return false;
+  if (t.silent && d > 6 && !observerThermal) return false; // silent assault: invisible beyond ~100 m without thermal
   return !smokeBlocks(o.x, o.y, t.x, t.y) && !losBlocked(o.x, o.y, t.x, t.y);
 }
 
@@ -321,7 +323,7 @@ function computeVisibility() {
       const o = list[i];
       const r = o.sight * detectMult(u, o.thermal);
       const dx = o.x - u.x, dy = o.y - u.y;
-      if (dx * dx + dy * dy <= r * r && !smokeBlocks(o.x, o.y, u.x, u.y) && !losBlocked(o.x, o.y, u.x, u.y)) seen = true;
+      if (dx * dx + dy * dy <= r * r && !smokeBlocks(o.x, o.y, u.x, u.y) && !losBlocked(o.x, o.y, u.x, u.y) && !(u.silent && Math.sqrt(dx * dx + dy * dy) > 6 && !o.thermal)) seen = true;
     }
     if (u.side === 1) u.seen0 = seen; else u.seen1 = seen;
   }
@@ -416,6 +418,8 @@ function penetrate(t, ammo, over, opts) {
 
 function infCasualties(u, k, attacker) {
   if (!u.alive || k <= 0) return;
+  if (INF[u.type] && INF[u.type].medic) k = Math.round(k * 0.85); // squad medic saves some of the hit
+  if (k <= 0) return;
   k = Math.min(u.men, k);
   u.men -= k;
   u.morale -= k * 7 * (u.fanatic ? 0.3 : 1);
@@ -435,7 +439,7 @@ function spawnExplosion(x, y, r, ammo, side, attacker) {
     const d = dist(u.x, u.y, x, y); if (d > r) continue;
     const fall = 1 - d / r;
     if (u.kind === 'inf') {
-      let k = ammo.inf * fall * (inCover(u) && !ammo.thermo ? 0.5 * fortMul(u) : 1) * (u.exo ? 0.5 : 1);
+      let k = ammo.inf * fall * (inCover(u) && !ammo.thermo ? (inBuilding(u) ? 0.35 : 0.5) * fortMul(u) : 1) * (u.exo ? 0.5 : 1);
       k = Math.floor(k + rng());
       u.supp = Math.min(100, u.supp + 60 * fall);
       infCasualties(u, k, attacker);
@@ -459,7 +463,7 @@ function spawnExplosion(x, y, r, ammo, side, attacker) {
 
 // ---------- Disparo ----------
 function sizeFactor(t) {
-  if (t.kind === 'inf') return 0.55 * (inCover(t) ? 0.65 * fortMul(t) : 1);
+  if (t.kind === 'inf') return 0.55 * (inCover(t) ? (inBuilding(t) ? 0.5 : 0.65) * fortMul(t) : 1);
   if (t.kind === 'bld') return 1.6;
   if (t.cls === 'perna') return 1.3;
   if (t.cls === 'roda') return 0.9;
@@ -475,6 +479,7 @@ function hitChance(s, w, wd, t, d) {
     if (s.comp.sens < 0.5) p *= 0.7;
   }
   p *= 1 + 0.08 * s.vet;
+  if (typeof UI !== 'undefined' && s.side === 0 && UI.formation === 'linha') p *= 1.15;
   p *= sizeFactor(t);
   if (G.rain) p *= 0.9;
   return clamp(p, 0.03, 0.97);
@@ -538,7 +543,12 @@ function fireWeapon(s, w, t, tx, ty, precise) {
   const ex = hit ? tpx + rnd(-0.15, 0.15) : tpx + rnd(-1.2, 1.2), ey = hit ? tpy + rnd(-0.15, 0.15) : tpy + rnd(-1.2, 1.2);
   fxTracer(sx, sy, ex, ey, ammo.kind === 'he' ? '#ffb070' : (wd.mag > 50 ? '#ffd27a' : '#fff3c0'), wd.mag > 50 ? 0.08 : 0.15);
   if (ammo.fire) fxTracer(sx, sy, ex, ey, '#ff6a00', 0.3);
-  if (!hit) { if (ammo.blast > 0) spawnExplosion(ex, ey, ammo.blast * 0.8, ammo, s.side, s); return; }
+  if (!hit) {
+    // stray round: a miss can still hit a friendly standing at the beaten zone
+    const ally = G.units.find(a2 => a2.alive && a2.side === s.side && a2 !== s && a2 !== t && dist(a2.x, a2.y, ex, ey) < 1.2);
+    if (ally) { if (ally.kind === 'inf') { infCasualties(ally, 1, s); fxText(ally.x, ally.y - 0.6, 'FOGO AMIGO', '#ffb3a0'); } else if (ally.kind === 'veh') armorHit(ally, sx, sy, ammo, d); }
+    if (ammo.blast > 0) spawnExplosion(ex, ey, ammo.blast * 0.8, ammo, s.side, s); return;
+  }
   if (t.kind === 'inf') {
     let k = ammo.inf * rnd(0.6, 1.4) * (t.exo ? 0.5 : 1);
     if (ammo.blast > 0) { spawnExplosion(ex, ey, ammo.blast, ammo, s.side, s); return; }
@@ -793,7 +803,7 @@ function spawnAircraft(type, side, edge, opts) {
   G.aircraft = G.aircraft || [];
   const A = AIR[type], o = opts || {};
   const home = o.home || edgeXY(edge || 'N');
-  const a = { id: (G.nextAir = (G.nextAir || 0) + 1), type, side, x: home[0], y: home[1], ang: 0, hp: A.hp, maxHp: A.hp, state: o.delay ? 'wait' : 'in', wait: o.delay || 0, home, tx: o.tx, ty: o.ty, ammo: A.ammo || 0, bombs: A.bombs || 0, flares: A.flares, cd: 0, t: 0, raid: o.raid || null, faction: o.faction || null, dead: false, gone: false };
+  const a = { id: (G.nextAir = (G.nextAir || 0) + 1), type, side, x: home[0], y: home[1], ang: 0, hp: A.hp, maxHp: A.hp, state: o.delay ? 'wait' : 'in', wait: o.delay || 0, home, tx: o.tx, ty: o.ty, ammo: A.ammo || 0, bombs: A.bombs || 0, nuke: o.nuke || null, flares: A.flares, cd: 0, t: 0, raid: o.raid || null, faction: o.faction || null, dead: false, gone: false };
   G.aircraft.push(a);
   return a;
 }
@@ -844,7 +854,8 @@ function updateAir(dt) {
       // jato: passagem única; bombas sobre o alvo, depois segue reto e volta para casa
       a.ang = Math.atan2(dy, dx); const st = Math.min(d, A.speed * dt); a.x += dx / d * st; a.y += dy / d * st;
       if (a.state === 'in' && d < 1.5) {
-        for (let i = 0; i < a.bombs; i++) {
+        if (a.nuke) { nukeDetonate(tx, ty, a.nuke, a.side); a.nuke = null; }
+        else for (let i = 0; i < a.bombs; i++) {
           const bx = tx + rnd(-2.2, 2.2), by = ty + rnd(-2.2, 2.2);
           G.shells.push({ x0: a.x, y0: a.y, tx: bx, ty: by, t: -i * 0.12, flight: 0.6, ammo: { kind: 'he', pen: 60, inf: 6, blast: 3.2, bld: 300 }, side: a.side, sid: 0 });
         }
@@ -927,6 +938,107 @@ function replacePlane() {
   pay(c); G.air.lost--; log('Novo Su-25 entregue ao aeródromo.', 'good'); return null;
 }
 
+// ---------- Nuclear weapons (3 yields, 3 delivery modes) ----------
+const NUKE_TYPES = {
+  bombaTatica: { r: 16, falloutDays: 10, emp: false, label: 'Tática (0,3 kt)' },
+  bombaTeatro: { r: 40, falloutDays: 30, emp: true, label: 'Teatro (2 kt)' },
+  bombaEstrategica: { r: 90, falloutDays: 9999, emp: true, label: 'Estratégica (15 kt)' },
+};
+function nukeStock(type) { let n = Math.floor(G.res[type] || 0); for (const b of G.buildings) if (b.type === 'plantaNuclear') n += Math.floor(b.store[type] || 0); return n; }
+function nukeTake(type) { // consume from plant stores first, then the city stockpile
+  let need = 1;
+  for (const b of G.buildings) { if (!need) break; if (b.type !== 'plantaNuclear') continue; const t = Math.min(need, Math.floor(b.store[type] || 0)); b.store[type] -= t; need -= t; }
+  if (need > 0) G.res[type] -= need;
+}
+function nukeTake(type) { // consume from plant stores first, then the city stockpile
+  let need = 1;
+  for (const b of G.buildings) { if (!need) break; if (b.type !== 'plantaNuclear') continue; const t = Math.min(need, Math.floor(b.store[type] || 0)); b.store[type] -= t; need -= t; }
+  if (need > 0) G.res[type] -= need;
+}
+function nukeBest() { return nukeStock('bombaEstrategica') > 0 ? 'bombaEstrategica' : nukeStock('bombaTeatro') > 0 ? 'bombaTeatro' : nukeStock('bombaTatica') > 0 ? 'bombaTatica' : null; }
+function nukeDetonate(x, y, kind, side) {
+  const N = NUKE_TYPES[kind]; if (!N) return;
+  const ex = x + rnd(-N.r * 0.15, N.r * 0.15), ey = y + rnd(-N.r * 0.15, N.r * 0.15); // dispersion grows with yield
+  G.fx.push({ type: 'nuke', x: ex, y: ey, r: N.r, t: 0, life: 6, color: '#ffb070' });
+  if (side === 0 && !G.nukeFirstUseAt) G.nukeFirstUseAt = G.time;
+  log(`DETONAÇÃO NUCLEAR (${N.label}) em ${Math.round(ex * TILE_M)} m — cogumelo sobre o alvo.`, 'bad');
+  if (typeof uiAlert === 'function') uiAlert('☢ DETONAÇÃO NUCLEAR');
+  for (const u of G.units.slice()) {
+    if (!u.alive || u.kind === 'drone') continue;
+    const d = dist(u.x, u.y, ex, ey);
+    if (u.kind === 'inf') {
+      const b = inBuilding(u);
+      if (b && B[b.type].bunker) continue; // deep shelter survives
+      if (d < N.r) infCasualties(u, u.men, null);
+      else if (d < N.r * 1.6 && rng() < 0.5) infCasualties(u, Math.ceil(u.men * 0.4), null);
+    } else if (u.kind === 'veh' && d < N.r) {
+      armorHit(u, ex, ey, { kind: 'he', pen: 9999, inf: 0, blast: 1, bld: 999 }, 1, { top: true });
+      if (u.alive && d < N.r * 0.5) killUnit(u, false, true);
+    }
+  }
+  const x0 = Math.floor(ex - N.r), x1 = Math.ceil(ex + N.r), y0 = Math.floor(ey - N.r), y1 = Math.ceil(ey + N.r);
+  const hit = new Set();
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    if (!inb(tx, ty)) continue;
+    const b = buildingAt(tx, ty); if (!b || hit.has(b)) continue;
+    const d = dist(tx + 0.5, ty + 0.5, ex, ey); if (d > N.r) continue;
+    hit.add(b);
+    if (B[b.type].bunker || B[b.type].levee) damageBuilding(b, b.maxHp * 0.5, side);
+    else damageBuilding(b, 99999, side);
+  }
+  if (N.emp) { // grid dies inside the radius for 7 days; vehicle electronics fry
+    for (let ty = Math.floor(ey - N.r * 1.2); ty <= Math.ceil(ey + N.r * 1.2); ty++) for (let tx = Math.floor(ex - N.r * 1.2); tx <= Math.ceil(ex + N.r * 1.2); tx++) {
+      if (!inb(tx, ty)) continue;
+      if (dist(tx + 0.5, ty + 0.5, ex, ey) <= N.r * 1.2) { const ii = idx(tx, ty); if (G.nets.power[ii]) { G.nets.power[ii] = 0; (G.empTiles = G.empTiles || []).push({ i: ii, until: G.time + 7 }); } }
+    }
+    G.netVer++;
+    for (const u of G.units) if (u.alive && u.kind === 'veh' && dist(u.x, u.y, ex, ey) <= N.r * 1.2) { u.battery = 0; u.comp.sens = 0; }
+    log('EMP: a rede elétrica queimou num raio largo — reconstrua as linhas destruídas.', 'bad');
+  }
+  G.fallout = G.fallout || [];
+  G.fallout.push({ x: ex, y: ey, r: N.r * 1.4, until: G.time + N.falloutDays, wx: 2, wy: 0.5, kind });
+  G.soc.morale = clamp(G.soc.morale - 8, 0, 100);
+}
+function launchNukeAir(x, y, kind) {
+  kind = kind || nukeBest();
+  if (typeof G !== 'undefined' && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function') { mpRecord({ k: 'nukeAir', x, y, kind }); return null; }
+  if (!kind) return 'Sem ogiva nuclear em estoque.';
+  if (nukeStock(kind) < 1) return 'Sem ogiva ' + NUKE_TYPES[kind].label + ' em estoque.';
+  const s = airStatus();
+  if (!s.fields.length) return 'Construa um Aeródromo de Campanha (aba Militar).';
+  if (s.free <= 0) return 'Todos os aviões estão em missão.';
+  if (!s.ready) return 'A tripulação ainda está rearmando o avião.';
+  nukeTake(kind);
+  const f = s.fields[0];
+  spawnAircraft('jato', 0, null, { home: [bcx(f), bcy(f)], tx: x, ty: y, nuke: kind });
+  G.air.out = (G.air.out || 0) + 1;
+  log(`Bombardeiro nuclear (${NUKE_TYPES[kind].label}) a caminho do alvo. Abata-o antes da soltura!`, 'bad');
+  return null;
+}
+function launchNukeSilo(x, y, kind, siloB) {
+  kind = kind || nukeBest();
+  if (typeof G !== 'undefined' && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function') { mpRecord({ k: 'nukeSilo', x, y, kind, bid: siloB && siloB.id }); return null; }
+  if (!kind) return 'Sem ogiva nuclear em estoque.';
+  if (nukeStock(kind) < 1) return 'Sem ogiva em estoque.';
+  const silo = siloB || G.buildings.find(b => b.built && b.type === 'siloMissil');
+  if (!silo) return 'Construa um Silo de Mísseis (aba Militar).';
+  nukeTake(kind);
+  G.missiles.push({ x: bcx(silo), y: bcy(silo), tid: null, tx: x, ty: y, speed: 14, ammo: { kind: 'he', pen: 999, inf: 0, blast: 0, bld: 0 }, side: 0, sid: 0, life: 60, nuke: kind });
+  log(`Lançamento de míssil com ogiva ${NUKE_TYPES[kind].label} a partir do silo.`, 'bad');
+  return null;
+}
+function plantNuke(squad, x, y, kind) {
+  kind = kind || nukeBest();
+  if (typeof G !== 'undefined' && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function') { mpRecord({ k: 'plant', uid: squad.id, x, y, kind }); return null; }
+  if (!kind) return 'Sem ogiva nuclear em estoque.';
+  if (nukeStock(kind) < 1) return 'Sem ogiva em estoque.';
+  nukeTake(kind);
+  squad.plantNuke = { x, y, kind, t: 10 };
+  squad.path = findPath(squad, x, y); squad.pathI = 0; squad.order = { type: 'move', x, y };
+  log(`${squad.name}: levando a ogiva ${NUKE_TYPES[kind].label} ao alvo — 10 s para detonar no ponto.`, 'warn');
+  return null;
+}
+
 // ---------- IA / comportamento por unidade ----------
 let _foeCache = null, _foeAt = 0;
 function enemiesOf(u) { // per-side lists cached per sim-time quantum (deterministic: never wall-clock, lockstep-safe)
@@ -954,6 +1066,7 @@ function think(u) {
     const d = dist(u.x, u.y, e.x, e.y);
     if (d > Math.max(maxR, 3) * 1.05) continue;
     if (d > sight * detectMult(e, isThermal(u)) && !(u.kind === 'inf' && d < 3)) continue;
+    if (e.silent && d > 6 && !isThermal(u)) continue; // silent assault stays unseen past ~100 m
     let score = d;
     if (u.kind === 'veh') { const anyAT = u.weapons.some(w => weaponSuits(WEAPONS[w.id], e)); if (!anyAT) score += 50; }
     if (u.side === 1) score -= (e.kind === 'veh' ? 1 - e.hp / e.maxHp : e.kind === 'inf' ? 1 - e.men / e.maxMen : 0) * 4; // concentra fogo
@@ -1012,9 +1125,12 @@ function thinkEnemy(u, best) {
   }
   if (r.retreat || u.fallback || (u.kind === 'inf' && u.morale < 25)) {
     if (u.kind === 'inf' && u.morale < 25 && !r.retreat) {
-      // rendição se cercado por forças do jogador
+      // rendição se cercado por forças do jogador (fanáticos nunca rendem)
       const near = G.units.some(p => p.alive && p.side === 0 && dist(p.x, p.y, u.x, u.y) < 5);
-      if (near && rng() < 0.5 && !u.fanatic) { G.pop.prisoners += u.men; log(`${u.men} combatentes de ${FACTIONS[u.faction].short} se renderam: prisioneiros de guerra.`, 'event'); u.alive = false; u.gone = true; r.lost += unitValue(u); return; }
+      const quad = [0, 0, 0, 0];
+      for (const p of G.units) if (p.alive && p.side === 0 && dist(p.x, p.y, u.x, u.y) < 8) quad[(p.x >= u.x ? 1 : 0) + (p.y >= u.y ? 2 : 0)] = 1;
+      const encircled = quad.filter(Boolean).length >= 3;
+      if ((near || encircled) && rng() < (encircled ? 0.3 : 0.5) && !u.fanatic) { G.pop.prisoners += u.men; log(`${u.men} combatentes de ${FACTIONS[u.faction].short} se renderam: prisioneiros de guerra.`, 'event'); u.alive = false; u.gone = true; r.lost += unitValue(u); return; }
     }
     if (!u.retreating) {
       u.retreating = true;
@@ -1102,6 +1218,7 @@ function moveUnit(u, dt) {
   const dx = px - u.x, dy = py - u.y, d = Math.sqrt(dx * dx + dy * dy);
   if (d < 0.25) { u.pathI++; return; }
   let spd = terrainSpeed(u);
+  if (u.side === 0 && typeof UI !== 'undefined' && UI.formation === 'coluna') spd *= 1.1;
   if (u.kind === 'veh') {
     spd *= 0.3 + 0.7 * u.comp.mob;
     spd *= u.comp.eng > 0 ? 0.5 + 0.5 * u.comp.eng : 0.25;
@@ -1113,6 +1230,7 @@ function moveUnit(u, dt) {
     else u.ang = want;
     const ch = CHASSIS[u.bp.chassis], en = ENGINES[u.bp.engine];
     if (!u.silent) u.fuel -= u.st.fuelLph * COMBAT_H_PER_SEC * dt;
+    if (u.fuel <= 0 && u.crew > 0 && !u.abandoned) { u.abandoned = true; if (u.side === 0) { G.pop.wounded += u.crew; log(`${u.name}: sem combustível — tripulação abandonou o veículo (vira destroço).`, 'warn'); } killUnit(u, true); return; }
     u.wear += dt * (ch.hydraulic || u.bp.engine === 'turbina' ? 0.45 : 0.12) * (u.st.load > 1 ? 2 : 1);
     if (u.cls === 'perna') u.legPhase += spd * dt * 6;
   } else { u.ang = Math.atan2(dy, dx); if (u.supp > 65) spd *= 0.35; }
@@ -1150,8 +1268,9 @@ function updateUnit(u, dt) {
     // quebras por desgaste (MTBF)
     if (u.wear > 100 && rng() < 0.004 * dt * 10) { u.comp.mob = Math.min(u.comp.mob, 0.3); u.wear = 60; if (u.side === 0) log(`${u.name}: bomba hidráulica/transmissão quebrou por falta de manutenção.`, 'bad'); }
   } else if (u.kind === 'inf') {
+    if (u.plantNuke) { const pn = u.plantNuke; if (dist(u.x, u.y, pn.x, pn.y) < 1.5) { pn.t -= dt; if (pn.t <= 0) { u.plantNuke = null; nukeDetonate(pn.x, pn.y, pn.kind, u.side); infCasualties(u, u.men, null); } } }
     u.supp = Math.max(0, u.supp - 14 * dt);
-    if (u.morale < 100) u.morale = Math.min(INF[u.type].morale + (u.fanatic ? 40 : 0), u.morale + 0.6 * dt);
+    if (u.morale < 100) u.morale = Math.min(INF[u.type].morale + (u.fanatic ? 40 : 0) + (u.side === 0 && typeof UI !== 'undefined' && UI.formation === 'cunha' ? 8 : 0), u.morale + 0.6 * dt);
     if (u.side === 0 && u.morale < 25 && !u.routed) { u.routed = true; log(`${u.name} entrou em pânico e correu para cobertura!`, 'bad'); let covB = null, covD = 45; for (const b of G.buildings) { if (!b.built || B[b.type].road) continue; const dd = dist(u.x, u.y, bcx(b), bcy(b)); if (dd < covD) { covD = dd; covB = b; } } const pref = G.buildings.find(b => b.type === 'prefeitura'); const dst = covB || pref; if (dst) { u.path = findPath(u, bcx(dst), bcy(dst)); u.pathI = 0; u.order = { type: 'move' }; } }
     if (u.routed && u.morale > 35) u.routed = false;
     if (u.penal && u.morale < 18 && rng() < 0.02 * dt) { log('O Batalhão Penal desertou para os ermos.', 'bad'); u.alive = false; u.gone = true; return; }
@@ -1285,10 +1404,17 @@ function infCombat(u, dt, tgt) {
     if (vis && d <= RIFLE_RANGE) {
       u.flashT = 1.2;
       if (t.kind === 'inf') {
-        const k = u.men * acc * (1 - d / RIFLE_RANGE * 0.6) * (inCover(t) ? 0.5 * fortMul(t) : 1) * (t.exo ? 0.4 : 1) * 0.18 * (G.units.length > 150 ? 1.3 : 1); // mass battles hit harder
+        if (d < 2) { // point-blank: melee exchange instead of a volley
+          infCasualties(t, 1 + ((rng() * 2) | 0), u);
+          if (rng() < 0.5) infCasualties(u, 1, t);
+          u.flashT = 0.6;
+          fxTracer(u.x, u.y, t.x, t.y, '#ffe9a0', 0.1);
+        } else {
+        const k = u.men * acc * (1 - d / RIFLE_RANGE * 0.6) * (inCover(t) ? (inBuilding(t) ? 0.35 : 0.5) * fortMul(t) : 1) * (t.exo ? 0.4 : 1) * 0.18 * (G.units.length > 150 ? 1.3 : 1) * (typeof UI !== 'undefined' && UI.formation === 'bloco' && t.side === 0 ? 0.9 : 1) * (typeof UI !== 'undefined' && UI.formation === 'linha' && u.side === 0 ? 1.15 : 1);
         infCasualties(t, Math.floor(k + rng()), u);
         t.supp = Math.min(100, t.supp + u.men * 3);
-        fxTracer(u.x, u.y, t.x + rnd(-0.4, 0.4), t.y + rnd(-0.4, 0.4), '#ffe9a0', 0.06);
+        fxTracer(u.x, u.y, t.x + vrnd(-0.4, 0.4), t.y + vrnd(-0.4, 0.4), '#ffe9a0', 0.06);
+        }
       } else if (t.kind === 'veh') {
         if (rng() < acc * 2) armorHit(t, u.x, u.y, { kind: 'ke', pen: u.exo ? 22 : 7, inf: 0 }, d);
         fxTracer(u.x, u.y, t.x, t.y, '#ffe9a0', 0.05);
@@ -1327,15 +1453,23 @@ function updateProjectiles(dt) {
   for (const m of G.missiles) {
     m.life -= dt;
     const t = m.tid ? uById(m.tid) : null;
+    if (!m.rpg && !m.nuke && !m.lost) { // EW: jammers break guided missile links inside ~150 m (segment test: no tunneling at large dt)
+      for (const j of G.units) { if (!j.alive || j.side === m.side || j.kind !== 'veh' || !j.jamOn) continue; const sx2 = m.tx - m.x, sy2 = m.ty - m.y, L2 = sx2 * sx2 + sy2 * sy2; let tt = L2 > 0 ? ((j.x - m.x) * sx2 + (j.y - m.y) * sy2) / L2 : 0; tt = clamp(tt, 0, 1); if (dist(j.x, j.y, m.x + sx2 * tt, m.y + sy2 * tt) < JAM_RADIUS) { m.lost = true; m.tx = m.x; m.ty = m.y; fxText(m.x, m.y, 'EW BLOQUEOU O MÍSSIL', '#9fd3ff'); break; } }
+    }
     if (t && t.alive && !m.lost) {
       if (m.lock > 0) m.lock -= dt; // seeker lock-on takes ~2 s: missile flies to the launch-time point first
-      else if (smokeBlocks(m.x, m.y, t.x, t.y) && !m.rpg) { m.lost = true; fxText(m.x, m.y, 'TRAVA PERDIDA', '#cfd6dc'); }
+      else if (smokeBlocks(m.x, m.y, t.x, t.y) && !m.rpg) { m.lost = true; m.tx = m.x; m.ty = m.y; fxText(m.x, m.y, 'TRAVA PERDIDA', '#cfd6dc'); }
       else { m.tx = t.x; m.ty = t.y; }
     }
     const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (m.nuke && !m.lost) { // enemy AA gets chances to kill the incoming warhead in flight
+      const aaNear = G.units.some(a2 => a2.alive && a2.side !== m.side && a2.kind === 'veh' && a2.weapons.some(w => WEAPONS[w.id].aa) && dist(a2.x, a2.y, m.x, m.y) < 8);
+      if (aaNear && rng() < dt * 0.35) { m.dead = true; m.lost = true; fxText(m.x, m.y, 'AA DERRUBOU A OGIVA', '#9fd3ff'); spawnBoom(m.x, m.y, 0.8); continue; }
+    }
     const step = m.speed * dt;
     if (d <= step + 0.15) {
       m.dead = true;
+      if (m.nuke) { nukeDetonate(m.tx, m.ty, m.nuke, m.side); continue; }
       if (t && t.alive && !m.lost) {
         if (t.kind === 'veh') {
           if (!m.rpg && t.bp.mods.shtora && t.battery > 0 && rng() < 0.45) { fxText(t.x, t.y - 0.6, 'SHTORA DESPISTOU O MÍSSIL', '#9fd3ff'); spawnBoom(t.x + rnd(-2, 2), t.y + rnd(-2, 2), 0.5); continue; }

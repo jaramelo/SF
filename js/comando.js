@@ -145,7 +145,8 @@ function airfieldPanel(b) {
   const s = airStatus();
   return `<h4>Esquadrilha</h4><div class="kv"><span>Aviões Su-25</span><b>${s.planes} (${s.free} livres)</b></div><div class="kv"><span>Perdidos</span><b>${(G.air && G.air.lost) || 0}</b></div>
     <div class="small dim">Selecione tropas e use “Ataque aéreo” no painel de comando, ou o botão abaixo.</div>
-    <button data-airbtn="strike">✈ Marcar ataque aéreo</button>${G.air && G.air.lost ? '<button data-airbtn="replace">Repor avião (1.500 ₴, 25 t aço, 10 eletr.)</button>' : ''}`;
+    <button data-airbtn="strike">✈ Marcar ataque aéreo</button>${G.air && G.air.lost ? '<button data-airbtn="replace">Repor avião (1.500 ₴, 25 t aço, 10 eletr.)</button>' : ''}
+    ${nukeStock('bombaTatica') + nukeStock('bombaTeatro') + nukeStock('bombaEstrategica') > 0 ? `<button data-airbtn="nuke" style="border-color:#e0644d">☢ Ataque nuclear (T:${nukeStock('bombaTatica')} TT:${nukeStock('bombaTeatro')} E:${nukeStock('bombaEstrategica')})</button><button data-airbtn="plant">☢ Plantar ogiva com esquadrão selecionado</button>` : '<div class="small dim">Sem ogivas — construa a Planta Nuclear (seu programa nuclear).</div>'}`;
 }
 
 // ---------- integração ----------
@@ -160,7 +161,7 @@ function airfieldPanel(b) {
   const bs = window.bindSide;
   window.bindSide = function () {
     bs.apply(this, arguments);
-    $('side').querySelectorAll('[data-airbtn]').forEach(x => x.onclick = () => { if (x.dataset.airbtn === 'strike') { UI.airTarget = true; log('Ataque aéreo: clique no alvo (botão direito cancela).', 'event'); } else { const e = replacePlane(); if (e) log(e, 'bad'); } updateSide(); });
+    $('side').querySelectorAll('[data-airbtn]').forEach(x => x.onclick = () => { if (x.dataset.airbtn === 'strike') { UI.airTarget = true; log('Ataque aéreo: clique no alvo (botão direito cancela).', 'event'); } else if (x.dataset.airbtn === 'nuke') { UI.airTarget = 'nuke'; log('Bombardeio nuclear: clique no alvo. O avião pode ser abatido no caminho.', 'bad'); } else if (x.dataset.airbtn === 'plant') { UI.plantTarget = true; log('Plantar ogiva: clique no ponto onde o esquadrão selecionado deve detonar (ele não volta).', 'warn'); } else { const e = replacePlane(); if (e) log(e, 'bad'); } updateSide(); });
   };
 })();
 window.addEventListener('load', () => {

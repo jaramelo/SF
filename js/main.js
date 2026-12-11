@@ -173,7 +173,9 @@ function setupInput() {
         if (!e.shiftKey) { UI.placing = null; renderBuildList(); }
         return;
       }
-      if (UI.airTarget) { UI.airTarget = false; const err = playerAirStrike(wx, wy); if (err) log(err, 'bad'); else G.fx.push({ type: 'text', x: wx, y: wy, txt: '✈ ALVO', color: '#ff7a2f', t: 0, life: 2 }); return; }
+      if (UI.plantTarget) { UI.plantTarget = false; const sq = (G.sel || []).map(uById).filter(u => u && u.alive && u.kind === 'inf')[0]; if (!sq) log('Selecione um esquadrão de infantaria para plantar a ogiva.', 'bad'); else { const err = plantNuke(sq, wx, wy); if (err) log(err, 'bad'); } return; }
+      if (UI.nukeSilo) { const sb = bById(UI.nukeSilo.bid); UI.nukeSilo = null; const err = launchNukeSilo(wx, wy, null, sb); if (err) log(err, 'bad'); return; }
+      if (UI.airTarget) { const wasNuke = UI.airTarget === 'nuke'; UI.airTarget = false; const err = wasNuke ? launchNukeAir(wx, wy) : playerAirStrike(wx, wy); if (err) log(err, 'bad'); else G.fx.push({ type: 'text', x: wx, y: wy, txt: wasNuke ? '☢ NUCLEAR' : '✈ ALVO', color: '#ff7a2f', t: 0, life: 2 }); return; }
       UI.boxStart = [e.clientX, e.clientY]; UI.boxEnd = null;
     } else if (e.button === 2) {
       if (UI.airTarget) { UI.airTarget = false; return; }

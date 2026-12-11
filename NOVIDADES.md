@@ -1,3 +1,15 @@
+# Update 0.9 — Combate refeito + armas nucleares
+
+- **Guarnição forte:** infantaria dentro de prédio ganha cobertura extra (×0,35) e visão de telhado (×1,3); destroços queimados contam como cobertura.
+- **Veículo sem combustível é abandonado:** tripulação sai viva (feridos) e a carcaça vira destroço/cobertura no campo.
+- **Corpo a corpo:** a menos de 2 tiles, infantaria troca golpes em vez de rajada.
+- **Médico por esquadrão:** regulares, exoesqueleto e ATGM têm médico (−15% de baixas).
+- **Formações:** linha +15% de precisão, bloco −10% de dano sofrido, coluna +10% de velocidade, cunha teto de moral maior.
+- **Fogo amigo:** tiro direto errado pode acertar aliado na zona batida; **jammer quebra ATGM guiado** num raio de ~150 m; **silencioso** é indetectável além de ~100 m sem térmica.
+- **Cerco e prisioneiros:** cercado por 3+ lados rende muito mais fácil (fanáticos nunca); prisioneiros viram mão de obra penal com a lei de trabalho.
+- **Nuclear (3 classes):** tática 0,3 kt (r≈16 tiles), teatro 2 kt (r≈40, EMP 7 dias), estratégica 15 kt (r≈90, núcleo permanente). Cadeia nova: **Mina de Urânio → Planta Nuclear → ogivas**, com pesquisas Física Nuclear e Ogivas. Entregas por Su-25 (pode ser abatido), silo de míssil (AA pode interceptar o vetor) ou esquadrão sabotador que planta e detona no ponto. **Fallout deriva com o vento** (10/30 dias/permanente), cogumelo visual, dispersão por rendimento, bunker salva quem está dentro. Sem reação política ao primeiro uso; a IA retalia ~30 dias depois. Comandos sincronizados no PvP.
+- **Bateria-3:** 50 cenários de combate × 1.000 dias (`_tests/run50c.js`), resultados em `logs/52/` — **50/50 PASSO, zero erros de simulação**. A bateria pegou e corrigiu 3 bugs reais: abrigo antiaéreo não protegia do fallout (id `bunker` inexistente), míssil bloqueado por EW explodia no alvo, e o EMP não restaurava a rede após 7 dias.
+
 # Update 0.8 — PvP completo e correções dos 50 cenários
 
 Baseada na re-atestação (47/51 PASSO, zero erros) e na entrevista:
