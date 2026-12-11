@@ -1,0 +1,19 @@
+{
+  "baseRate": 15,
+  "classTax": { "0": 15, "1": 15, "2": 15 },
+  "sectorTax": { "ind": 12, "com": 12, "agr": 6 },
+  "depts": {
+    "saude":      { "name": "Saúde",                "flags": ["health", "clinic"], "cost": 3 },
+    "educacao":   { "name": "Educação",             "flags": ["school", "techSchool", "university", "creche"], "cost": 2.5 },
+    "seguranca":  { "name": "Segurança Pública",    "flags": ["police", "prison", "secret"], "cost": 4 },
+    "emergencia": { "name": "Bombeiros e Defesa Civil", "flags": ["fireStation", "civil", "bunker"], "cost": 3 },
+    "cultura":    { "name": "Cultura e Lazer",      "flags": ["leisure"], "not": ["shop", "housing", "faith"], "cost": 1.2 },
+    "social":     { "name": "Assistência e Culto",  "flags": ["soup", "shelter", "cemetery", "cremate", "faith"], "cost": 1.5 },
+    "manutencao": { "name": "Reparos Urbanos",      "flags": ["repair"], "cost": 3 },
+    "infra":      { "name": "Vias Públicas",        "flags": [], "costPerTile": 0.004 }
+  },
+  "enterprise": { "wage": 0.25, "shopRevenue": 0.012, "outShare": 0.5, "bankrupt": -25 },
+  "refugees": { "base": 0.005, "perWar": 0.03, "perCollapse": 0.015, "min": 20, "max": 160 },
+  "fortify": { "cost": { "concrete": 4, "steel": 1 }, "cover": 0.55, "hpMult": 1.5 },
+  "mine": { "cost": { "explosives": 0.3, "steel": 0.05 }, "ammo": { "kind": "he", "pen": 80, "inf": 7, "blast": 1.2, "bld": 0 } }
+}

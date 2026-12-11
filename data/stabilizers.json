@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Sem estabilizador (parar para atirar)",
+    "move": 0.15,
+    "electronics": 0,
+    "kW": 0
+  },
+  {
+    "name": "Estabilizador de 1 eixo",
+    "move": 0.5,
+    "electronics": 1,
+    "kW": 1.5
+  },
+  {
+    "name": "Giroscópio de 2 eixos",
+    "move": 0.9,
+    "electronics": 2,
+    "kW": 3
+  }
+]

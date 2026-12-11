@@ -1,0 +1,5 @@
+{
+  "$append": [
+    { "name": "Mod: Technical Pesada", "chassis": "mrap", "engine": "v8", "armorType": "rha", "armor": { "f": 25, "s": 15, "r": 8, "t": 6 }, "slope": { "f": 30, "s": 5 }, "turret": "remote", "stab": 1, "sensor": "nvg", "weapons": { "roof": "kord", "sec": "pkt" }, "mods": { "smoke": true } }
+  ]
+}

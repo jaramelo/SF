@@ -1,0 +1,2930 @@
+{
+  "prefeitura": {
+    "name": "Palácio do Governo",
+    "cat": null,
+    "w": 4,
+    "h": 3,
+    "hp": 3500,
+    "housing": 60,
+    "power": 1,
+    "sight": 31,
+    "supply": 30,
+    "height": 9,
+    "color": "#4a4f55",
+    "storage": {
+      "accepts": "*",
+      "cap": 200
+    },
+    "desc": "Sede do Estado. Se cair, a Cidade-Estado cai.",
+    "m": [
+      70,
+      50
+    ]
+  },
+  "bloco": {
+    "name": "Bloco Habitacional (Khrushchyovka)",
+    "cat": "hab",
+    "w": 4,
+    "h": 1,
+    "cost": {
+      "concrete": 30,
+      "steel": 6
+    },
+    "days": 3,
+    "hp": 800,
+    "housing": 250,
+    "power": 0.6,
+    "heat": true,
+    "height": 7,
+    "color": "#77736b",
+    "desc": "Barato, denso e fácil de aquecer. Sem praças, cantinas e clínicas por perto, gera claustrofobia e crime.",
+    "m": [
+      64,
+      16
+    ]
+  },
+  "tecnico": {
+    "name": "Bairro Técnico",
+    "cat": "hab",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 20,
+      "steel": 10,
+      "electronics": 2
+    },
+    "days": 4,
+    "hp": 500,
+    "housing": 60,
+    "engHousing": true,
+    "power": 0.8,
+    "heat": true,
+    "height": 4,
+    "color": "#8b8576",
+    "desc": "Água quente 24h e segurança. Indispensável para reter e atrair engenheiros e médicos (evita fuga de cérebros).",
+    "m": [
+      40,
+      24
+    ]
+  },
+  "favela": {
+    "name": "Favela / Acampamento",
+    "cat": null,
+    "w": 3,
+    "h": 3,
+    "hp": 150,
+    "housing": 140,
+    "height": 1.5,
+    "color": "#6b5b48",
+    "desc": "Surge sozinha quando falta moradia. Moral baixa, doenças e recrutas para gangues.",
+    "m": [
+      48,
+      48
+    ]
+  },
+  "escritorio": {
+    "name": "Escritório de Construção",
+    "cat": "infra",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 15,
+      "steel": 10
+    },
+    "days": 2,
+    "hp": 400,
+    "workers": 40,
+    "in": {
+      "diesel": 0.5
+    },
+    "power": 0.3,
+    "height": 2.5,
+    "color": "#8c734b",
+    "radius": 190,
+    "desc": "Escavadeiras, betoneiras e operários. Cada escritório toca uma frente de obra estatal por vez dentro de 3 km. Os materiais chegam aos canteiros por caminhão.",
+    "m": [
+      48,
+      32
+    ]
+  },
+  "estrada": {
+    "name": "Estrada de Terra",
+    "cat": "log",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 0.1
+    },
+    "days": 0.05,
+    "hp": 0,
+    "road": 1,
+    "desc": "Barata e lenta (caminhões a 60%). Vira lama na primavera e na chuva, e neve a deixa ainda pior. Ponte se construída sobre o rio."
+  },
+  "asfalto": {
+    "name": "Estrada Asfaltada",
+    "cat": "log",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 0.6
+    },
+    "days": 0.05,
+    "hp": 0,
+    "road": 2,
+    "desc": "Velocidade plena para caminhões e veículos sobre rodas o ano todo. Pode ser construída sobre estrada de terra."
+  },
+  "distribuicao": {
+    "name": "Escritório de Distribuição Rodoviária",
+    "cat": "log",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 20
+    },
+    "days": 3,
+    "hp": 500,
+    "workers": 20,
+    "power": 0.3,
+    "dispatch": true,
+    "radius": 250,
+    "height": 2.5,
+    "color": "#7a6a3a",
+    "desc": "Garagem de caminhões. Despacha automaticamente cargas entre produtores, armazéns e consumidores num raio de 40 tiles. Motoristas vêm do quadro de operários.",
+    "m": [
+      48,
+      48
+    ]
+  },
+  "ponto": {
+    "name": "Ponto de Ônibus",
+    "cat": "log",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 1
+    },
+    "days": 0.2,
+    "hp": 400,
+    "height": 1,
+    "color": "#4f7a8c",
+    "desc": "Moradores a até 8 tiles embarcam aqui. Ao lado de uma estrada.",
+    "m": [
+      12,
+      12
+    ]
+  },
+  "garagem": {
+    "name": "Garagem de Ônibus",
+    "cat": "log",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 15
+    },
+    "days": 3,
+    "hp": 500,
+    "workers": 25,
+    "power": 0.3,
+    "in": {
+      "diesel": 0.2
+    },
+    "height": 3,
+    "color": "#4f6a7a",
+    "desc": "Motoristas e manutenção. Linhas são criadas com a ferramenta \"Linha de Ônibus\" (clique nos pontos e feche no primeiro).",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "patio": {
+    "name": "Pátio de Granel",
+    "cat": "log",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 15,
+      "steel": 5
+    },
+    "days": 2,
+    "hp": 400,
+    "storage": {
+      "accepts": [
+        "coal",
+        "iron",
+        "concrete",
+        "fertilizer"
+      ],
+      "cap": 600
+    },
+    "height": 0.8,
+    "color": "#55524c",
+    "desc": "Pilhas a céu aberto de carvão, minério, concreto e fertilizante (600 t).",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "armazem": {
+    "name": "Armazém de Carga Geral",
+    "cat": "log",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 25,
+      "steel": 12
+    },
+    "days": 3,
+    "hp": 600,
+    "storage": {
+      "accepts": [
+        "steel",
+        "rha",
+        "ligas",
+        "ammo",
+        "electronics",
+        "medicine",
+        "explosives",
+        "narcotics",
+        "food",
+        "goods",
+        "plastico",
+        "vidro",
+        "papel",
+        "racao",
+        "borracha",
+        "solvente",
+        "defensivo",
+        "farmaco"
+      ],
+      "cap": 400
+    },
+    "height": 4,
+    "color": "#6b6658",
+    "desc": "Galpão para aço, blindagem, munição, eletrônicos, remédios e alimentos (400 t).",
+    "m": [
+      64,
+      40
+    ]
+  },
+  "silo": {
+    "name": "Silo e Câmara Fria",
+    "cat": "log",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 25,
+      "steel": 8
+    },
+    "days": 3,
+    "hp": 500,
+    "power": 0.3,
+    "storage": {
+      "accepts": [
+        "food",
+        "racao"
+      ],
+      "cap": 500
+    },
+    "height": 6,
+    "color": "#8a8478",
+    "desc": "Grãos e alimentos refrigerados (500 t). A comida da população sai daqui.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "tanque": {
+    "name": "Parque de Tanques de Combustível",
+    "cat": "log",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "steel": 20
+    },
+    "days": 3,
+    "hp": 400,
+    "storage": {
+      "accepts": [
+        "diesel",
+        "crude",
+        "nafta"
+      ],
+      "cap": 350
+    },
+    "height": 3,
+    "color": "#7d8286",
+    "explosive": true,
+    "desc": "Diesel, petróleo e nafta (350 t). Explode se atingido por artilharia.",
+    "m": [
+      48,
+      48
+    ]
+  },
+  "eta": {
+    "name": "Estação de Tratamento de Água",
+    "cat": "infra",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 25,
+      "steel": 8
+    },
+    "days": 3,
+    "hp": 500,
+    "workers": 12,
+    "eng": 1,
+    "power": 1.5,
+    "water": 2200,
+    "height": 2,
+    "color": "#5b6f78",
+    "desc": "Filtragem com cloro e carvão ativado. Atende ~2.200 moradores ligados por Adutora; sem ela: disenteria e chumbo no sangue.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "termeletrica": {
+    "name": "Usina Termelétrica a Carvão",
+    "cat": "energia",
+    "w": 8,
+    "h": 5,
+    "cost": {
+      "concrete": 60,
+      "steel": 40
+    },
+    "days": 8,
+    "hp": 1500,
+    "workers": 40,
+    "eng": 4,
+    "in": {
+      "coal": 26
+    },
+    "gen": 45,
+    "height": 10,
+    "color": "#5e6266",
+    "smoke": true,
+    "desc": "45 MW de energia + 60 unidades de calor para a tubulação distrital (um bloco consome 4). Se a manutenção cair no inverno, a caldeira racha.",
+    "heatOut": 60,
+    "m": [
+      120,
+      80
+    ]
+  },
+  "gerador": {
+    "name": "Gerador a Diesel de Emergência",
+    "cat": "energia",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "steel": 8
+    },
+    "days": 1,
+    "hp": 200,
+    "workers": 2,
+    "in": {
+      "diesel": 1.6
+    },
+    "gen": 6,
+    "height": 1.5,
+    "color": "#4b533e",
+    "desc": "6 MW queimando diesel que o exército também precisa.",
+    "m": [
+      16,
+      16
+    ]
+  },
+  "solar": {
+    "name": "Campo Solar Improvisado",
+    "cat": "energia",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "steel": 10,
+      "electronics": 4
+    },
+    "days": 2,
+    "hp": 150,
+    "gen": 4,
+    "solar": true,
+    "height": 0.6,
+    "color": "#2d3a4a",
+    "desc": "Baixa densidade, só de dia, metade no inverno.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "caldeira": {
+    "name": "Caldeira Distrital",
+    "cat": "energia",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 15,
+      "steel": 15
+    },
+    "days": 3,
+    "hp": 600,
+    "workers": 10,
+    "in": {
+      "coal": 8
+    },
+    "power": 0.4,
+    "height": 4,
+    "color": "#6a5f57",
+    "smoke": true,
+    "desc": "Água superaquecida para a tubulação de calor: 18 unidades (≈ 4 blocos).",
+    "heatOut": 18,
+    "m": [
+      32,
+      32
+    ]
+  },
+  "fazenda": {
+    "name": "Fazenda Mecanizada",
+    "cat": "agro",
+    "w": 13,
+    "h": 9,
+    "cost": {
+      "concrete": 5,
+      "steel": 6
+    },
+    "days": 2,
+    "hp": 200,
+    "workers": 30,
+    "in": {
+      "diesel": 0.25
+    },
+    "boost": {
+      "fertilizer": 0.8
+    },
+    "out": {
+      "food": 3.5
+    },
+    "seasonal": true,
+    "height": 0.8,
+    "color": "#6d6a3a",
+    "desc": "Trigo e batata. Depende da estação; fertilizante aumenta a colheita em 60%. Nada no inverno.",
+    "m": [
+      200,
+      144
+    ]
+  },
+  "estufa": {
+    "name": "Estufa Hidropônica",
+    "cat": "agro",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 20,
+      "steel": 10,
+      "electronics": 3
+    },
+    "days": 4,
+    "hp": 300,
+    "workers": 15,
+    "eng": 2,
+    "power": 6,
+    "out": {
+      "food": 1.6
+    },
+    "height": 2,
+    "color": "#6f8b7a",
+    "desc": "Vegetais frescos até no inverno subártico, a 6 MW por bloco.",
+    "m": [
+      48,
+      32
+    ]
+  },
+  "minaCarvao": {
+    "name": "Mina de Carvão a Céu Aberto",
+    "cat": "ind",
+    "w": 6,
+    "h": 5,
+    "cost": {
+      "concrete": 10,
+      "steel": 12
+    },
+    "days": 3,
+    "hp": 400,
+    "workers": 60,
+    "eng": 2,
+    "power": 1.5,
+    "in": {
+      "diesel": 0.6,
+      "explosives": 0.08
+    },
+    "out": {
+      "coal": 60
+    },
+    "deposit": 3,
+    "height": 2,
+    "color": "#3b3b3b",
+    "desc": "Precisa estar sobre jazida de carvão. Silicose sem EPI.",
+    "m": [
+      96,
+      80
+    ]
+  },
+  "minaFerro": {
+    "name": "Mina de Ferro",
+    "cat": "ind",
+    "w": 6,
+    "h": 5,
+    "cost": {
+      "concrete": 12,
+      "steel": 14
+    },
+    "days": 4,
+    "hp": 400,
+    "workers": 70,
+    "eng": 3,
+    "power": 3,
+    "in": {
+      "explosives": 0.15
+    },
+    "out": {
+      "iron": 40
+    },
+    "deposit": 4,
+    "height": 3,
+    "color": "#6e473b",
+    "desc": "Sobre jazida de ferro. Gás grisu explode se a ventilação elétrica falhar.",
+    "m": [
+      96,
+      80
+    ]
+  },
+  "poco": {
+    "name": "Poço de Petróleo/Xisto",
+    "cat": "ind",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "steel": 16
+    },
+    "days": 3,
+    "hp": 300,
+    "workers": 15,
+    "power": 1,
+    "out": {
+      "crude": 22
+    },
+    "deposit": 5,
+    "height": 3,
+    "color": "#2f2f33",
+    "desc": "Sobre jazida de petróleo/xisto.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "cimento": {
+    "name": "Fábrica de Cimento e Concreto",
+    "cat": "ind",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "steel": 10
+    },
+    "days": 2,
+    "hp": 500,
+    "workers": 40,
+    "power": 2,
+    "in": {
+      "coal": 5
+    },
+    "out": {
+      "concrete": 25
+    },
+    "height": 4,
+    "color": "#7d7f80",
+    "smoke": true,
+    "desc": "Calcário + carvão → concreto.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "altoForno": {
+    "name": "Coqueria e Alto-Forno",
+    "cat": "ind",
+    "w": 6,
+    "h": 5,
+    "cost": {
+      "concrete": 50,
+      "steel": 30
+    },
+    "days": 8,
+    "hp": 1400,
+    "workers": 80,
+    "eng": 8,
+    "power": 10,
+    "in": {
+      "coal": 24,
+      "iron": 36
+    },
+    "out": {
+      "steel": 20
+    },
+    "furnace": true,
+    "height": 11,
+    "color": "#5a4a40",
+    "smoke": true,
+    "desc": "CRÍTICO: sem energia sem desligamento controlado, o metal solidifica e a instalação é danificada.",
+    "m": [
+      100,
+      80
+    ]
+  },
+  "laminacao": {
+    "name": "Laminação de Blindagem RHA",
+    "cat": "ind",
+    "w": 8,
+    "h": 3,
+    "cost": {
+      "concrete": 30,
+      "steel": 30
+    },
+    "days": 6,
+    "hp": 900,
+    "workers": 40,
+    "eng": 10,
+    "power": 14,
+    "in": {
+      "steel": 12
+    },
+    "out": {
+      "rha": 8
+    },
+    "height": 5,
+    "color": "#55585c",
+    "desc": "Placas de aço homogêneo laminado para blindados.",
+    "m": [
+      128,
+      48
+    ]
+  },
+  "fundicao": {
+    "name": "Fundição de Ligas e Cerâmica",
+    "cat": "ind",
+    "w": 5,
+    "h": 4,
+    "cost": {
+      "concrete": 25,
+      "steel": 20,
+      "electronics": 4
+    },
+    "days": 7,
+    "hp": 700,
+    "workers": 30,
+    "eng": 18,
+    "power": 18,
+    "in": {
+      "steel": 4,
+      "coal": 4
+    },
+    "out": {
+      "ligas": 2.5
+    },
+    "height": 5,
+    "color": "#5d5a66",
+    "smoke": true,
+    "desc": "Cerâmica de carbeto de boro, núcleos de tungstênio e superligas para turbinas. Exige muitos engenheiros.",
+    "m": [
+      80,
+      64
+    ]
+  },
+  "refinaria": {
+    "name": "Refinaria de Petróleo",
+    "cat": "quim",
+    "w": 8,
+    "h": 6,
+    "cost": {
+      "concrete": 30,
+      "steel": 40
+    },
+    "days": 7,
+    "hp": 800,
+    "workers": 40,
+    "eng": 6,
+    "power": 6,
+    "in": {
+      "crude": 40
+    },
+    "out": {
+      "diesel": 18,
+      "nafta": 5
+    },
+    "height": 7,
+    "color": "#6a6458",
+    "smoke": true,
+    "explosive": true,
+    "desc": "Diesel para tanques e tratores; nafta para química e remédios.",
+    "m": [
+      128,
+      96
+    ]
+  },
+  "ft": {
+    "name": "Usina Fischer-Tropsch",
+    "cat": "quim",
+    "w": 6,
+    "h": 5,
+    "cost": {
+      "concrete": 40,
+      "steel": 40
+    },
+    "days": 8,
+    "hp": 800,
+    "workers": 50,
+    "eng": 8,
+    "power": 16,
+    "in": {
+      "coal": 24
+    },
+    "out": {
+      "diesel": 6
+    },
+    "height": 7,
+    "color": "#585048",
+    "smoke": true,
+    "desc": "Tecnologia de emergência: carvão → diesel sintético. Eficiência terrível e muita poluição.",
+    "m": [
+      96,
+      80
+    ]
+  },
+  "quimico": {
+    "name": "Complexo Químico de Nitrogênio",
+    "cat": "quim",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 25,
+      "steel": 25
+    },
+    "days": 6,
+    "hp": 600,
+    "workers": 30,
+    "eng": 8,
+    "power": 5,
+    "in": {
+      "coal": 6
+    },
+    "modes": {
+      "agri": {
+        "out": {
+          "fertilizer": 10
+        },
+        "name": "Modo Agrícola (fertilizante)"
+      },
+      "belico": {
+        "out": {
+          "explosives": 6
+        },
+        "name": "Modo Bélico (pólvora/RDX)"
+      }
+    },
+    "height": 5,
+    "color": "#6a6a4a",
+    "explosive": true,
+    "desc": "Dilema real: cada tonelada de amônia para bombas é fertilizante a menos para a safra.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "municao": {
+    "name": "Fábrica de Munição",
+    "cat": "mil",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 25,
+      "steel": 20
+    },
+    "days": 5,
+    "hp": 700,
+    "workers": 50,
+    "eng": 4,
+    "power": 4,
+    "in": {
+      "steel": 3,
+      "explosives": 2
+    },
+    "out": {
+      "ammo": 8
+    },
+    "height": 4,
+    "color": "#585d4a",
+    "explosive": true,
+    "desc": "Latão, aço e pólvora → lotes de munição.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "eletronicos": {
+    "name": "Reciclagem e Eletrônicos",
+    "cat": "ind",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 15
+    },
+    "days": 5,
+    "hp": 500,
+    "workers": 45,
+    "eng": 12,
+    "power": 8,
+    "in": {
+      "steel": 0.5
+    },
+    "out": {
+      "electronics": 1.6
+    },
+    "stablePower": true,
+    "height": 3,
+    "color": "#4c5664",
+    "desc": "Mineração urbana de sucata eletrônica. Exige energia 100% estável.",
+    "m": [
+      48,
+      40
+    ]
+  },
+  "usinaPlastico": {
+    "name": "Planta de Plásticos",
+    "cat": "quim",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 20,
+      "steel": 10
+    },
+    "days": 6,
+    "hp": 500,
+    "workers": 25,
+    "eng": 6,
+    "power": 5,
+    "in": {
+      "nafta": 2.5
+    },
+    "out": {
+      "plastico": 2
+    },
+    "height": 4,
+    "color": "#7a6a4a",
+    "desc": "Polimeriza nafta em plástico para embalagens, isolantes e peças. Sem nafta, para a planta.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "vidracaria": {
+    "name": "Vidraçaria Industrial",
+    "cat": "ind",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 15,
+      "steel": 8
+    },
+    "days": 5,
+    "hp": 450,
+    "workers": 20,
+    "eng": 5,
+    "power": 4,
+    "in": {
+      "concrete": 3
+    },
+    "out": {
+      "vidro": 2
+    },
+    "height": 3,
+    "color": "#6a7a7a",
+    "desc": "Fornos de areia e agregado transformam massa mineral em chapas, garrafas e vidro de estufa.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "papelaria": {
+    "name": "Usina de Papel Reciclado",
+    "cat": "ind",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
+    "days": 4,
+    "hp": 350,
+    "workers": 15,
+    "eng": 3,
+    "power": 3,
+    "in": {
+      "goods": 0.5
+    },
+    "out": {
+      "papel": 1.4
+    },
+    "height": 3,
+    "color": "#8a7a5a",
+    "desc": "Recupera papel e papelão dos bens de consumo e volta a produzir papel para imprensa e embalagem.",
+    "m": [
+      48,
+      40
+    ]
+  },
+  "moagem": {
+    "name": "Moinho e Fábrica de Ração",
+    "cat": "agro",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 8,
+      "steel": 4
+    },
+    "days": 3,
+    "hp": 350,
+    "workers": 12,
+    "eng": 2,
+    "power": 2,
+    "in": {
+      "food": 2,
+      "fertilizer": 0.3
+    },
+    "out": {
+      "racao": 3
+    },
+    "height": 3,
+    "color": "#7a6a3a",
+    "desc": "Moendo grãos e subprodutos com fertilizante, produz ração para granjas e laticínios.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "embalagens": {
+    "name": "Fábrica de Embalagens",
+    "cat": "ind",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
+    "days": 4,
+    "hp": 400,
+    "workers": 18,
+    "eng": 3,
+    "power": 3,
+    "in": {
+      "plastico": 1
+    },
+    "out": {
+      "goods": 2
+    },
+    "height": 3,
+    "color": "#6a6a5a",
+    "desc": "Plástico vira embalagem, utensílio e bem de consumo durável para a população.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "estufasVidro": {
+    "name": "Estufas de Vidro",
+    "cat": "agro",
+    "w": 5,
+    "h": 3,
+    "cost": {
+      "concrete": 10,
+      "steel": 10
+    },
+    "days": 5,
+    "hp": 300,
+    "workers": 16,
+    "eng": 2,
+    "power": 2,
+    "in": {
+      "vidro": 0.8
+    },
+    "out": {
+      "food": 2.4
+    },
+    "seasonal": true,
+    "height": 2,
+    "color": "#7a9a8a",
+    "desc": "Estufas envidraçadas produzem verdura o ano todo, consumindo chapas de vidro na manutenção.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "editora": {
+    "name": "Editora e Imprensa",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 8,
+      "steel": 4
+    },
+    "days": 3,
+    "hp": 300,
+    "workers": 14,
+    "eng": 2,
+    "power": 2,
+    "in": {
+      "papel": 1
+    },
+    "out": {
+      "goods": 1.6
+    },
+    "height": 3,
+    "color": "#8a8a7a",
+    "desc": "Jornais, manuais e cadernos: papel volta como bem de consumo e informação.",
+    "m": [
+      48,
+      40
+    ]
+  },
+  "laticinios": {
+    "name": "Laticínios",
+    "cat": "agro",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
+    "days": 4,
+    "hp": 350,
+    "workers": 14,
+    "eng": 3,
+    "power": 3,
+    "in": {
+      "racao": 2
+    },
+    "out": {
+      "food": 1.5,
+      "goods": 1
+    },
+    "height": 3,
+    "color": "#9a968a",
+    "desc": "Rebanho alimentado com ração produz leite, queijo e alimento fresco para a cidade.",
+    "m": [
+      48,
+      40
+    ]
+  },
+  "usinaBorracha": {
+    "name": "Usina de Borracha Sintética",
+    "cat": "quim",
+    "w": 5,
+    "h": 3,
+    "cost": { "concrete": 18, "steel": 10 },
+    "days": 6,
+    "hp": 500,
+    "workers": 22,
+    "eng": 6,
+    "power": 5,
+    "in": { "crude": 3 },
+    "out": { "borracha": 2 },
+    "height": 4,
+    "color": "#5a4a3a",
+    "desc": "Polimeriza petróleo cru em borracha para pneus, correias, vedações e artefatos.",
+    "m": [80, 64]
+  },
+  "artefatosBorracha": {
+    "name": "Artefatos de Borracha",
+    "cat": "ind",
+    "w": 3,
+    "h": 2,
+    "cost": { "concrete": 10, "steel": 5 },
+    "days": 4,
+    "hp": 350,
+    "workers": 16,
+    "eng": 2,
+    "power": 3,
+    "in": { "borracha": 1 },
+    "out": { "goods": 1.8 },
+    "height": 3,
+    "color": "#4a4a42",
+    "desc": "Pneus recapados, mangueiras e utensílios de borracha viram bens de consumo.",
+    "m": [48, 40]
+  },
+  "destilaria": {
+    "name": "Destilaria de Solventes",
+    "cat": "quim",
+    "w": 4,
+    "h": 3,
+    "cost": { "concrete": 15, "steel": 10 },
+    "days": 5,
+    "hp": 450,
+    "workers": 18,
+    "eng": 5,
+    "power": 4,
+    "in": { "nafta": 1.5 },
+    "out": { "solvente": 1.5 },
+    "height": 4,
+    "color": "#6a5a4a",
+    "desc": "Fracionamento fino da nafta: solventes para tintas, limpeza industrial e química.",
+    "m": [64, 48]
+  },
+  "tintas": {
+    "name": "Tintas e Vernizes",
+    "cat": "ind",
+    "w": 3,
+    "h": 2,
+    "cost": { "concrete": 10, "steel": 5 },
+    "days": 4,
+    "hp": 350,
+    "workers": 14,
+    "eng": 2,
+    "power": 2,
+    "in": { "solvente": 1 },
+    "out": { "goods": 1.5 },
+    "height": 3,
+    "color": "#7a5a4a",
+    "desc": "Tinta, verniz e impermeabilizante: o solvente volta como proteção para a cidade.",
+    "m": [48, 40]
+  },
+  "defensivos": {
+    "name": "Fábrica de Defensivos",
+    "cat": "quim",
+    "w": 4,
+    "h": 3,
+    "cost": { "concrete": 14, "steel": 8 },
+    "days": 5,
+    "hp": 450,
+    "workers": 16,
+    "eng": 5,
+    "power": 4,
+    "in": { "fertilizer": 2, "explosives": 0.5 },
+    "out": { "defensivo": 2 },
+    "height": 4,
+    "color": "#5f6a3a",
+    "desc": "Agrotóxico e fumigante a partir de amônia e precursores explosivos. Protege a safra.",
+    "m": [64, 48]
+  },
+  "plantacaoIntensiva": {
+    "name": "Plantação Intensiva",
+    "cat": "agro",
+    "w": 6,
+    "h": 4,
+    "cost": { "concrete": 8, "steel": 4 },
+    "days": 4,
+    "hp": 300,
+    "workers": 24,
+    "eng": 1,
+    "power": 1,
+    "in": { "defensivo": 1 },
+    "out": { "food": 3 },
+    "seasonal": true,
+    "height": 1.5,
+    "color": "#6a7a3a",
+    "desc": "Lavoura tratada com defensivos: menos praga, mais comida por hectare.",
+    "m": [128, 96]
+  },
+  "fermentacao": {
+    "name": "Fermentação Farmacêutica",
+    "cat": "quim",
+    "w": 4,
+    "h": 3,
+    "cost": { "concrete": 16, "steel": 10, "electronics": 3 },
+    "days": 6,
+    "hp": 500,
+    "workers": 20,
+    "eng": 9,
+    "power": 5,
+    "in": { "food": 1, "nafta": 0.5 },
+    "out": { "farmaco": 1.5 },
+    "height": 4,
+    "color": "#6a7076",
+    "desc": "Culturas fermentadas viram insumo farmacêutico para vacinas e remédios finos.",
+    "m": [64, 48]
+  },
+  "vacinas": {
+    "name": "Fábrica de Vacinas",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": { "concrete": 14, "steel": 8, "electronics": 2 },
+    "days": 5,
+    "hp": 400,
+    "workers": 18,
+    "eng": 10,
+    "power": 4,
+    "in": { "farmaco": 1 },
+    "out": { "medicine": 2 },
+    "height": 3,
+    "color": "#7a8a8a",
+    "desc": "Vacinas em escala contra epidemias. Exige cadeia de frio e insumo farmacêutico contínuo.",
+    "m": [48, 40]
+  },
+  "eolica": {
+    "name": "Turbina Eólica",
+    "cat": "energia",
+    "w": 2,
+    "h": 2,
+    "cost": { "steel": 18, "concrete": 8, "electronics": 2 },
+    "days": 4,
+    "hp": 150,
+    "gen": 3,
+    "wind": true,
+    "height": 5,
+    "color": "#8a8a82",
+    "desc": "Gera quando venta: forte no inverno, fraca em tardes paradas de verão.",
+    "m": [32, 32]
+  },
+  "estacaoMetro": {
+    "name": "Estação de Metrô",
+    "cat": "log",
+    "w": 4,
+    "h": 2,
+    "cost": { "concrete": 30, "steel": 15, "electronics": 4 },
+    "days": 8,
+    "hp": 600,
+    "workers": 6,
+    "eng": 2,
+    "power": 2,
+    "passenger": true,
+    "height": 2,
+    "color": "#3a3f4a",
+    "desc": "Boca de túnel na superfície: serve as linhas de passageiros como estação subterrânea de alta capacidade.",
+    "m": [64, 32]
+  },
+  "cais": {
+    "name": "Cais Fluvial",
+    "cat": "log",
+    "w": 3,
+    "h": 2,
+    "cost": { "concrete": 20, "steel": 10 },
+    "days": 5,
+    "hp": 500,
+    "workers": 15,
+    "eng": 2,
+    "power": 1,
+    "waterOk": true,
+    "storage": { "accepts": "*", "cap": 300 },
+    "height": 2,
+    "color": "#5a6a6a",
+    "desc": "Encosta no rio ou lago: barcaças de pesca, passageiros e carga operam a partir daqui.",
+    "m": [48, 40]
+  },
+  "heliporto": {
+    "name": "Heliporto Utilitário",
+    "cat": "mil",
+    "w": 4,
+    "h": 3,
+    "cost": { "concrete": 25, "steel": 15, "electronics": 4 },
+    "days": 6,
+    "hp": 500,
+    "workers": 12,
+    "eng": 4,
+    "power": 3,
+    "heliport": true,
+    "height": 2,
+    "color": "#4a4f42",
+    "desc": "Resgate médico, logística urgente e transporte rápido de tropas. Consome diesel e medicamentos.",
+    "m": [64, 48]
+  },
+  "centroDrones": {
+    "name": "Centro de Drones Civis",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": { "concrete": 12, "steel": 8, "electronics": 6 },
+    "days": 5,
+    "hp": 350,
+    "workers": 10,
+    "eng": 6,
+    "power": 3,
+    "drones": true,
+    "height": 3,
+    "color": "#5a6a7a",
+    "desc": "Entregas leves e vigilância urbana por drone: gasta eletrônica e energia, alivia os caminhões.",
+    "m": [48, 40]
+  },
+  "farmaceutico": {
+    "name": "Laboratório Farmacêutico",
+    "cat": "quim",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 20,
+      "steel": 12,
+      "electronics": 2
+    },
+    "days": 5,
+    "hp": 400,
+    "workers": 20,
+    "eng": 10,
+    "power": 3,
+    "in": {
+      "nafta": 0.6
+    },
+    "modes": {
+      "legal": {
+        "out": {
+          "medicine": 3
+        },
+        "name": "Linha Legal (antibióticos/morfina)"
+      },
+      "ilicito": {
+        "out": {
+          "narcotics": 2
+        },
+        "name": "Linha Ilícita (opioides sintéticos)"
+      }
+    },
+    "height": 3,
+    "color": "#6c7076",
+    "desc": "Antibióticos reduzem a mortalidade hospitalar de 45% para 8%. A linha ilícita dá margem de 800%…",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "hospital": {
+    "name": "Hospital Municipal",
+    "cat": "serv",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 40,
+      "steel": 15
+    },
+    "days": 6,
+    "hp": 900,
+    "workers": 20,
+    "eng": 10,
+    "power": 2,
+    "in": {
+      "medicine": 0.4
+    },
+    "health": 1800,
+    "heat": true,
+    "supply": 0,
+    "height": 5,
+    "color": "#8e8e88",
+    "desc": "Cobre ~1.800 pessoas. Feridos que chegam na “Hora de Ouro” têm 85% de chance de sobreviver. Nível 3, três ambulâncias.",
+    "hlevel": 3,
+    "ambulances": 3,
+    "m": [
+      96,
+      64
+    ]
+  },
+  "cantina": {
+    "name": "Cantina e Mercado",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
+    "days": 2,
+    "hp": 300,
+    "workers": 15,
+    "power": 0.3,
+    "leisure": 1400,
+    "height": 2,
+    "color": "#7f6a50",
+    "desc": "Comida quente, rádio e conversa: lazer para moradias a até 12 tiles.",
+    "m": [
+      32,
+      24
+    ]
+  },
+  "templo": {
+    "name": "Centro Cívico / Templo",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 20,
+      "steel": 4
+    },
+    "days": 3,
+    "hp": 400,
+    "workers": 6,
+    "leisure": 2000,
+    "faith": "ort",
+    "height": 4,
+    "color": "#75716a",
+    "desc": "Coesão social e consolo. Reduz desespero existencial.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "bar": {
+    "name": "Bar Regulado",
+    "cat": "serv",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 4,
+      "steel": 2
+    },
+    "days": 1,
+    "hp": 100,
+    "workers": 4,
+    "leisure": 500,
+    "bar": true,
+    "height": 1.5,
+    "color": "#6e5a4a",
+    "desc": "Com álcool regulado, gera impostos e evita metanol clandestino.",
+    "m": [
+      16,
+      16
+    ]
+  },
+  "clinica": {
+    "name": "Clínica Ortopédica e Psiquiátrica",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 18,
+      "steel": 10,
+      "electronics": 2
+    },
+    "days": 4,
+    "hp": 400,
+    "workers": 10,
+    "eng": 4,
+    "power": 1,
+    "in": {
+      "medicine": 0.1
+    },
+    "clinic": true,
+    "height": 3,
+    "color": "#86888a",
+    "desc": "Próteses e terapia de TEPT: veteranos mutilados voltam ao trabalho como instrutores e operadores.",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "escola": {
+    "name": "Escola Técnica",
+    "cat": "serv",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 8,
+      "electronics": 1
+    },
+    "days": 4,
+    "hp": 400,
+    "workers": 10,
+    "eng": 4,
+    "power": 1,
+    "height": 3,
+    "color": "#7c7a72",
+    "desc": "Forma ~1 engenheiro/técnico por dia a partir de operários — rende pouco se a população não passou pela Escola Primária.",
+    "techSchool": true,
+    "m": [
+      64,
+      48
+    ]
+  },
+  "quartel": {
+    "name": "Quartel e Centro de Treinamento",
+    "cat": "mil",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 30,
+      "steel": 15
+    },
+    "days": 4,
+    "hp": 1000,
+    "power": 1,
+    "barracks": true,
+    "sight": 22,
+    "height": 3,
+    "color": "#4b533e",
+    "desc": "Recruta e treina infantaria. Todo soldado é um operário a menos na fundição.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "oficina": {
+    "name": "Oficina Estadual de Armamentos",
+    "cat": "mil",
+    "w": 6,
+    "h": 4,
+    "cost": {
+      "concrete": 60,
+      "steel": 50
+    },
+    "days": 8,
+    "hp": 1600,
+    "workers": 60,
+    "eng": 10,
+    "power": 8,
+    "workshop": true,
+    "supply": 24,
+    "sight": 22,
+    "height": 6,
+    "color": "#4b533e",
+    "desc": "Linha de montagem de blindados e caminhantes projetados na mesa CAD. Repara e reabastece unidades.",
+    "m": [
+      96,
+      64
+    ]
+  },
+  "deposito": {
+    "name": "Depósito Avançado de Campanha",
+    "cat": "mil",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 10,
+      "steel": 10
+    },
+    "days": 2,
+    "hp": 500,
+    "supply": 24,
+    "sight": 18,
+    "height": 2,
+    "color": "#5d5a44",
+    "explosive": true,
+    "storage": {
+      "accepts": [
+        "ammo",
+        "diesel",
+        "explosives"
+      ],
+      "cap": 150,
+      "want": {
+        "ammo": 30,
+        "diesel": 30
+      }
+    },
+    "desc": "Estoque militar (150 t) mantido por caminhões. Unidades num raio de 8 tiles recebem diesel e munição DESTE estoque local, além de reparos leves.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "muro": {
+    "name": "Muralha de Concreto",
+    "cat": "def",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 4
+    },
+    "days": 0.25,
+    "hp": 700,
+    "wall": true,
+    "height": 2.5,
+    "color": "#6c6e70",
+    "desc": "Bloqueia passagem. O inimigo terá de demolir."
+  },
+  "dentes": {
+    "name": "Dentes de Dragão",
+    "cat": "def",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 2
+    },
+    "days": 0.15,
+    "hp": 450,
+    "teeth": true,
+    "height": 0.8,
+    "color": "#7a7b7c",
+    "desc": "Barreira antitanque. Infantaria passa, veículos não."
+  },
+  "torre": {
+    "name": "Torre de Guarda (12,7 mm)",
+    "cat": "def",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 8,
+      "steel": 3
+    },
+    "days": 1,
+    "hp": 700,
+    "wall": true,
+    "tower": true,
+    "sight": 26,
+    "height": 4,
+    "color": "#5c5f58",
+    "desc": "Metralhadora pesada Kord. Consome munição dos estoques."
+  },
+  "sigint": {
+    "name": "Torre de Escuta SIGINT",
+    "cat": "def",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "steel": 6,
+      "electronics": 4
+    },
+    "days": 2,
+    "hp": 250,
+    "power": 1,
+    "sigint": true,
+    "sight": 13,
+    "height": 6,
+    "color": "#4c5664",
+    "desc": "Intercepta rádio inimigo: avisa ataques com dias de antecedência e revela bloqueadores (jammers) ativos.",
+    "m": [
+      24,
+      24
+    ]
+  },
+  "radar": {
+    "name": "Radar de Contrabateria",
+    "cat": "def",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "steel": 6,
+      "electronics": 8
+    },
+    "days": 3,
+    "hp": 250,
+    "power": 3,
+    "radar": true,
+    "sight": 9,
+    "height": 3,
+    "color": "#4c5664",
+    "desc": "Rastreia trajetórias e revela a posição da artilharia inimiga quando ela dispara.",
+    "m": [
+      24,
+      24
+    ]
+  },
+  "subestacao": {
+    "name": "Subestação Elétrica",
+    "cat": "redes",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 8,
+      "steel": 12
+    },
+    "days": 2,
+    "hp": 350,
+    "substation": true,
+    "height": 3,
+    "color": "#6b6a5a",
+    "desc": "Distribui energia para prédios a até 9 tiles. Precisa encostar numa Linha de Transmissão ligada a uma usina. Alvo prioritário de sabotagem.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "escolaPrimaria": {
+    "name": "Escola Primária",
+    "cat": "serv",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 18,
+      "steel": 4
+    },
+    "days": 3,
+    "hp": 400,
+    "workers": 8,
+    "power": 0.4,
+    "school": true,
+    "heat": true,
+    "height": 3,
+    "color": "#8a8270",
+    "desc": "Atende moradias a até 14 tiles. Aumenta a satisfação e forma a base educada que alimenta a Escola Técnica e a Universidade.",
+    "slevel": 1,
+    "m": [
+      64,
+      40
+    ]
+  },
+  "universidade": {
+    "name": "Universidade Estadual",
+    "cat": "serv",
+    "w": 8,
+    "h": 6,
+    "cost": {
+      "concrete": 60,
+      "steel": 25,
+      "electronics": 4
+    },
+    "days": 10,
+    "hp": 900,
+    "workers": 15,
+    "eng": 10,
+    "power": 2,
+    "university": true,
+    "heat": true,
+    "height": 6,
+    "color": "#7a7466",
+    "desc": "Forma cientistas a partir de engenheiros (~1 a cada 2 dias, mais com boa cobertura escolar). Cientistas serão a base da pesquisa.",
+    "m": [
+      128,
+      96
+    ]
+  },
+  "mercado": {
+    "name": "Mercado de Bairro",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
+    "days": 2,
+    "hp": 300,
+    "workers": 10,
+    "power": 0.3,
+    "shop": true,
+    "in": {
+      "food": 10,
+      "goods": 3
+    },
+    "height": 2,
+    "color": "#8c6a40",
+    "desc": "Recebe comida e bens de consumo por caminhão e abastece moradias a até 12 tiles. Sem mercado, moradores pegam ração nos armazéns centrais (menos satisfação).",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "fabricaBens": {
+    "name": "Fábrica de Bens de Consumo",
+    "cat": "ind",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 15
+    },
+    "days": 4,
+    "hp": 500,
+    "workers": 40,
+    "eng": 3,
+    "power": 3,
+    "in": {
+      "steel": 0.8
+    },
+    "out": {
+      "goods": 5
+    },
+    "height": 4,
+    "color": "#6f6a5e",
+    "desc": "Panelas, ferramentas, fogões e utensílios estampados em aço. Sem bens de consumo, a satisfação cai.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "estacaoCarga": {
+    "name": "Estação de Carga",
+    "cat": "log",
+    "w": 4,
+    "h": 2,
+    "cost": {
+      "concrete": 30,
+      "steel": 25
+    },
+    "days": 4,
+    "hp": 700,
+    "storage": {
+      "accepts": "*",
+      "cap": 300
+    },
+    "cargoStation": true,
+    "height": 3,
+    "color": "#5f5040",
+    "desc": "Armazém ferroviário (300 t). Precisa encostar num trilho e numa estrada. Caminhões entregam e retiram; trens levam a carga entre estações conforme a lista de embarque de cada uma.",
+    "m": [
+      64,
+      32
+    ]
+  },
+  "estacaoPass": {
+    "name": "Estação de Passageiros",
+    "cat": "log",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 25,
+      "steel": 12
+    },
+    "days": 3,
+    "hp": 500,
+    "passenger": true,
+    "height": 4,
+    "color": "#6a6050",
+    "desc": "Moradores a até 8 tiles embarcam em trens de 300 lugares. Funciona como um ponto de ônibus de alta capacidade.",
+    "m": [
+      48,
+      32
+    ]
+  },
+  "alfandega": {
+    "name": "Posto de Fronteira (Alfândega)",
+    "cat": "log",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 30,
+      "steel": 15
+    },
+    "days": 4,
+    "hp": 900,
+    "workers": 15,
+    "storage": {
+      "accepts": "*",
+      "cap": 400
+    },
+    "border": true,
+    "sight": 22,
+    "height": 3,
+    "color": "#5a5a48",
+    "desc": "Na borda do mapa. Compras chegam aqui fisicamente por caravana (que pode ser saqueada). Sem alfândega, importações entram por contrabandistas com +30% de custo.",
+    "m": [
+      48,
+      32
+    ]
+  },
+  "instituto": {
+    "name": "Instituto de Pesquisa e Reengenharia",
+    "cat": "serv",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 30,
+      "steel": 15,
+      "electronics": 2
+    },
+    "days": 5,
+    "hp": 600,
+    "workers": 10,
+    "eng": 6,
+    "power": 3,
+    "institute": true,
+    "heat": true,
+    "height": 4,
+    "color": "#5f6a72",
+    "desc": "Gera pontos de pesquisa: base 2/dia + 0,02 por engenheiro + 0,6 por cientista da cidade. Tecla U para a árvore.",
+    "m": [
+      48,
+      32
+    ]
+  },
+  "z_barraco": {
+    "cat": null,
+    "zoned": true,
+    "hp": 60,
+    "name": "Barraco de Autoconstrução",
+    "zkind": "res",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 0.4
+    },
+    "days": 2,
+    "housing": 10,
+    "height": 1.1,
+    "color": "#7a6a55",
+    "desc": "Madeira, zinco e um fogão a lenha. Primeiro passo de um bairro.",
+    "m": [
+      10,
+      8
+    ]
+  },
+  "z_casa": {
+    "cat": null,
+    "zoned": true,
+    "hp": 150,
+    "name": "Casa Operária",
+    "zkind": "res",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 2.5,
+      "steel": 0.4
+    },
+    "days": 6,
+    "housing": 16,
+    "power": 0.03,
+    "heat": true,
+    "height": 2,
+    "color": "#9a8a72",
+    "desc": "Alvenaria, quintal e horta nos fundos.",
+    "m": [
+      12,
+      10
+    ]
+  },
+  "z_sobrado": {
+    "cat": null,
+    "zoned": true,
+    "hp": 260,
+    "name": "Sobrado Geminado",
+    "zkind": "res",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 4.5,
+      "steel": 0.8
+    },
+    "days": 10,
+    "housing": 38,
+    "power": 0.08,
+    "heat": true,
+    "height": 3.2,
+    "color": "#8e7f6c",
+    "desc": "Duas famílias por andar, varanda para a rua.",
+    "m": [
+      16,
+      10
+    ]
+  },
+  "z_bloco4": {
+    "cat": null,
+    "zoned": true,
+    "hp": 600,
+    "name": "Bloco de 4 Andares",
+    "zkind": "res",
+    "w": 3,
+    "h": 1,
+    "cost": {
+      "concrete": 16,
+      "steel": 3.5
+    },
+    "days": 14,
+    "housing": 120,
+    "power": 0.3,
+    "heat": true,
+    "height": 5,
+    "color": "#827c70",
+    "desc": "Painéis pré-moldados; pátio interno.",
+    "m": [
+      48,
+      14
+    ]
+  },
+  "z_bloco9": {
+    "cat": null,
+    "zoned": true,
+    "hp": 900,
+    "name": "Bloco de 9 Andares",
+    "zkind": "res",
+    "w": 4,
+    "h": 1,
+    "cost": {
+      "concrete": 30,
+      "steel": 7
+    },
+    "days": 22,
+    "housing": 260,
+    "power": 0.6,
+    "heat": true,
+    "height": 8,
+    "color": "#76726a",
+    "desc": "Elevador, aquecimento central e lixeira coletiva.",
+    "m": [
+      64,
+      14
+    ]
+  },
+  "z_torre": {
+    "cat": null,
+    "zoned": true,
+    "hp": 1400,
+    "name": "Torre Residencial",
+    "zkind": "res",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 48,
+      "steel": 16,
+      "electronics": 1
+    },
+    "days": 35,
+    "housing": 420,
+    "power": 1.2,
+    "heat": true,
+    "height": 15,
+    "color": "#6a6e72",
+    "desc": "Dezesseis andares. Símbolo de um bairro próspero; exige energia e calor confiáveis.",
+    "m": [
+      28,
+      28
+    ]
+  },
+  "z_quiosque": {
+    "cat": null,
+    "zoned": true,
+    "hp": 80,
+    "name": "Quiosque",
+    "zkind": "com",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 0.8,
+      "steel": 0.3
+    },
+    "days": 2,
+    "workers": 2,
+    "shop": true,
+    "in": {
+      "food": 1.5,
+      "goods": 0.4
+    },
+    "height": 1.3,
+    "color": "#a07a40",
+    "desc": "Pão, cigarros e fofoca.",
+    "m": [
+      8,
+      8
+    ]
+  },
+  "z_loja": {
+    "cat": null,
+    "zoned": true,
+    "hp": 250,
+    "name": "Lojas de Rua",
+    "zkind": "com",
+    "w": 2,
+    "h": 1,
+    "cost": {
+      "concrete": 4,
+      "steel": 1
+    },
+    "days": 8,
+    "workers": 6,
+    "power": 0.12,
+    "shop": true,
+    "in": {
+      "food": 5,
+      "goods": 1.5
+    },
+    "height": 2.4,
+    "color": "#8c6a40",
+    "desc": "Mercearia, sapateiro, barbeiro.",
+    "m": [
+      24,
+      12
+    ]
+  },
+  "z_galeria": {
+    "cat": null,
+    "zoned": true,
+    "hp": 500,
+    "name": "Galeria Comercial",
+    "zkind": "com",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 13,
+      "steel": 5,
+      "electronics": 0.5
+    },
+    "days": 16,
+    "workers": 16,
+    "power": 0.4,
+    "shop": true,
+    "leisure": 300,
+    "in": {
+      "food": 10,
+      "goods": 3.5
+    },
+    "height": 4,
+    "color": "#7a5f44",
+    "desc": "Lojas, cinema de bairro e café.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "z_oficina": {
+    "cat": null,
+    "zoned": true,
+    "hp": 300,
+    "name": "Oficina de Bairro",
+    "zkind": "ind",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 4,
+      "steel": 1
+    },
+    "days": 8,
+    "workers": 12,
+    "power": 0.3,
+    "in": {
+      "steel": 0.15
+    },
+    "out": {
+      "goods": 0.9
+    },
+    "height": 2.2,
+    "color": "#6f6a5e",
+    "desc": "Funilaria, marcenaria e conserto de fogões.",
+    "m": [
+      32,
+      24
+    ]
+  },
+  "z_fabrica": {
+    "cat": null,
+    "zoned": true,
+    "hp": 600,
+    "name": "Fábrica Leve",
+    "zkind": "ind",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 14,
+      "steel": 7
+    },
+    "days": 18,
+    "workers": 30,
+    "power": 1,
+    "in": {
+      "steel": 0.5
+    },
+    "out": {
+      "goods": 3
+    },
+    "height": 3.5,
+    "color": "#66625a",
+    "desc": "Têxteis, utensílios e móveis em série.",
+    "m": [
+      64,
+      40
+    ]
+  },
+  "z_misto1": {
+    "cat": null,
+    "zoned": true,
+    "hp": 260,
+    "name": "Sobrado com Comércio",
+    "zkind": "mix",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 4.5,
+      "steel": 1
+    },
+    "days": 10,
+    "housing": 24,
+    "workers": 2,
+    "power": 0.1,
+    "heat": true,
+    "shop": true,
+    "in": {
+      "food": 2,
+      "goods": 0.5
+    },
+    "height": 3,
+    "color": "#8a7460",
+    "desc": "Loja no térreo, família em cima.",
+    "m": [
+      16,
+      12
+    ]
+  },
+  "z_misto2": {
+    "cat": null,
+    "zoned": true,
+    "hp": 650,
+    "name": "Edifício de Uso Misto",
+    "zkind": "mix",
+    "w": 2,
+    "h": 1,
+    "cost": {
+      "concrete": 18,
+      "steel": 5
+    },
+    "days": 18,
+    "housing": 90,
+    "workers": 8,
+    "power": 0.4,
+    "heat": true,
+    "shop": true,
+    "in": {
+      "food": 6,
+      "goods": 2
+    },
+    "height": 6,
+    "color": "#7d6c5c",
+    "desc": "Galeria no térreo, apartamentos acima.",
+    "m": [
+      32,
+      20
+    ]
+  },
+  "z_horta": {
+    "cat": null,
+    "zoned": true,
+    "hp": 60,
+    "name": "Hortas e Dachas",
+    "zkind": "agr",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 0.5
+    },
+    "days": 3,
+    "workers": 4,
+    "out": {
+      "food": 0.35
+    },
+    "seasonal": true,
+    "height": 0.6,
+    "color": "#5d6b34",
+    "desc": "Batata, repolho e galinhas no quintal.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "z_granja": {
+    "cat": null,
+    "zoned": true,
+    "hp": 200,
+    "name": "Granja Periurbana",
+    "zkind": "agr",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 3,
+      "steel": 1.5
+    },
+    "days": 8,
+    "workers": 10,
+    "out": {
+      "food": 1.3
+    },
+    "seasonal": true,
+    "height": 1.2,
+    "color": "#6d6a3a",
+    "desc": "Estufas de lona, porcos e um trator velho.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "delegacia": {
+    "days": 4,
+    "hp": 400,
+    "name": "Delegacia de Polícia",
+    "cat": "seg",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 16,
+      "steel": 6
+    },
+    "workers": 20,
+    "power": 0.3,
+    "heat": true,
+    "police": {
+      "officers": 20,
+      "cars": 2
+    },
+    "height": 3,
+    "color": "#3a4f6e",
+    "desc": "Viaturas patrulham os bairros ao alcance (por tempo de viagem). Reduz crime, prende criminosos, enfrenta gangues.",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "bombeiros": {
+    "days": 4,
+    "hp": 400,
+    "name": "Quartel de Bombeiros",
+    "cat": "seg",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 18,
+      "steel": 10
+    },
+    "workers": 16,
+    "power": 0.3,
+    "heat": true,
+    "fireStation": {
+      "trucks": 2
+    },
+    "height": 3,
+    "color": "#8a3a2e",
+    "desc": "Dois caminhões-tanque. Incêndios fora do alcance queimam até o fim e se alastram.",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "presidio": {
+    "days": 8,
+    "hp": 1500,
+    "name": "Presídio Estadual",
+    "cat": "seg",
+    "w": 8,
+    "h": 8,
+    "cost": {
+      "concrete": 45,
+      "steel": 20
+    },
+    "workers": 25,
+    "power": 1,
+    "heat": true,
+    "prison": 400,
+    "height": 4,
+    "color": "#4e4a46",
+    "desc": "Vagas para 400 detentos. Sem presídio a polícia só ficha e solta; superlotado, há rebeliões.",
+    "m": [
+      128,
+      128
+    ]
+  },
+  "segEstado": {
+    "days": 5,
+    "hp": 400,
+    "name": "QG da Segurança do Estado",
+    "cat": "seg",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 20,
+      "steel": 8,
+      "electronics": 3
+    },
+    "workers": 8,
+    "eng": 3,
+    "power": 0.5,
+    "heat": true,
+    "secret": true,
+    "height": 4,
+    "color": "#2e2e33",
+    "desc": "Polícia secreta: informantes ou terror (tela L). Esmaga gangues e protestos — ao preço do medo.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "defesaCivil": {
+    "name": "Defesa Civil",
+    "cat": "seg",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 10,
+      "steel": 6
+    },
+    "days": 2,
+    "hp": 700,
+    "workers": 15,
+    "power": 1,
+    "civilDefense": true,
+    "sight": 10,
+    "height": 2,
+    "color": "#a07a2a",
+    "desc": "Equipes de resgate: num raio de ~1,5 km, metade das vítimas de desabamentos e enchentes é salva.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "reparos": {
+    "days": 3,
+    "hp": 400,
+    "name": "Brigada de Reparos Urbanos",
+    "cat": "seg",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 8
+    },
+    "workers": 14,
+    "power": 0.2,
+    "repair": 2,
+    "height": 2.5,
+    "color": "#7a6a3e",
+    "desc": "Duas equipes consertam prédios danificados e moradias degradadas ao alcance (gasta concreto).",
+    "m": [
+      40,
+      32
+    ]
+  },
+  "postoSaude": {
+    "days": 2,
+    "hp": 200,
+    "name": "Posto de Saúde",
+    "cat": "serv",
+    "w": 2,
+    "h": 1,
+    "cost": {
+      "concrete": 6,
+      "steel": 2
+    },
+    "workers": 5,
+    "power": 0.1,
+    "heat": true,
+    "health": 300,
+    "hlevel": 1,
+    "height": 2,
+    "color": "#a6aaa4",
+    "desc": "Atendimento básico (nível 1: 60% da qualidade de um hospital).",
+    "m": [
+      24,
+      16
+    ]
+  },
+  "policlinica": {
+    "days": 4,
+    "hp": 400,
+    "name": "Policlínica",
+    "cat": "serv",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 8,
+      "electronics": 1
+    },
+    "workers": 12,
+    "eng": 3,
+    "power": 0.6,
+    "heat": true,
+    "in": {
+      "medicine": 0.1
+    },
+    "health": 900,
+    "hlevel": 2,
+    "ambulances": 1,
+    "height": 3,
+    "color": "#9ea29c",
+    "desc": "Especialidades e uma ambulância (nível 2).",
+    "m": [
+      48,
+      40
+    ]
+  },
+  "creche": {
+    "days": 2,
+    "hp": 200,
+    "name": "Creche",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 8,
+      "steel": 2
+    },
+    "workers": 6,
+    "power": 0.2,
+    "heat": true,
+    "creche": 120,
+    "height": 2,
+    "color": "#b7a98e",
+    "desc": "Mães e pais voltam às fábricas: +mão de obra e satisfação das famílias.",
+    "m": [
+      32,
+      24
+    ]
+  },
+  "escolaSec": {
+    "days": 4,
+    "hp": 400,
+    "name": "Escola Secundária",
+    "cat": "serv",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 24,
+      "steel": 8
+    },
+    "workers": 14,
+    "power": 0.6,
+    "heat": true,
+    "school": true,
+    "slevel": 2,
+    "height": 3,
+    "color": "#867e6c",
+    "desc": "Completa a educação: sem ela, a escola primária dá só 80% do efeito.",
+    "m": [
+      64,
+      40
+    ]
+  },
+  "clube": {
+    "days": 3,
+    "hp": 400,
+    "name": "Clube Operário / Casa de Cultura",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 4
+    },
+    "workers": 6,
+    "power": 0.2,
+    "heat": true,
+    "leisure": 800,
+    "height": 3,
+    "color": "#8a5a5a",
+    "desc": "Xadrez, coral, teatro amador e bailes de sábado.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "cinema": {
+    "days": 3,
+    "hp": 400,
+    "name": "Cinema",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 14,
+      "steel": 6,
+      "electronics": 1
+    },
+    "workers": 6,
+    "power": 0.5,
+    "heat": true,
+    "leisure": 1200,
+    "height": 3.5,
+    "color": "#5a4a6a",
+    "desc": "Filmes de guerra, comédias antigas e cinejornais do regime.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "parque": {
+    "days": 1,
+    "hp": 60,
+    "name": "Praça Arborizada",
+    "cat": "serv",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "concrete": 1
+    },
+    "leisure": 600,
+    "park": true,
+    "height": 0.3,
+    "color": "#4f7a3a",
+    "desc": "Sem funcionários. Bancos, árvores e um coreto.",
+    "m": [
+      48,
+      48
+    ]
+  },
+  "estadio": {
+    "days": 10,
+    "hp": 1500,
+    "name": "Estádio Municipal",
+    "cat": "serv",
+    "w": 10,
+    "h": 8,
+    "cost": {
+      "concrete": 60,
+      "steel": 20
+    },
+    "workers": 20,
+    "power": 1.5,
+    "leisure": 5000,
+    "height": 3,
+    "color": "#6a6a5a",
+    "desc": "Futebol e desfiles. Enorme alcance de lazer.",
+    "m": [
+      160,
+      128
+    ]
+  },
+  "mesquita": {
+    "days": 3,
+    "hp": 400,
+    "name": "Mesquita",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 18,
+      "steel": 3
+    },
+    "workers": 5,
+    "leisure": 1500,
+    "faith": "mus",
+    "height": 5,
+    "color": "#5a7a6e",
+    "desc": "Atende muçulmanos: −revolta dos fiéis e menos tensão religiosa.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "igrejaCat": {
+    "days": 3,
+    "hp": 400,
+    "name": "Igreja Católica",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 18,
+      "steel": 3
+    },
+    "workers": 4,
+    "leisure": 1500,
+    "faith": "cat",
+    "height": 5,
+    "color": "#7a6a8a",
+    "desc": "Atende católicos (muitos refugiados).",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "cemiterio": {
+    "days": 2,
+    "hp": 100,
+    "name": "Cemitério",
+    "cat": "serv",
+    "w": 8,
+    "h": 6,
+    "cost": {
+      "concrete": 4,
+      "steel": 1
+    },
+    "workers": 3,
+    "cemetery": 1500,
+    "height": 0.4,
+    "color": "#556650",
+    "desc": "1.500 sepulturas. Sem sepultamento, corpos acumulam: epidemia e revolta da Igreja.",
+    "m": [
+      128,
+      96
+    ]
+  },
+  "crematorio": {
+    "days": 3,
+    "hp": 400,
+    "name": "Crematório",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 14,
+      "steel": 6
+    },
+    "workers": 5,
+    "power": 0.5,
+    "cremate": 30,
+    "height": 3,
+    "color": "#5e5650",
+    "desc": "30 cremações/dia a 0,02 t de carvão cada. Não lota.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "refeitorio": {
+    "days": 2,
+    "hp": 400,
+    "name": "Refeitório Popular",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 10,
+      "steel": 4
+    },
+    "workers": 8,
+    "power": 0.2,
+    "heat": true,
+    "in": {
+      "food": 3
+    },
+    "soup": 300,
+    "height": 2,
+    "color": "#8a7a5a",
+    "desc": "Sopa para 300 sem-teto: menos revolta e crime.",
+    "m": [
+      32,
+      24
+    ]
+  },
+  "abrigo": {
+    "days": 2,
+    "hp": 400,
+    "name": "Abrigo Noturno",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 3
+    },
+    "workers": 4,
+    "power": 0.1,
+    "heat": true,
+    "shelter": 150,
+    "height": 2.5,
+    "color": "#7a7060",
+    "desc": "150 leitos para sem-teto: saúde, menos crime e menos mortes de frio.",
+    "m": [
+      32,
+      24
+    ]
+  },
+  "casamata": {
+    "name": "Casamata de Concreto",
+    "cat": "def",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 22,
+      "steel": 8
+    },
+    "days": 2,
+    "hp": 2400,
+    "wall": true,
+    "tower": true,
+    "sight": 22,
+    "height": 2,
+    "color": "#5a5c55",
+    "desc": "Ninho de metralhadora enterrado: resiste a artilharia pesada. Bloqueia passagem."
+  },
+  "abrigoAntiaereo": {
+    "name": "Abrigo Antiaéreo",
+    "cat": "seg",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 30,
+      "steel": 6
+    },
+    "days": 4,
+    "hp": 2000,
+    "workers": 2,
+    "civil": true,
+    "bunker": true,
+    "height": 0.8,
+    "color": "#5e6258",
+    "desc": "Durante ataques, moradores ao alcance correm para cá: −70% de mortes em desabamentos. Conta como defesa civil.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "antiaerea": {
+    "name": "Bateria Antiaérea ZU-23",
+    "cat": "def",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 10,
+      "steel": 8
+    },
+    "days": 2,
+    "hp": 600,
+    "aaBattery": true,
+    "sight": 26,
+    "height": 2,
+    "color": "#5c5f58",
+    "desc": "Dois canhões de 23 mm com alcance de 2,5 km contra helicópteros, jatos e drones. Gasta munição dos estoques.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "aerodromo": {
+    "name": "Aeródromo de Campanha",
+    "cat": "mil",
+    "w": 20,
+    "h": 4,
+    "cost": {
+      "concrete": 120,
+      "steel": 40,
+      "electronics": 6
+    },
+    "days": 10,
+    "hp": 1500,
+    "workers": 20,
+    "eng": 4,
+    "power": 2,
+    "airfield": true,
+    "sight": 30,
+    "height": 2,
+    "color": "#55585a",
+    "desc": "Pista e hangar para 2 aviões de ataque Su-25. Libera o \"Ataque aéreo\" no painel de comando (diesel + explosivos por surtida).",
+    "m": [
+      320,
+      64
+    ]
+  },
+  "dique": {
+    "name": "Dique de Contenção",
+    "cat": "infra",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 3
+    },
+    "days": 0.3,
+    "hp": 900,
+    "wall": true,
+    "levee": true,
+    "height": 1.2,
+    "color": "#6a6a62",
+    "desc": "Aterro de concreto na margem do rio: protege de enchentes num raio de ~100 m. Arraste ao longo da margem."
+  },
+  "radio": {
+    "name": "Rádio Estatal",
+    "cat": "serv",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 10,
+      "steel": 6,
+      "electronics": 3
+    },
+    "days": 3,
+    "hp": 500,
+    "power": 2,
+    "radio": true,
+    "sight": 12,
+    "height": 5,
+    "color": "#4c5664",
+    "desc": "A voz do governo: +2 de moral e propaganda nas eleições. Em golpes e revoluções é um ponto-chave — quem toma a rádio fala com a cidade.",
+    "m": [
+      32,
+      32
+    ]
+  },
+  "escolaBlindados": {
+    "name": "Escola de Blindados",
+    "cat": "mil",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 20,
+      "steel": 15
+    },
+    "days": 4,
+    "hp": 900,
+    "workers": 10,
+    "power": 1,
+    "tankSchool": true,
+    "sight": 14,
+    "height": 2,
+    "color": "#4b533e",
+    "desc": "Forma tripulações: blindados fabricados com a escola em funcionamento saem veteranos; os que passam perto dela treinam.",
+    "m": [
+      64,
+      48
+    ]
+  },
+  "limpaNeve": {
+    "name": "Garagem de Limpa-Neve",
+    "cat": "infra",
+    "w": 3,
+    "h": 2,
+    "cost": {
+      "concrete": 12,
+      "steel": 14
+    },
+    "days": 2,
+    "hp": 400,
+    "workers": 12,
+    "power": 0.2,
+    "plow": true,
+    "height": 2.5,
+    "color": "#c77a2a",
+    "desc": "Caminhões com lâmina e sal limpam as ruas num raio de ~700 m. Sem eles, a neve do inverno acumula e o trânsito e as entregas ficam lentos. Gasta um pouco de diesel.",
+    "m": [
+      48,
+      32
+    ]
+  }
+}

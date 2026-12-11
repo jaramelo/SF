@@ -1,0 +1,154 @@
+{
+  "milicia": {
+    "name": "Milícia Conscrita",
+    "men": 8,
+    "days": 1,
+    "cost": {
+      "money": 40,
+      "ammo": 0.2
+    },
+    "acc": 0.18,
+    "morale": 40,
+    "rpg": 0,
+    "desc": "Atiram com fuzil básico e entram em pânico sob artilharia."
+  },
+  "regulares": {
+    "name": "Fuzileiros Regulares + RPG",
+    "men": 8,
+    "days": 4,
+    "cost": {
+      "money": 120,
+      "ammo": 0.5,
+      "explosives": 0.2
+    },
+    "acc": 0.3,
+    "morale": 65,
+    "rpg": 1,
+    "desc": "Usam cobertura, suprimem e emboscam blindados com RPG."
+  },
+  "atgm": {
+    "name": "Equipe ATGM (Konkurs)",
+    "men": 4,
+    "days": 5,
+    "cost": {
+      "money": 150,
+      "electronics": 1,
+      "explosives": 0.6
+    },
+    "acc": 0.3,
+    "morale": 60,
+    "atgm": true,
+    "desc": "Mísseis guiados a 3 km. Vulneráveis a fumaça."
+  },
+  "exo": {
+    "name": "Exoesqueletos EXO-4 \"Quebra-Muro\"",
+    "men": 2,
+    "days": 6,
+    "cost": {
+      "money": 200,
+      "steel": 3,
+      "electronics": 2
+    },
+    "acc": 0.38,
+    "morale": 75,
+    "exo": true,
+    "desc": "Metralhadora 12,7 mm e cerâmica frontal; entram em fábricas e túneis."
+  },
+  "fpv": {
+    "name": "Operadores de Drones FPV",
+    "men": 4,
+    "days": 5,
+    "cost": {
+      "money": 150,
+      "electronics": 2,
+      "explosives": 0.3
+    },
+    "acc": 0.2,
+    "morale": 55,
+    "fpv": true,
+    "droneSpeed": 3.2,
+    "droneLife": 18,
+    "dronePen": 260,
+    "desc": "Lançam drones kamikaze no teto fino dos blindados (consome eletrônicos+explosivos)."
+  },
+  "penal": {
+    "name": "Batalhão Penal",
+    "men": 10,
+    "days": 0.5,
+    "cost": {
+      "ammo": 0.2
+    },
+    "acc": 0.15,
+    "morale": 25,
+    "needLaw": "penalmerc",
+    "usesPrisoners": true,
+    "desc": "Prisioneiros em troca de perdão. Fogem se a coisa apertar."
+  },
+  "merc": {
+    "name": "Mercenários Estrangeiros",
+    "men": 6,
+    "days": 0.5,
+    "cost": {
+      "money": 650
+    },
+    "acc": 0.45,
+    "morale": 60,
+    "rpg": 1,
+    "needLaw": "penalmerc",
+    "merc": true,
+    "upkeep": 30,
+    "desc": "Elite cara (30₴/dia). Poupam seus cidadãos, mas fogem se a batalha sangrar."
+  },
+  "manpads": {
+    "name": "Equipe MANPADS (Igla)",
+    "men": 3,
+    "days": 4,
+    "cost": {
+      "money": 180,
+      "electronics": 1.5,
+      "explosives": 0.4
+    },
+    "acc": 0.25,
+    "morale": 55,
+    "manpads": true,
+    "desc": "Mísseis portáteis guiados por calor: derrubam helicópteros e jatos a ~4 km. Inúteis contra blindados."
+  },
+  "sniper": {
+    "name": "Atiradores de Elite (SVD)",
+    "men": 2,
+    "days": 5,
+    "cost": {
+      "money": 140,
+      "ammo": 0.1
+    },
+    "acc": 0.6,
+    "morale": 70,
+    "sniper": true,
+    "desc": "Abatem infantaria a 800 m quase sem se revelar. Inúteis contra blindados."
+  },
+  "morteiro": {
+    "name": "Equipe de Morteiro 82 mm",
+    "men": 4,
+    "days": 4,
+    "cost": {
+      "money": 120,
+      "ammo": 0.6,
+      "explosives": 0.3
+    },
+    "acc": 0.3,
+    "morale": 55,
+    "mortar": true,
+    "desc": "Fogo indireto a 3 km contra infantaria e prédios avistados por qualquer aliado. Gasta munição."
+  },
+  "policia": {
+    "name": "Polícia de Choque",
+    "men": 6,
+    "days": 0,
+    "cost": {},
+    "acc": 0.24,
+    "morale": 50,
+    "rpg": 0,
+    "hidden": true,
+    "desc": "Sai dos distritos policiais contra gangues e revoltas."
+  }
+}

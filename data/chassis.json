@@ -1,0 +1,336 @@
+{
+  "hilux": {
+    "name": "Picape Civil Reforçada \"Hilux-M\"",
+    "cls": "roda",
+    "base": 1.8,
+    "payload": 2.2,
+    "vRoad": 125,
+    "vOff": 65,
+    "contact": 0.12,
+    "crew": 2,
+    "maxArmor": 15,
+    "area": {
+      "f": 2,
+      "s": 4,
+      "r": 1.5,
+      "t": 3
+    },
+    "len": 5,
+    "wid": 2.2,
+    "height": 1.9,
+    "recoil": 1,
+    "fuel": 160,
+    "slots": [
+      "main",
+      "roof"
+    ],
+    "hp": 60,
+    "steel": 1.2,
+    "note": "Custo mínimo, peças civis. Capota com armas pesadas."
+  },
+  "mrap": {
+    "name": "MRAP-6 \"Búfalo\" (casco em V)",
+    "cls": "roda",
+    "base": 9.5,
+    "payload": 6.5,
+    "vRoad": 95,
+    "vOff": 50,
+    "contact": 0.36,
+    "crew": 3,
+    "maxArmor": 30,
+    "area": {
+      "f": 3.5,
+      "s": 7,
+      "r": 3,
+      "t": 9
+    },
+    "len": 6.5,
+    "wid": 2.6,
+    "height": 2.9,
+    "recoil": 2,
+    "fuel": 350,
+    "slots": [
+      "roof",
+      "sec"
+    ],
+    "hp": 140,
+    "steel": 7,
+    "vhull": true,
+    "note": "Fundo em V deflete minas e IEDs. Centro de gravidade alto."
+  },
+  "btr": {
+    "name": "BTR-90M \"Lince\" 8×8 anfíbio",
+    "cls": "roda",
+    "base": 13,
+    "payload": 9,
+    "vRoad": 105,
+    "vOff": 58,
+    "contact": 0.56,
+    "crew": 3,
+    "maxArmor": 40,
+    "area": {
+      "f": 3,
+      "s": 10,
+      "r": 3,
+      "t": 14
+    },
+    "len": 7.6,
+    "wid": 3.2,
+    "height": 2.4,
+    "recoil": 3,
+    "fuel": 400,
+    "slots": [
+      "main",
+      "sec",
+      "roof"
+    ],
+    "hp": 170,
+    "steel": 9,
+    "amphib": true,
+    "note": "Calibragem central de pneus; atravessa rios calmos."
+  },
+  "kraz": {
+    "name": "Caminhão Pesado Kraz-880 \"Mamute\"",
+    "cls": "roda",
+    "base": 16,
+    "payload": 24,
+    "vRoad": 80,
+    "vOff": 35,
+    "contact": 0.64,
+    "crew": 2,
+    "maxArmor": 15,
+    "area": {
+      "f": 3,
+      "s": 6,
+      "r": 2,
+      "t": 5
+    },
+    "len": 9.5,
+    "wid": 2.8,
+    "height": 3.2,
+    "recoil": 5,
+    "fuel": 600,
+    "slots": [
+      "dorsal",
+      "roof"
+    ],
+    "hp": 120,
+    "steel": 11,
+    "note": "Plataforma para MLRS, obuseiros e radares longe da linha de frente."
+  },
+  "bmp": {
+    "name": "BMP-4 \"Vespa\" (IFV leve)",
+    "cls": "lagarta",
+    "base": 11.5,
+    "payload": 8.5,
+    "vRoad": 65,
+    "vOff": 45,
+    "contact": 2.66,
+    "crew": 3,
+    "maxArmor": 60,
+    "area": {
+      "f": 3,
+      "s": 8,
+      "r": 3,
+      "t": 12
+    },
+    "len": 6.7,
+    "wid": 3.2,
+    "height": 2.3,
+    "recoil": 2,
+    "fuel": 460,
+    "slots": [
+      "main",
+      "sec",
+      "dorsal"
+    ],
+    "hp": 180,
+    "steel": 8,
+    "note": "Ágil e barato. Blindagem lateral fina."
+  },
+  "t72": {
+    "name": "T-72B3M \"Martelo\" (MBT médio)",
+    "cls": "lagarta",
+    "base": 24,
+    "payload": 21,
+    "vRoad": 62,
+    "vOff": 45,
+    "contact": 5,
+    "crew": 3,
+    "maxArmor": 300,
+    "area": {
+      "f": 3.2,
+      "s": 8,
+      "r": 3,
+      "t": 12
+    },
+    "len": 6.9,
+    "wid": 3.5,
+    "height": 2.2,
+    "recoil": 4,
+    "fuel": 1000,
+    "slots": [
+      "main",
+      "sec",
+      "roof"
+    ],
+    "hp": 260,
+    "steel": 17,
+    "note": "Perfil ultrabaixo; carregador automático (3 tripulantes)."
+  },
+  "obj640": {
+    "name": "Obj-640 \"Soberano\" (MBT pesado)",
+    "cls": "lagarta",
+    "base": 31,
+    "payload": 29,
+    "vRoad": 60,
+    "vOff": 45,
+    "contact": 6,
+    "crew": 4,
+    "maxArmor": 350,
+    "area": {
+      "f": 3.8,
+      "s": 8.5,
+      "r": 3.5,
+      "t": 13
+    },
+    "len": 7.2,
+    "wid": 3.6,
+    "height": 2.5,
+    "recoil": 5,
+    "fuel": 1300,
+    "slots": [
+      "main",
+      "sec",
+      "roof"
+    ],
+    "hp": 320,
+    "steel": 22,
+    "note": "Suporta blindagem composta pesada e canhões de 120–130 mm. Destrói pontes leves."
+  },
+  "gm830": {
+    "name": "GM-830 \"Bastião\" (superpesado)",
+    "cls": "lagarta",
+    "base": 36,
+    "payload": 34,
+    "vRoad": 50,
+    "vOff": 35,
+    "contact": 7.2,
+    "crew": 4,
+    "maxArmor": 200,
+    "area": {
+      "f": 4,
+      "s": 10,
+      "r": 4,
+      "t": 16
+    },
+    "len": 8,
+    "wid": 3.6,
+    "height": 3,
+    "recoil": 5,
+    "fuel": 1400,
+    "slots": [
+      "dorsal",
+      "sec",
+      "roof"
+    ],
+    "hp": 340,
+    "steel": 25,
+    "note": "Artilharia autopropulsada, engenharia, limpa-minas."
+  },
+  "phcp7": {
+    "name": "Caminhante PHCP-7 \"Chacal\" (bípede leve)",
+    "cls": "perna",
+    "legs": 2,
+    "base": 9,
+    "payload": 6.5,
+    "vRoad": 36,
+    "vOff": 32,
+    "contact": 0.8,
+    "crew": 1,
+    "maxArmor": 50,
+    "area": {
+      "f": 3,
+      "s": 3,
+      "r": 3,
+      "t": 2.5
+    },
+    "len": 3,
+    "wid": 3,
+    "height": 5.8,
+    "recoil": 1,
+    "fuel": 500,
+    "slots": [
+      "armR",
+      "roof"
+    ],
+    "hp": 150,
+    "steel": 7,
+    "hydraulic": true,
+    "note": "Articulação reversa e garras. Escala escombros de 3 m e espreita por cima de muros."
+  },
+  "phcp12": {
+    "name": "Caminhante PHCP-12 \"Golias\" (bípede médio)",
+    "cls": "perna",
+    "legs": 2,
+    "base": 15.5,
+    "payload": 11.5,
+    "vRoad": 30,
+    "vOff": 27,
+    "contact": 1.2,
+    "crew": 2,
+    "maxArmor": 120,
+    "area": {
+      "f": 4.5,
+      "s": 4.5,
+      "r": 4.5,
+      "t": 3.5
+    },
+    "len": 3.6,
+    "wid": 3.6,
+    "height": 7.4,
+    "recoil": 2,
+    "fuel": 800,
+    "slots": [
+      "armL",
+      "armR",
+      "dorsal"
+    ],
+    "hp": 220,
+    "steel": 12,
+    "hydraulic": true,
+    "note": "Braços modulares miram de +75° a −60°. Perfil alto: visto de longe."
+  },
+  "m80": {
+    "name": "Plataforma Quadrúpede M-80 \"Tartaruga\"",
+    "cls": "perna",
+    "legs": 4,
+    "base": 22,
+    "payload": 18,
+    "vRoad": 24,
+    "vOff": 22,
+    "contact": 2,
+    "crew": 3,
+    "maxArmor": 80,
+    "area": {
+      "f": 5,
+      "s": 6,
+      "r": 5,
+      "t": 7
+    },
+    "len": 5.5,
+    "wid": 4.5,
+    "height": 5.5,
+    "recoil": 5,
+    "fuel": 1200,
+    "slots": [
+      "dorsal",
+      "sec"
+    ],
+    "hp": 300,
+    "steel": 17,
+    "hydraulic": true,
+    "anchor": true,
+    "note": "Crava estacas hidráulicas para disparar 155 mm. Continua andando com 3 pernas."
+  }
+}

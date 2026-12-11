@@ -1,0 +1,160 @@
+{
+  "krivoy": {
+    "name": "Junta de Aço de Krivoy-Grad",
+    "short": "Krivoy-Grad",
+    "edge": "N",
+    "color": "#9b3b2e",
+    "rel": -10,
+    "sells": {
+      "steel": 1,
+      "rha": 1.1,
+      "ammo": 1.1,
+      "concrete": 0.9,
+      "solvente": 1.2
+    },
+    "buys": {
+      "food": 1.5,
+      "medicine": 1.3,
+      "electronics": 1.2,
+      "plastico": 1.4,
+      "borracha": 1.4
+    },
+    "desc": "Siderúrgicas e tanques pesados antigos. Fome crônica (importa 80% da comida). Respeitam força."
+  },
+  "rionegro": {
+    "name": "Confederação Livre de Rio Negro",
+    "short": "Rio Negro",
+    "edge": "E",
+    "color": "#b07a1f",
+    "rel": 0,
+    "sells": {
+      "electronics": 1.3,
+      "explosives": 1.2,
+      "ammo": 1.2,
+      "plastico": 1.1,
+      "borracha": 1.1
+    },
+    "buys": {
+      "narcotics": 1,
+      "food": 1.1,
+      "nafta": 1.3,
+      "papel": 1.3,
+      "goods": 1.2,
+      "defensivo": 1.2
+    },
+    "desc": "Narco-oligarquia fluvial. Technicals, enxames de drones FPV, subornos. Tudo tem preço."
+  },
+  "hanse": {
+    "name": "Protetorado Portuário de Nova Hanse",
+    "short": "Nova Hanse",
+    "edge": "W",
+    "color": "#3a6d8c",
+    "rel": 10,
+    "sells": {
+      "electronics": 1,
+      "ligas": 1.1,
+      "medicine": 1.1,
+      "vidro": 1,
+      "papel": 1.1,
+      "goods": 1.1,
+      "solvente": 1
+    },
+    "buys": {
+      "steel": 1.2,
+      "rha": 1.2,
+      "coal": 1.3,
+      "plastico": 1.2,
+      "farmaco": 1.5
+    },
+    "desc": "Microchips, câmeras térmicas e peças de precisão a preços extorsivos. Neutros e pragmáticos."
+  },
+  "comuna": {
+    "name": "Comuna do Novo Amanhecer",
+    "short": "Comuna",
+    "edge": "S",
+    "color": "#5f7a3a",
+    "rel": 5,
+    "sells": {
+      "food": 0.9,
+      "fertilizer": 1,
+      "diesel": 1.1,
+      "racao": 0.9
+    },
+    "buys": {
+      "medicine": 1.4,
+      "steel": 1.1,
+      "vidro": 1.1,
+      "papel": 1.2,
+      "defensivo": 1.3
+    },
+    "desc": "Teocracia agrária. Odeia poluição e narcóticos. Infantaria fanática e caminhantes agrícolas."
+  },
+  "bandos": {
+    "name": "Bandos de Ferro da Rodovia 9",
+    "short": "Bandos de Ferro",
+    "edge": "?",
+    "color": "#7a6a5a",
+    "rel": -40,
+    "sells": {},
+    "buys": {},
+    "desc": "Saqueadores nômades. Atacam minas e comboios à noite e fogem diante de blindados."
+  },
+  "tribos": {
+    "name": "Tribos das Estepes",
+    "short": "Tribos",
+    "edge": "?",
+    "color": "#8a6a3a",
+    "rel": -25,
+    "raider": true,
+    "sells": {},
+    "buys": {},
+    "desc": "Clãs nômades armados que descem das estepes atrás de comida e combustível, sobretudo no frio."
+  },
+  "gangues": {
+    "name": "Gangues do Subúrbio",
+    "short": "Gangues",
+    "edge": "?",
+    "color": "#6a5a7a",
+    "rel": -40,
+    "raider": true,
+    "inside": true,
+    "sells": {},
+    "buys": {},
+    "desc": "Nascem nas favelas e no crime da própria cidade. Atacam lojas e armazéns à noite."
+  },
+  "pmc": {
+    "name": "Companhia Militar Privada \"Varyag\"",
+    "short": "PMC Varyag",
+    "edge": "?",
+    "color": "#4a5a4a",
+    "rel": -20,
+    "raider": true,
+    "sells": {},
+    "buys": {},
+    "desc": "Profissionais contratados por um vizinho hostil: infantaria de elite, antiaérea móvel e helicópteros de ataque."
+  },
+  "golpistas": {
+    "name": "Oficiais Golpistas",
+    "short": "Golpistas",
+    "edge": "?",
+    "color": "#7a3a3a",
+    "rel": -50,
+    "raider": true,
+    "inside": true,
+    "sells": {},
+    "buys": {},
+    "desc": "Unidades do próprio Exército que se voltaram contra o governo."
+  },
+  "revolucionarios": {
+    "name": "Comitês Revolucionários",
+    "short": "Revolucionários",
+    "edge": "?",
+    "color": "#a33a2a",
+    "rel": -50,
+    "raider": true,
+    "inside": true,
+    "sells": {},
+    "buys": {},
+    "desc": "Operários e desesperados em armas contra o Palácio."
+  }
+}

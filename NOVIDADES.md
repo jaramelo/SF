@@ -1,0 +1,318 @@
+# Update 0.56 — refinamento e polimento
+
+- **Menu vivo:** cidade renderizando atrás do Novo Jogo, com deriva lenta de câmera e véu em gradiente radial.
+- **Céu:** amanhecer/entardecer com brilho quente, estrelas e lua crescente no turno da noite; postes acendem em sequência ao entardecer.
+- **Clima completo:** terreno molhado escurece na chuva com poças nas depressões (uniform novo no shader), neve já acumulava em telhados/terreno; pássaros cruzam o céu em dias claros. Correção: clima visual não consome mais o PRNG da simulação.
+- **Prédios variados:** telhados mistos (duas águas/uma água/plano) nos tipos genéricos por semente.
+- **Unidades vivas:** recuo de arma ao atirar, infantaria agachada sob supressão pesada, fragmentos físicos de explosão (10 por detonação, com atrito).
+- **Áudio:** clique de rádio ao emitir ordens de movimento/ataque (camadas sobre distância/assinatura já existentes).
+- **Mouse:** cursor de mira ao colocar prédio, contorno no prédio sob o mouse e custo no fantasma de construção.
+- **Microinterações:** modais abrem com animação curta; contadores de Tesouro/população animados no topo.
+- **Overlays suaves:** camadas de terreno entram em fade ao trocar.
+- **Líderes:** símbolo geométrico colorido por facção nos cartões regionais; mapa regional com território lavado por dono e pontos de caravana se movendo nas rotas.
+- **Pesquisa:** ícone por ramo nos títulos das seções.
+- **Oficina:** torre varrendo no preview, caixas de raio-X rotuladas (motor/torre/sensores/tripulação) e barra de montagem quando o projeto está na fila.
+- **Encerramento:** derrota com estatísticas completas (dias, pico de população, aço, regime final) e frase de encerramento por regime; vitória de campanha com números da partida.
+
+# Update 0.55 — combate preciso (entrevista de 30 perguntas)
+
+- **Ritmo:** pausa automática no primeiro contato ligada por padrão (desligável no painel de som/visual); dilatação ×15 mantida. Infantaria abre fogo a ~400 m (fuzil), cadência mais lenta (volley a cada ~2 s).
+- **Supressão contínua:** suprimido perde precisão proporcionalmente (até −60%), sem travar RPG/ATGM/FPV/morteiro. Precisão segue por arma e estado.
+- **Moral:** fuga/rendição abaixo de 25. Cercado rende e vira prisioneiro; tropa nossa em pânico corre para a cobertura mais perto (não para o Palácio).
+- **Blindados:** motor destruído = para e queima; reparo de mobilidade após 20 s sem tiro (+20 s de trabalho, volta a 50%). Reabastecimento por raio de suprimento já existia e foi mantido.
+- **Terreno manda:** cobertura forte (−50% de dano em prédio/floresta/ruína e atrás de destroços); linha de visada real — prédios, floresta densa e cristas bloqueiam tiro e detecção além de ~100 m. Destroços pesam a rota (atravessar tile de carcaça custa ~6×).
+- **Efeitos:** fumaça dura ~10 s e cega a mira (e quebra trava de míssil); jammer derruba FPV não-fibra dentro de ~150 m; silencioso mantém detecção pela metade.
+- **Armas pesadas:** artilharia não atira a menos de ~800 m e dispersa mais; morteiro mínimo de ~300 m; ATGM trava em ~2 s (APS continua defendendo); Su-25 com bomba de área estrutural maior (raio 3,2, dano 300); FPV com penetração/velocidade/vida por modelo em `data/infantry.json`.
+- **Ordem:** fila de destinos limitada a 3; formações seguem só visuais. Explosões já acertavam os dois lados (fogo amigo real em área); prédio civil destruído agora derruba a moral (mais com moradores).
+- **Performance:** listas de inimigos em cache de 0,4 s para o alvo das unidades mirarem até ~500 simultâneas (`prof_50k` estável em 0,97 ms/passo).
+
+# Update 0.5 — correções e polimento do existente
+
+- **Interface sem travar:** o painel de Sociologia não reconstrói inteiro a cada 0,3 s (agora 1,5 s preservando a rolagem). Caminhos de moradores com limite menor por quadro (14) e cálculo diário de empregos/serviços dividido em coortes de 3 dias. `prof_50k` mantido em ~0,97 ms/passo.
+- **Armazém avisa antes de lotar** (90% por recurso, 1×/dia) e **caminhões preferem fonte alcançável** por estrada, não só a mais perto no mapa.
+- **Clareza:** tooltip de energia com a causa da falta; calor por distrito na lista de Distritos; moral da cidade com as 3 maiores causas no painel de Sociologia; moral da tropa com rótulo (Firme/Cansada/Abalada/À beira da fuga); tempo tático só com ícone ⏱; log agrupando repetidas (×N); tutorial guiado visível como checklist no painel lateral, não só no log.
+- **Painel do prédio em abas** (Geral, Redes e linhas, Detalhes, Ações) e **leis recolhíveis** no Governo. Demolir fica sempre visível.
+- **Minimapa navegável:** clique/arraste voa a câmera, marcadores de incidentes; botão “⌖ Ir ao incidente” no painel lateral. **F11 = tela cheia real.**
+- **Saves com miniatura** no seletor (dia, população, regime e foto do minimapa). **Mod quebrado é ignorado** com aviso, sem impedir abrir o jogo.
+- **Combate legível:** marcadores de acerto maiores; opções novas no painel de som/visual — “Pausar no primeiro contato” e “Câmera segue a baixa nossa” (desligadas por padrão). **Invasões dos primeiros 25 dias começam mais fracas** e crescem até a força normal.
+- **8x pausa sozinho** em evento/invasão ativa (uma vez por janela de 6 h de jogo).
+- **Falência realista:** empresa insolvente sustentada vai a leilão de ativos (40% do valor + caixa), troca de dono com condição pior — sem sumir em silêncio.
+
+# Update 0.4 — entrevista (performance, cidade viva, rio e automação opcional)
+
+- **Performance de simulação primeiro:** cache de armazéns em `logistics.js` (invalidado por `dirtyB`). Medido em `prof_50k`: **1,80 → 0,99 ms/passo**, dia de 6,5 s → 3,6 s de CPU com ~52 mil habitantes.
+- **Painel de linhas claro:** a garagem agora diz por que a linha roda vazia (pontos sem moradia/trabalho num raio de 12 tiles, sem ônibus, rota quebrada).
+- **Autosave configurável + seed:** Novo Jogo aceita intervalo de autosave (desligado/5/10/20 dias) e seed numérica do mapa.
+- **Preços dinâmicos:** o comércio regional agora sente o estoque da sua cidade — faltou recurso, o preço sobe; sobrou, cai.
+- **Tutorial guiado:** 6 lições curtas nos primeiros 16 dias (ruas/zonas, energia, comida, pesquisa, comércio, serviços).
+- **Epidemias contínuas:** surtos por densidade, poluição e água, com quarentena/vacinação; Fábrica de Vacinas acelera a cura.
+- **Química fina (26 recursos):** borracha, solvente, defensivo e insumo farmacêutico, com produtores e consumidores novos (usinas, tintas, plantação intensiva, vacinas) e comércio próprio nas facções.
+- **Renovável variável nova:** Turbina Eólica (venta forte no inverno, fraca nas tardes paradas). Solar já era dia/noite.
+- **Cenário portuário/fluvial:** terceiro modo no Novo Jogo, com 2 cais na margem, bônus em `data/scenarios.json` (editável por mod) e barcaças visíveis de pesca, carga e passageiros rendendo comida e moeda. Prédios na água exigem a flag `waterOk` + terra.
+- **Estação de Metrô** como estação de passageiros subterrânea nas avenidas.
+- **Asa aérea permanente:** com aeródromo, Su-25 patrulha invasões automaticamente a cada 4 dias.
+- **Heliporto utilitário e Centro de Drones Civis:** evacuação médica, entregas leves e vigilância.
+- **Ruínas exploráveis:** evento periódico de expedição — loot, tecnologia adiantada ou emboscada.
+- **Gerentes automáticos opcionais** (Palácio/Governo): serviços, indústria e orçamento, todos desligados por padrão.
+- Já existiam e foram mantidos: estádio/lazer, ETA de água, gangues nomeadas com guerras de gangue, solar dia/noite, eventos de refugiados com triagem/quarentena.
+
+# Update 0.3 — entrevista (velocidade, construção, comércio e novos produtos)
+
+- **4 velocidades:** 1x / 2x / 4x / **8x** (teclas 1–4 e botão novo na barra). O tempo tático ×15 continua travando em 1x durante combate/movimento — inclusive os carros visuais.
+- **Painel de construção com busca:** campo “Buscar na lista…” filtra prédios e redes da categoria pelo nome (sem acento). Encaixe na testada, grade de quadras, curvas encadeadas e preview de colisão já existiam e continuam.
+- **Cidade do zero com mais recursos:** ₴5.000, concreto 520, aço 300, diesel 320, comida 460 e bens 60 (limitados pela armazenagem inicial). Campanha intacta.
+- **4 produtos novos (22 no total):** plástico (nafta → Planta de Plásticos → Fábrica de Embalagens), vidro (concreto → Vidraçaria → Estufas de Vidro), papel (bens → Usina de Papel Reciclado → Editora) e ração (comida+fertilizante → Moinho → Laticínios). Armazém guarda os quatro; silo também aceita ração.
+- **Comércio exterior ampliado:** bens de consumo, concreto e os 4 produtos novos entram no comércio regional, com estoques e produção próprios nas facções (Krivoy vende concreto e compra plástico; Rio Negro vende plástico; Nova Hanse vende vidro/papel/bens; Comuna vende ração). Preço dinâmico por estoque, acordo comercial, embargo e guerra já valiam — agora valem para a lista inteira.
+- **Save v17:** migração 16 inicializa os estoques novos em saves antigos (zero), sem perder o jogo.
+- Já estavam no jogo e foram mantidos: microrrayon com modelos, curvas/rotatórias/ruas paralelas, carros particulares, poluição, desastres, eventos com escolhas nos dois modos, combate urbano, favelas espontâneas, fila de moradia, 11 tipos de infantaria e batalha tática regional.
+
+# Soberania de Ferro — versão jogável 0.75 (cidade, acabamento e resposta ao jogador)
+
+## Trilha sonora original em faixas
+- Seis faixas compostas para o jogo, tocadas ao vivo com instrumentos sintetizados (cordas, violoncelo, piano, celesta, metais, coro, tímpanos, caixa e pratos) e reverb de sala:
+  **Ferro e Neve** (calma), **Silêncio de Inverno** (inverno), **Fumaça sobre o Rio** (crise), **Marcha das Fundições** (prosperidade), **Barricadas** (guerra) e **Hino da Cidade-Estado**.
+- Cada faixa tem introdução, tema, ponte e retorno; a música troca sozinha conforme a situação, com transição suave, e alterna faixas para não repetir.
+- Aviso “♪ tocando agora” no topo da tela. No painel de som (🔊): escolher uma faixa, travar a escolha, ou voltar ao ambiente gerativo antigo.
+- Nada é baixado: as faixas são partituras dentro do jogo (zero bytes de áudio, sem licença de terceiros).
+
+## Resposta visual da cidade
+- Poeira e anel ao construir, custo em ₴ flutuando sobre o canteiro; poeira e “demolido” ao demolir.
+- **Obra concluída**: o prédio brilha, anel dourado e o nome sobe na tela.
+- **+moradores** aparece sobre as casas que recebem famílias.
+- O valor do **Tesouro** pisca verde/vermelho e mostra a variação (+120 ₴ / −40 ₴).
+- **Notificações empilhadas** no canto (ruins, eventos, obras e pesquisas), agrupando repetidas (×3); clicar no aviso de ataque leva a câmera até lá.
+- Contorno pulsante no prédio selecionado; **zoom e câmera suaves** (o “ir até o alerta” agora voa até o local).
+
+## Resposta de combate
+- Marcadores de acerto: **perfurou** (vermelho), **não perfurou** (branco), ricochete (azul), APS (anel azul).
+- Clarão vermelho na unidade atingida; baixas da infantaria sobem como “−2”.
+- **Placar de abates** à direita (destruídos e perdas), clicável para ir ao local; caveira/✖ no ponto da baixa.
+- Explosões com onda de choque e **tremor de tela** proporcional ao tamanho e à proximidade.
+- **Sob ataque**: aviso com som e **ping no minimapa** quando tropas ou prédios nossos são atingidos.
+- Anel e setas no ponto de cada ordem de movimento/ataque/patrulha.
+- Opções no painel de som: desligar tremor, câmera suave ou notificações.
+
+## Cidade
+- **Cruzamentos têm custo**: cada cruzamento de 3+ vias vira semáforo e atrasa caminhões, ônibus e operários; **rotatórias** aliviam e **viadutos/túneis** evitam. A camada de Trânsito mostra semáforos (laranja) e rotatórias (azul); alerta quando os cruzamentos pesam.
+- **Neve nas ruas**: no inverno a neve acumula (nevascas e garoa), deixa entregas e ônibus mais lentos e reduz a capacidade das vias. Nova **Garagem de Limpa-Neve** (Infraestrutura) limpa ~700 m em volta e gasta diesel. Alerta “Neve nas ruas”.
+- **Peças e quebras**: máquinas com condição abaixo de 40% podem quebrar e param; o conserto leva 2 dias e usa aço (e eletrônicos — sem eles, o dobro de aço). Alerta “Máquina quebrada” e aviso no painel do prédio.
+- **Prevenção de terremoto**: botão **Reforço estrutural** no painel de qualquer prédio (concreto, aço e ₴) — prédios reforçados sofrem muito menos e não desabam. A **Defesa Civil** ganhou “Reforçar prédios no raio” (das moradias mais cheias para as vazias).
+- **Microrrayon com modelos**: Padrão, **Verde** (menos blocos e praças) e **Denso** (blocos colados e fileira interna). A **planta é editável**: Alt+clique numa peça tira aquele prédio ou trecho de via antes de mandar construir.
+
+## Testes
+- Nova suíte `test_cidade.js` (27 verificações: semáforo e rotatória, neve e limpa-neve, quebra e conserto, terremoto com e sem reforço, modelos de microrrayon e planta editável).
+
+# Versão 0.7 (guerra, leis, crimes, pesquisa e sociedade)
+
+## Guerra
+- **Tripulações**: blindados saem com tripulação **novata** (−25% de pontaria) se não houver uma **Escola de Blindados** funcionando; treinam perto dela em 3 dias ou viram **veteranos** com 2 abates. Os cartões do painel de comando marcam os novatos.
+- **Polícia de choque**: quando gangues ou revoltosos surgem dentro da cidade, cada distrito policial manda dois esquadrões que avançam atacando e voltam ao distrito quando a ameaça acaba.
+- **Líderes das facções**: cada vizinho tem um líder (General, Patrão, Burgomestre, Profeta…) com traços — belicoso, mercador, paranoico, pragmático, ganancioso, fanático — que mudam preços, tratados e relações; gananciosos exigem tributo; líderes são depostos e substituídos.
+- **Caravanas emboscadas** na estrada (~5–15% conforme bandidos e tribos hostis); torres perto da alfândega protegem a chegada.
+
+## Leis
+- **Política religiosa**: laico, tolerância ativa (brigas religiosas −50%), religião oficial (igreja feliz, minorias ressentidas) e ateísmo de Estado (templos fechados, igreja furiosa).
+- **Segurança do trabalho**: normas mínimas (+5% produção, acidentes ×2), padrão, inspeção rigorosa (−6% produção, acidentes −70%).
+- **Trabalho forçado** de prisioneiros agora custa relações com Hanse e a Comuna (e aprovação na democracia).
+- **Custos ocultos da ditadura**: junta, corporativismo, justiça sumária, confisco e mobilização total trazem fuga de cérebros, sabotagem silenciosa nas fábricas e corrupção crescente.
+
+## Crimes
+- O **crime** da cidade alimenta as **gangues**; distritos policiais as seguram.
+- **Postos de fronteira** reduzem contrabando e vício; fronteira aberta faz o mercado negro crescer.
+
+## Pesquisa
+- Árvore com **32 tecnologias** (9 novas) e custos 50% maiores: filtros de chaminé (−40% de poluição), pneumologia e vacinas (−50% de mortes por doença), engenharia antissísmica + Defesa Civil (resgate nos escombros), logística científica (+15% de velocidade), propaganda de massa + Rádio Estatal, contraespionagem, aviação de ataque (o aeródromo agora exige pesquisa), doutrina de blindados (Escola de Blindados) e defesa antiaérea (bateria ZU-23 e MANPADS exigem pesquisa).
+- A pesquisa depende de verdade dos **cientistas** e da **universidade**.
+
+## Sociedade
+- **Moradia por qualidade**: as famílias ocupam primeiro os melhores blocos; na fila estatal a escolha pesa menos.
+- **Capacidade dos serviços**: hospitais, escolas e lazer lotados atendem pior.
+- **Pirâmide etária** (crianças, adultos, idosos), nascimentos e mortes naturais; só adultos trabalham.
+- **Lazer**: moradores vão a parques, bares, cinemas e templos nas noites de sexta e sábado e nas tardes de domingo (domingo é folga).
+- **Despejos** durante a reforma de prédios das zonas.
+- **Novas derrotas**: 12 dias de fome generalizada, êxodo (população abaixo de 20% do pico) ou queda do Palácio.
+
+## Ainda não (próximas rodadas)
+- Política (golpe por pontos-chave, memória do eleitor, exigências negociáveis), cidade (cruzamentos, limpa-neve, quebras de máquinas, prevenção de terremoto, microrrayon editável), ano mais longo, pontuação/epílogo e capítulos.
+
+---
+
+# Soberania de Ferro — versão jogável 0.66 (bloco C: batalha tática regional e prédios em ângulo)
+
+## Batalha tática regional
+- Quando a Força Expedicionária chega ao alvo, o jogo pergunta como lutar: **comandar a batalha**, assalto automático ou cerco.
+- Na batalha tática, a câmera vai a um **campo de batalha num canto distante do mapa de 8 km**. Suas próprias unidades — os mesmos blindados e esquadras que marcharam — desembarcam a oeste; a **guarnição** da facção dona do local, dimensionada pela força militar e pelas fortificações dele, **se entrincheira** a leste (infantaria em trincheira conta como em cobertura) e contra-ataca a até ~400 m.
+- Vencer **anexa o local**; o botão **Recuar a força** desiste e traz os sobreviventes de volta, e a guarnição sente as baixas que sofreu. Uma faixa no topo mostra o placar e leva a câmera do campo para a cidade e de volta.
+- No Mapa Regional, cada força tem os modos **Assalto, Cerco e Batalha tática**.
+
+## Prédios em ângulo livre
+- Junto de **ruas diagonais**, o encaixe à testada gira o prédio para acompanhar a via, com a fachada voltada para ela (o fantasma mostra o ângulo; Ctrl coloca livre).
+- As **zonas também crescem alinhadas** às ruas diagonais, e os lotes girados evoluem e decaem mantendo o ângulo.
+- Desenho 2.5D próprio para prédios girados: base em polígono, paredes extrudadas com janelas (acesas à noite), telhado, chaminés, tanques e árvores no lugar certo.
+- O prédio girado ocupa só os tiles que cobre de verdade; demolir um girado não apaga mais vizinhos dentro da caixa envolvente.
+
+---
+
+# Soberania de Ferro — versão jogável 0.65 (polimento: furos de lógica e clareza)
+
+Correções vindas da entrevista de 60 furos (ver FUROS.md). Blocos A e B entregues; o bloco C (batalha tática regional e prédios em ângulo) fica para a 0.66.
+
+## Lógica (bloco A)
+- **Veículos em tempo de jogo**: caminhões, ônibus e trens andam pelo relógio do mundo — 2 km de rua levam ~30 min de jogo (antes, horas). Carga e descarga levam 15 min. Há um teto visual para eles não virarem um risco na tela.
+- **Nada se teletransporta**: toda obra é um canteiro físico. Perto (~500 m) de um armazém, depósito, quartel ou do Palácio, **carregadores** levam o material a pé, em carroças e carros pequenos; mais longe, só caminhão. **Torres e baterias antiaéreas** atiram com a munição do próprio ninho, reposta do mesmo jeito.
+- **Falência real**: a dívida não tem mais piso. Juros de 1,2% ao dia, salários atrasados (moral, lealdade, greves), **credores** oferecem empréstimo e, acima do limite por 10 dias, o **Estado quebra** (fim de jogo).
+- **Regime só muda por crise**: eleição perdida, golpe, revolução, autogolpe ou Assembleia Constituinte — não mais por decreto.
+- **Carros**: gastam combustível (vendido à população, dá receita), quem tem carro alcança empregos a ~7 km, e sem diesel quase ninguém sai de carro. **Ônibus também param no engarrafamento**, menos na faixa exclusiva das avenidas.
+- **Construção privada** nas zonas compra o material do Estado.
+- **Parques e florestas absorvem poluição**.
+- **Enchente pelo relevo**: a água sobe pelas partes baixas a partir do rio; **diques só funcionam em linha contínua** — uma brecha deixa a água entrar.
+- **Mortes repartidas entre as classes** (engenheiros também morrem de smog e desastres).
+- **Sem-teto só comem em refeitório**; sem ele passam fome, morrem ou vão embora.
+- **Aeronaves na escala do jogo** (mais lentas), **inimigos em fuga somem** ao sair da vista, e o **tempo tático só liga com combate de verdade** (tiros ou inimigo à vista).
+
+## Clareza (bloco B)
+- **Painel → Indicadores**: satisfação, moral, aprovação e lealdade explicadas, com o que pesa em cada uma agora.
+- **Dicas**: histórico no Painel e repetição (até 3 vezes) se o problema continuar.
+- **Alerta "Sem trabalhadores"** explica a causa quando há desempregados morando longe.
+- **Aviso de fogo amigo** ao marcar ataque aéreo perto das suas tropas.
+- **Personagens** que deixam a cidade ganham um desfecho narrado.
+- **8 espaços de salvamento** (6 manuais + 2 automáticos a cada 10 dias).
+- **Dificuldade** (fácil/normal/difícil) e **regras** (ataques, desastres, crises políticas) no novo jogo.
+- **Interface que se revela aos poucos**: menus, camadas e abas aparecem conforme a cidade precisa (opção para mostrar tudo no botão 🔊).
+
+---
+
+# Soberania de Ferro — versão jogável 0.6 ("Poder")
+
+## Eleições disputadas
+- Na democracia, a **campanha** começa 10 dias antes contra um adversário apoiado pelo bloco mais insatisfeito. No Gabinete: comícios, promessas de obras (cobradas em 30 dias), controle da imprensa e fraude (que pode vazar). Há um **debate** com escolhas.
+- Perdeu? Reconheça a derrota (fim de jogo), peça **recontagem** ou dê um **autogolpe** — a Junta assume, a radicalização dispara e quartéis sem apoio podem se rebelar.
+
+## Golpes e revoluções jogáveis
+- Golpes deixaram de ser uma tela de fim: oficiais rebeldes (e blindados que desertam) **marcham para o Palácio**. Se o cercarem por 30 s sem tropas leais por perto, o governo cai; se forem esmagados, a conspiração acaba e o Exército jura lealdade.
+- **Pressão revolucionária** (radicalização, fome, moral, desespero) aparece no Gabinete. Acima de 80% o povo vai às ruas: reprimir (combate contra comitês armados), convocar uma **Assembleia Constituinte** (democracia, comuna de conselhos ou diretório técnico) ou abdicar.
+- Também há um botão de **autogolpe** por decreto.
+
+## Eventos e personagens
+- **8 eventos novos com escolhas**: mães contra o smog (filtros cortam a poluição pela metade), general desertor com o próprio tanque, jornalista estrangeiro, sabotagem na usina, o casamento do século, a marcha dos veteranos, ajuda humanitária após desastres e o bazar do mercado negro.
+- **Personagens com histórias**: moradores viram Heroína do Trabalho, Dissidente, Contrabandista, Engenheira Prodígio, Pregador ou Veterano. Cada arco tem três atos e uma decisão sua, com consequências (a heroína pode virar candidata a ministra; o dissidente preso volta mais radical…). Tudo fica registrado em Moradores.
+
+## Conquista regional
+- **Assalto ou cerco**: no cerco a guarnição passa fome, faz surtidas e se rende com poucas perdas para você (e vira prisioneiros).
+- **Ocupação**: cidades tomadas têm **resistência**; acima de 40% há **guerrilha** (emboscadas e sabotagem) e, em 90% com guarnição fraca, um **levante** devolve a cidade. Escolha **conciliação** ou **mão de ferro** e **envie reforços** para a guarnição.
+
+## Oficina — editor visual
+- **Prévia do blindado** com a arte do jogo (arraste para girar), **rosa de blindagem** com a proteção efetiva por ângulo de ataque e **comparação** lado a lado com qualquer projeto salvo.
+
+## Correções
+- O painel lateral do Mapa Regional não aparecia (a caixa do modal virava grade); corrigido também na Oficina.
+
+---
+
+# Soberania de Ferro — versão jogável 0.5 ("Metrópole")
+
+## Ferramentas de cidade
+- **Microrrayon**: arraste uma superquadra (220 m a 1 km) e o jogo planeja rua no perímetro, caminhos de pedestres em cruz, blocos Khrushchyovka com a fachada para a rua, escola, mercado e caldeira — tudo em planta, para conferir o custo antes de construir.
+- **Rotatória**: clique num cruzamento; o anel substitui a esquina.
+- **Rua paralela**: clique numa via e depois do lado; a cópia segue a distância do mouse (passos de 8 m).
+- **Redes ao longo das ruas**: marque energia, calor e/ou água na aba Redes e elas são lançadas sozinhas em cada rua nova; um botão estende as redes a todas as ruas existentes, com o custo mostrado antes.
+
+## Poluição
+- Alto-forno, refinaria, química, usinas a carvão, minas, indústria e **carros** emitem fumaça; ela se espalha, segue o vento (oeste no verão, norte no inverno) e a chuva lava o ar.
+- Moradias no smog perdem satisfação; a exposição média derruba a saúde e, acima de certo nível, mata por doença respiratória. A Comuna detesta.
+- Nova camada **Poluição**, alerta de smog e aviso do Comissário Social.
+
+## Trânsito
+- Parte dos operários vai trabalhar de **carro particular** (mais numa cidade rica e com diesel), sobretudo no rush das 6–9 h e 16–19 h.
+- Vias acima da capacidade **congestionam**: atrasam os operários daquela fábrica e deixam os caminhões mais lentos. Trilhas de terra entopem logo; avenidas e vias expressas aguentam muito mais.
+- Carros visíveis nas ruas (com faróis à noite) e nova camada **Trânsito**.
+
+## Desastres
+- **Enchentes** no degelo e em chuvas fortes: o rio alaga a margem por dias, avaria prédios e desabriga moradores. Novo **Dique de Contenção** (Infraestrutura) protege ~100 m.
+- **Terremotos** raros: prédios mal conservados desabam, há mortos nos escombros e incêndios.
+- **Acidentes industriais** em química, refinaria, alto-forno e fábrica de munição: explosão, incêndio, mortos e nuvem tóxica. O risco sobe com prédios malcuidados e jornada total.
+
+## Desempenho (50 mil habitantes)
+- Medido numa cidade de 52 mil moradores: **~1 ms por passo de simulação** (antes 1,8 ms). A névoa de guerra deixou de recalcular a visão de todos os prédios 4 vezes por segundo; serviços sem acesso viário usam listas em cache; poluição e trânsito rodam na meia hora para não somarem ao pico da economia.
+
+## Ainda não
+- **Prédios em ângulo livre** (seguindo ruas diagonais) ficaram para depois: exigem reescrever a grade de ocupação e o desenho dos prédios.
+
+---
+
+# Soberania de Ferro — versão jogável 0.4 ("Comando")
+
+## Painel de comando (HUD de combate)
+- Ao selecionar tropas, a barra de obras vira um **painel de comando**: cartões de cada unidade (vida, moral/tripulação, munição, combustível, ordem atual, postura e grupo), mais os botões de ordens, postura, formação, blindados e ataque aéreo.
+- Destinos, filas e patrulhas das unidades selecionadas aparecem desenhados no mapa.
+
+## Qualidade de vida de RTS
+- **Grupos de controle**: Ctrl+1–9 cria, 1–9 seleciona, duas vezes centraliza a câmera. Barra de grupos sempre visível.
+- **Fila de destinos** (Shift+botão direito), **patrulha** (Alt+botão direito), **recuar** ao ponto de apoio (Q).
+- **Formações** (N): bloco, linha, coluna, cunha, orientadas na direção do movimento.
+- **Postura** (Z): defensiva, agressiva (persegue até ~400 m) e segurar fogo (emboscada).
+- Duplo clique seleciona todas as unidades do mesmo tipo na tela; botão "Exército" seleciona todas.
+
+## IA inimiga
+- Incursões com 4+ unidades mandam parte da força **pelo flanco**; incursões grandes atacam **em pinça (cerco)**. O SIGINT avisa a manobra.
+- Blindados muito avariados ou sem munição e esquadras dizimadas **recuam sozinhos**.
+- O inimigo **concentra fogo** em alvos já avariados.
+
+## Novos agressores
+- **Tribos das Estepes**: picapes e cavaleiros que saqueiam comida e diesel, mais ativas no inverno.
+- **Gangues do Subúrbio**: nascem nas favelas quando há gente sem moradia ou moral baixa e saqueiam lojas e armazéns à noite.
+- **PMC "Varyag"**: contratada por vizinhos hostis, com mercenários, MANPADS, antiaérea móvel e **helicópteros de ataque**.
+- Krivoy-Grad passa a usar caça-bombardeiros Su-25 em incursões fortes.
+
+## Aviação e antiaérea
+- **Aeródromo de Campanha** (Militar): 2 aviões Su-25 para **ataques aéreos** onde você marcar (diesel + explosivos por surtida; aviões perdidos podem ser repostos).
+- **Bateria Antiaérea ZU-23** (Defesa): derruba helicópteros, jatos e drones a 2,5 km.
+- Torres de guarda e armas com capacidade antiaérea também atiram em aeronaves; aeronaves usam flares contra mísseis.
+
+## Novas unidades
+- **Equipe MANPADS (Igla)**, **Atiradores de Elite (SVD)**, **Equipe de Morteiro 82 mm** e o projeto de blindado **VTR-AA "Guarda-Céu"** com canhão ZU-23.
+
+---
+
+# Soberania de Ferro — versão jogável 0.3 ("Clareza")
+
+## Interface nova
+- **HUD redesenhada** no estilo dos city-builders: indicadores grandes com ícone no topo (tesouro, população, empregos, energia, aquecimento, comida, satisfação), faixa de estoques com ícones, trilho de menus à esquerda, barra de obras embaixo com cartões, boletim recolhível e camadas junto ao minimapa.
+- **Central de alertas**: coluna com os problemas da cidade (sem estrada, sem energia, sem trabalhadores, frio, falta de insumo, obra parada, incêndio, fome, favelas…). Clique para a câmera ir até o próximo prédio afetado. No mapa, ícones sobre os prédios com problema.
+- **Dicas contextuais**: na primeira vez que um problema aparece, um cartão explica como resolver.
+- **Painel do Estado (I)**: alertas, conselheiros (economia, sociedade, defesa), gráficos históricos (população, tesouro, comida, energia, moral, aquecimento, empregos) e fluxo de produção por recurso (fontes, consumidores, saldo e dias até acabar).
+- **Encaixe à testada**: perto de uma rua o prédio encosta na calçada com a fachada virada para ela e alinha com os vizinhos (Ctrl = livre). Os lotes das zonas também crescem virados para a rua.
+
+## Som
+- Efeitos sonoros (obras, demolição, ruas, tiros, explosões, sirene, avisos) e **música ambiente gerada ao vivo** que muda com a situação: calma, inverno, crise, prosperidade e guerra.
+- **Ambiente vivo** conforme a câmera: vento (mais forte no inverno e com o zoom afastado), zumbido das fábricas, multidão, trânsito, apito de trem e sirene de turno.
+- Volumes separados de música, efeitos e ambiente no botão 🔊.
+
+## Correções
+- O mapa não fica mais preto quando a janela é minimizada.
+
+---
+
+# Soberania de Ferro — versão jogável 0.2 ("Escala Real")
+
+## Tempo e combate (correção)
+- **1 dia de jogo = 3 minutos reais** na velocidade 1x (antes eram 14 segundos): o dia/noite agora dura o suficiente para ser visto, e a noite leva ~1min40.
+- **Tempo tático automático**: com ataque no mapa ou tropas em movimento, o relógio desacelera 15× e a velocidade volta a 1x. Uma tropa a pé percorrendo 500 m gasta ~1h15 de jogo (antes gastava mais de um dia). O aviso “tempo tático ×15” aparece na barra do topo.
+- Caminhões, trens, pedestres e viaturas continuam se movendo em tempo real; o que muda é o relógio do mundo, para o custo em horas/dias ficar coerente.
+
+## Novidades
+- **Mapa de 8 × 8 km** em escala real (1 tile = 16 m): relevo, rio largo com lago, cinturão de lavouras, aldeias, jazidas distantes e ruínas.
+- **Cidade inicial espalhada**: centro cívico, microrrayon a leste, zona industrial a oeste junto à mina de carvão, fazendas ao sul, ligados por avenidas.
+- **Prédios em tamanho real** (bloco Khrushchyovka 64 × 16 m, fazenda 200 × 144 m) com arte procedural: volumes, fachadas, janelas acesas à noite, obra em etapas, desgaste, abandono e danos.
+- **Ruas vetoriais** em largura real, com curvas, esquinas automáticas, faixas de pedestre, postes que iluminam à noite, pontes e túneis; grade de quadras, zoneamento e modo planta.
+- **Cidade viva**: prédios que nascem e evoluem nas zonas, moradores com rotina, família, classe, religião e ideologia; crime, gangues, polícia, bombeiros, ambulâncias, orçamento por departamento e distrito, guerra urbana (minas, fortificação, abrigos, blecaute) e refugiados.
+- **Terreno desenhado na GPU** e saves compactados (~250 KB).
+
+## Teclas principais
+Espaço pausa · 1/2/3 velocidade · R gira prédio · X curva · B modo planta · E orçamento · L segurança · Y moradores · U pesquisa · K gabinete · G governo · O oficina · M militar
+
+## Limitações conhecidas
+- Saves da versão anterior (escala de 8 m) não abrem: comece um jogo novo.
+- Prédios ainda não se alinham automaticamente à frente da rua (próxima etapa), e não há ferramenta de microrrayon pronto.
+- Trânsito de carros, transporte público expandido, poluição espacial e redes automáticas nas ruas ainda não existem.
+- Veículos e caminhões andam sobre a grade de 16 m (pequenos degraus nas curvas).

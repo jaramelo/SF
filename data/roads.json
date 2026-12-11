@@ -1,0 +1,214 @@
+{
+  "types": {
+    "trilha": {
+      "name": "Trilha de Terra",
+      "raster": 1,
+      "width": 0.45,
+      "cost": {
+        "concrete": 0.05
+      },
+      "color": "#6b5a44",
+      "winter": "#a7a097",
+      "edge": "#4a3e30",
+      "desc": "Barata e lenta; lama no degelo e na chuva."
+    },
+    "rua": {
+      "name": "Rua Local",
+      "raster": 2,
+      "width": 0.8,
+      "cost": {
+        "concrete": 0.5
+      },
+      "color": "#34373b",
+      "winter": "#8e9396",
+      "edge": "#1e2023",
+      "lane": true,
+      "walk": true,
+      "desc": "Duas faixas e calçadas. Acesso a todos os lotes."
+    },
+    "avenida": {
+      "name": "Avenida",
+      "raster": 3,
+      "width": 1.9,
+      "cost": {
+        "concrete": 1.2,
+        "steel": 0.08
+      },
+      "color": "#303235",
+      "winter": "#8a8f92",
+      "edge": "#1a1c1e",
+      "median": true,
+      "walk": true,
+      "desc": "Quatro faixas com canteiro central. Rápida, aceita faixa de ônibus e bonde."
+    },
+    "rodovia": {
+      "name": "Via Expressa",
+      "raster": 4,
+      "width": 2.5,
+      "cost": {
+        "concrete": 2,
+        "steel": 0.2
+      },
+      "color": "#2b2d30",
+      "winter": "#858a8d",
+      "edge": "#121314",
+      "median": true,
+      "noAccess": true,
+      "overpass": true,
+      "desc": "Acesso limitado: prédios não se ligam a ela. Cruza outras vias por viaduto; conecte por rampas (pontas)."
+    },
+    "pedestre": {
+      "name": "Rua de Pedestres",
+      "raster": 5,
+      "width": 0.5,
+      "cost": {
+        "concrete": 0.3
+      },
+      "color": "#8a8278",
+      "winter": "#b9b6b0",
+      "edge": "#5e5850",
+      "noVehicles": true,
+      "walk": true,
+      "desc": "Só a pé (e bonde no futuro). Caminhões não passam."
+    }
+  },
+  "bridge": {
+    "mult": 4,
+    "steel": 0.6
+  },
+  "tunnel": {
+    "mult": 6
+  },
+  "zones": {
+    "1": {
+      "id": "res_baixa",
+      "name": "Residencial — baixa densidade",
+      "color": "#7fbf5a",
+      "depth": 3,
+      "ladder": [
+        "z_barraco",
+        "z_casa",
+        "z_sobrado"
+      ],
+      "demand": "res"
+    },
+    "2": {
+      "id": "res_media",
+      "name": "Residencial — média densidade",
+      "color": "#4f9e3a",
+      "depth": 3,
+      "ladder": [
+        "z_barraco",
+        "z_casa",
+        "z_bloco4",
+        "z_bloco9"
+      ],
+      "demand": "res"
+    },
+    "3": {
+      "id": "res_alta",
+      "name": "Residencial — alta densidade",
+      "color": "#2f6e22",
+      "depth": 4,
+      "ladder": [
+        "z_casa",
+        "z_bloco9",
+        "z_torre"
+      ],
+      "demand": "res"
+    },
+    "4": {
+      "id": "comercial",
+      "name": "Comercial",
+      "color": "#4a8fd0",
+      "depth": 3,
+      "ladder": [
+        "z_quiosque",
+        "z_loja",
+        "z_galeria"
+      ],
+      "demand": "com"
+    },
+    "5": {
+      "id": "ind_leve",
+      "name": "Industrial leve",
+      "color": "#d0a73a",
+      "depth": 4,
+      "ladder": [
+        "z_oficina",
+        "z_fabrica"
+      ],
+      "demand": "ind"
+    },
+    "6": {
+      "id": "misto",
+      "name": "Uso misto",
+      "color": "#9a6fd0",
+      "depth": 3,
+      "ladder": [
+        "z_misto1",
+        "z_misto2"
+      ],
+      "demand": "res"
+    },
+    "7": {
+      "id": "agricola",
+      "name": "Agrícola periurbana",
+      "color": "#b0c060",
+      "depth": 6,
+      "ladder": [
+        "z_horta",
+        "z_granja"
+      ],
+      "demand": "agr"
+    },
+    "8": {
+      "id": "estatal",
+      "name": "Estatal / militar",
+      "color": "#c05050",
+      "depth": 5,
+      "ladder": [],
+      "demand": null
+    }
+  },
+  "blockSizes": [
+    [
+      7,
+      5
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      12,
+      8
+    ],
+    [
+      14,
+      10
+    ]
+  ],
+  "growth": {
+    "maxSitesBase": 2,
+    "sitesPerPop": 2500,
+    "upDaysBase": 25,
+    "upDaysPerLevel": 15,
+    "upSat": 58,
+    "upSatPerLevel": 7,
+    "decaySat": 28,
+    "decayDays": 30,
+    "abandonDays": 45,
+    "yard": 1
+  },
+  "districtColors": [
+    "#e07a5f",
+    "#81b29a",
+    "#f2cc8f",
+    "#6d97c9",
+    "#b08ed1",
+    "#d1d17a",
+    "#7ad1c8",
+    "#d17aa8"
+  ]
+}

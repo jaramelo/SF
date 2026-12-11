@@ -1,0 +1,13 @@
+{
+  "silo_grande": {
+    "name": "Silo Graneleiro Gigante",
+    "cat": "log",
+    "w": 3, "h": 3,
+    "cost": { "concrete": 60, "steel": 20 },
+    "days": 6, "hp": 900, "power": 0.6,
+    "storage": { "accepts": ["food"], "cap": 1500 },
+    "height": 9, "color": "#9a9284",
+    "desc": "Adicionado pelo mod de exemplo: armazena 1.500 t de alimentos."
+  },
+  "bloco": { "housing": 280 }
+}

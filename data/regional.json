@@ -1,0 +1,26 @@
+{
+  "nodes": {
+    "capital":   { "name": "Sua Cidade-Estado", "x": 500, "y": 390, "owner": "player", "type": "capital", "pop": 0, "mil": 0, "fort": 1.5, "prod": {} },
+    "krivoy":    { "name": "Krivoy-Grad", "x": 500, "y": 80, "owner": "krivoy", "type": "capital", "pop": 45000, "mil": 70, "fort": 1.6, "prod": { "steel": 55, "rha": 10, "ammo": 14, "coal": 60, "concrete": 15 } },
+    "rionegro":  { "name": "Porto de Rio Negro", "x": 900, "y": 360, "owner": "rionegro", "type": "capital", "pop": 22000, "mil": 45, "fort": 1.3, "prod": { "narcotics": 2, "explosives": 6, "electronics": 1, "food": 18, "plastico": 4 } },
+    "hanse":     { "name": "Nova Hanse", "x": 95, "y": 370, "owner": "hanse", "type": "capital", "pop": 12000, "mil": 40, "fort": 1.8, "prod": { "electronics": 4, "ligas": 3, "medicine": 6, "food": 6, "vidro": 4, "papel": 3, "goods": 6, "solvente": 2, "farmaco": 1 } },
+    "comuna":    { "name": "Amanhecer (Comuna)", "x": 500, "y": 690, "owner": "comuna", "type": "capital", "pop": 30000, "mil": 55, "fort": 1.3, "prod": { "food": 70, "fertilizer": 10, "diesel": 8, "racao": 8 } },
+    "bandos":    { "name": "Acampamento da Rodovia 9", "x": 215, "y": 625, "owner": "bandos", "type": "acampamento", "pop": 3000, "mil": 30, "fort": 0.8, "prod": {} },
+    "siderNorte":{ "name": "Siderúrgica Norte", "x": 345, "y": 140, "owner": "krivoy", "type": "industria", "pop": 6000, "mil": 12, "fort": 1.1, "prod": { "steel": 30, "coal": 20 } },
+    "minaTung":  { "name": "Mina Velha de Tungstênio", "x": 300, "y": 250, "owner": null, "type": "mina", "pop": 1500, "mil": 6, "fort": 1.0, "prod": { "ligas": 2, "iron": 25 } },
+    "vilaVau":   { "name": "Vila do Vau", "x": 715, "y": 230, "owner": null, "type": "vila", "pop": 4000, "mil": 5, "fort": 0.9, "prod": { "food": 22 } },
+    "fazOeste":  { "name": "Fazendas do Oeste", "x": 265, "y": 440, "owner": null, "type": "vila", "pop": 3500, "mil": 4, "fort": 0.8, "prod": { "food": 28 } },
+    "entronc":   { "name": "Entroncamento Ferroviário", "x": 650, "y": 420, "owner": null, "type": "entroncamento", "pop": 2000, "mil": 8, "fort": 1.0, "prod": { "steel": 4 }, "bonus": "Reduz em 30% o tempo das caravanas e expedições" },
+    "pocosSul":  { "name": "Poços do Sul", "x": 690, "y": 575, "owner": "rionegro", "type": "petroleo", "pop": 2500, "mil": 10, "fort": 1.0, "prod": { "diesel": 18, "crude": 20 } },
+    "ruinas":    { "name": "Cidade Morta", "x": 365, "y": 570, "owner": null, "type": "ruinas", "pop": 800, "mil": 7, "fort": 1.2, "prod": { "electronics": 1.2, "steel": 6 } },
+    "refLeste":  { "name": "Refinaria Leste", "x": 830, "y": 540, "owner": "rionegro", "type": "petroleo", "pop": 4000, "mil": 14, "fort": 1.1, "prod": { "diesel": 25, "nafta": 6, "plastico": 3, "borracha": 2, "solvente": 2 } },
+    "silosSul":  { "name": "Silos do Vale", "x": 360, "y": 690, "owner": "comuna", "type": "vila", "pop": 5000, "mil": 10, "fort": 0.9, "prod": { "food": 35 } }
+  },
+  "edges": [
+    ["capital", "entronc", "ferrovia"], ["capital", "fazOeste", "estrada"], ["capital", "minaTung", "estrada"], ["capital", "vilaVau", "estrada"], ["capital", "ruinas", "estrada"], ["capital", "siderNorte", "ferrovia"],
+    ["krivoy", "siderNorte", "ferrovia"], ["krivoy", "vilaVau", "estrada"], ["siderNorte", "minaTung", "estrada"],
+    ["vilaVau", "rionegro", "rio"], ["entronc", "rionegro", "ferrovia"], ["entronc", "pocosSul", "estrada"], ["rionegro", "refLeste", "rio"], ["refLeste", "pocosSul", "estrada"],
+    ["hanse", "fazOeste", "estrada"], ["hanse", "minaTung", "estrada"], ["fazOeste", "bandos", "estrada"], ["fazOeste", "ruinas", "estrada"],
+    ["bandos", "ruinas", "estrada"], ["bandos", "silosSul", "estrada"], ["ruinas", "silosSul", "estrada"], ["silosSul", "comuna", "estrada"], ["comuna", "pocosSul", "estrada"], ["pocosSul", "ruinas", "estrada"]
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "civil": {
+    "name": "Motor Civil 4 cil. Turbodiesel",
+    "cv": 180,
+    "mass": 0.35,
+    "lph": 18,
+    "kWe": 3,
+    "noise": 0.6,
+    "heat": 0.8,
+    "steel": 0.3
+  },
+  "v8": {
+    "name": "Diesel V8 Industrial Recondicionado",
+    "cv": 450,
+    "mass": 0.75,
+    "lph": 45,
+    "kWe": 6,
+    "noise": 1.2,
+    "heat": 1,
+    "steel": 0.6
+  },
+  "v12": {
+    "name": "Diesel V12 Biturbo Militar",
+    "cv": 1100,
+    "mass": 1.9,
+    "lph": 115,
+    "kWe": 14,
+    "noise": 1,
+    "heat": 1.1,
+    "steel": 1.5,
+    "ligas": 0.2
+  },
+  "turbina": {
+    "name": "Turbina a Gás Policombustível GTD-1250",
+    "cv": 1250,
+    "mass": 1.4,
+    "lph": 240,
+    "kWe": 12,
+    "noise": 0.9,
+    "heat": 2.4,
+    "steel": 0.6,
+    "ligas": 1.5,
+    "cold": true
+  },
+  "hibrido": {
+    "name": "Híbrido Diesel-Elétrico + Lítio",
+    "cv": 950,
+    "mass": 2.6,
+    "lph": 85,
+    "kWe": 40,
+    "noise": 1,
+    "heat": 1,
+    "steel": 1.2,
+    "electronics": 4,
+    "silent": true
+  }
+}

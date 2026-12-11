@@ -1,0 +1,16 @@
+{
+  "rha": {
+    "name": "Aço Homogêneo Laminado (RHA)",
+    "density": 7.85,
+    "ke": 1,
+    "heat": 1,
+    "res": "rha"
+  },
+  "comp": {
+    "name": "Composta (Cerâmica B4C + Kevlar + Aço)",
+    "density": 4.2,
+    "ke": 1.3,
+    "heat": 2.4,
+    "res": "ligas"
+  }
+}

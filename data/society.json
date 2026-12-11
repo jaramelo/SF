@@ -1,0 +1,186 @@
+{
+  "sampleDiv": 8,
+  "minAgents": 60,
+  "maxAgents": 900,
+  "walkTilesPerHour": 40,
+  "names": {
+    "nat": {
+      "m": [
+        "Aidar",
+        "Ivan",
+        "Serik",
+        "Pavel",
+        "Yuri",
+        "Mikhail",
+        "Nurlan",
+        "Dmitri",
+        "Arman",
+        "Viktor",
+        "Bolat",
+        "Sergei"
+      ],
+      "f": [
+        "Olga",
+        "Dana",
+        "Natalia",
+        "Aigerim",
+        "Saule",
+        "Irina",
+        "Gulnara",
+        "Svetlana",
+        "Aliya",
+        "Tatiana",
+        "Zarina",
+        "Vera"
+      ],
+      "s": [
+        "Kuznetsov",
+        "Akhmetov",
+        "Petrov",
+        "Nurlanov",
+        "Sokolov",
+        "Iskakov",
+        "Volkov",
+        "Seitkali",
+        "Orlov",
+        "Zhumabaev"
+      ]
+    },
+    "ref": {
+      "m": [
+        "Tomasz",
+        "Oleksandr",
+        "Jürgen",
+        "Bogdan",
+        "Andriy",
+        "Piotr",
+        "Klaus",
+        "Taras"
+      ],
+      "f": [
+        "Halyna",
+        "Marta",
+        "Oksana",
+        "Krystyna",
+        "Ingrid",
+        "Iryna",
+        "Zofia",
+        "Lesya"
+      ],
+      "s": [
+        "Kowalski",
+        "Shevchenko",
+        "Becker",
+        "Bondarenko",
+        "Nowak",
+        "Melnyk",
+        "Schmidt",
+        "Kravets"
+      ]
+    },
+    "mig": {
+      "m": [
+        "Rustam",
+        "Timur",
+        "Sergey",
+        "Bakhtiyor",
+        "Vladimir",
+        "Farrukh",
+        "Gennady",
+        "Ulugbek"
+      ],
+      "f": [
+        "Dilnoza",
+        "Yelena",
+        "Nilufar",
+        "Marina",
+        "Gulshan",
+        "Lyudmila",
+        "Malika",
+        "Rimma"
+      ],
+      "s": [
+        "Kim",
+        "Pak",
+        "Tsoi",
+        "Karimov",
+        "Li",
+        "Yusupov",
+        "Ten",
+        "Rakhimov"
+      ]
+    }
+  },
+  "origins": {
+    "nat": "Nativo",
+    "ref": "Refugiado",
+    "mig": "Migrante"
+  },
+  "origMix": {
+    "nat": 0.62,
+    "ref": 0.22,
+    "mig": 0.16
+  },
+  "religions": {
+    "ort": "Ortodoxo",
+    "mus": "Muçulmano",
+    "cat": "Católico",
+    "ate": "Sem religião"
+  },
+  "relByOrigin": {
+    "nat": {
+      "ort": 0.35,
+      "mus": 0.4,
+      "ate": 0.25
+    },
+    "ref": {
+      "cat": 0.5,
+      "ort": 0.3,
+      "ate": 0.2
+    },
+    "mig": {
+      "mus": 0.45,
+      "ort": 0.25,
+      "ate": 0.3
+    }
+  },
+  "ideologies": {
+    "com": "Comunista nostálgico",
+    "nac": "Nacionalista",
+    "lib": "Liberal",
+    "teo": "Teocrata",
+    "apo": "Apolítico"
+  },
+  "ideoMix": {
+    "com": 0.24,
+    "nac": 0.18,
+    "lib": 0.14,
+    "teo": 0.1,
+    "apo": 0.34
+  },
+  "professions": {
+    "op": "Operário",
+    "tec": "Técnico",
+    "eng": "Engenheiro",
+    "sci": "Cientista",
+    "est": "Estudante",
+    "apo": "Aposentado"
+  },
+  "classes": [
+    "Pobre",
+    "Média",
+    "Nomenklatura"
+  ],
+  "vices": [
+    "—",
+    "Álcool",
+    "Drogas"
+  ],
+  "crimeRate": 0.004,
+  "protestGrievance": 65,
+  "riotGrievance": 80,
+  "brawlTension": 0.3,
+  "housingDecay": 0.12,
+  "shackDecay": 0.3,
+  "maintCostPerHousing": 0.004
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prim",
+    "name": "Primavera (degelo)",
+    "tmin": -2,
+    "tmax": 12,
+    "bearing": 13,
+    "farm": 0.6,
+    "tint": "#4d5a3c"
+  },
+  {
+    "id": "ver",
+    "name": "Verão",
+    "tmin": 12,
+    "tmax": 26,
+    "bearing": 40,
+    "farm": 1.2,
+    "tint": "#55603d"
+  },
+  {
+    "id": "out",
+    "name": "Outono (colheita)",
+    "tmin": -4,
+    "tmax": 10,
+    "bearing": 24,
+    "farm": 1.4,
+    "tint": "#6b5f3e"
+  },
+  {
+    "id": "inv",
+    "name": "Inverno",
+    "tmin": -30,
+    "tmax": -12,
+    "bearing": 30,
+    "farm": 0,
+    "tint": "#9aa1a6"
+  }
+]

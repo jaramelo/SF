@@ -1,0 +1,26 @@
+[package]
+name = "soberania-de-ferro"
+version = "0.1.0"
+edition = "2021"
+description = "Soberania de Ferro — A Era das Cidades-Estado (desktop)"
+
+# Projeto independente: não pertence ao workspace do Goblink.
+[workspace]
+
+[lib]
+name = "sdf_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "custom-protocol"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

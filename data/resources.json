@@ -1,0 +1,132 @@
+{
+  "money": {
+    "name": "Moeda",
+    "short": "₴",
+    "price": 1
+  },
+  "food": {
+    "name": "Alimentos (t)",
+    "short": "Comida",
+    "price": 8
+  },
+  "coal": {
+    "name": "Carvão (t)",
+    "short": "Carvão",
+    "price": 3
+  },
+  "iron": {
+    "name": "Minério de Ferro (t)",
+    "short": "Minério",
+    "price": 4
+  },
+  "crude": {
+    "name": "Petróleo Bruto (t)",
+    "short": "Petróleo",
+    "price": 6
+  },
+  "concrete": {
+    "name": "Concreto (t)",
+    "short": "Concreto",
+    "price": 5
+  },
+  "steel": {
+    "name": "Aço Estrutural (t)",
+    "short": "Aço",
+    "price": 12
+  },
+  "rha": {
+    "name": "Placas RHA (t)",
+    "short": "RHA",
+    "price": 30
+  },
+  "ligas": {
+    "name": "Ligas/Cerâmica (t)",
+    "short": "Ligas",
+    "price": 75
+  },
+  "diesel": {
+    "name": "Diesel (t)",
+    "short": "Diesel",
+    "price": 14
+  },
+  "nafta": {
+    "name": "Nafta Química (t)",
+    "short": "Nafta",
+    "price": 14
+  },
+  "explosives": {
+    "name": "Pólvora/RDX (t)",
+    "short": "Explos.",
+    "price": 32
+  },
+  "fertilizer": {
+    "name": "Fertilizante (t)",
+    "short": "Fertil.",
+    "price": 10
+  },
+  "ammo": {
+    "name": "Munição (lotes)",
+    "short": "Munição",
+    "price": 26
+  },
+  "electronics": {
+    "name": "Eletrônicos (un)",
+    "short": "Eletrôn.",
+    "price": 90
+  },
+  "medicine": {
+    "name": "Medicamentos (cx)",
+    "short": "Remédio",
+    "price": 40
+  },
+  "narcotics": {
+    "name": "Narcóticos (kg×10)",
+    "short": "Narcót.",
+    "price": 0
+  },
+  "goods": {
+    "name": "Bens de Consumo (t)",
+    "short": "Bens",
+    "price": 22
+  },
+  "plastico": {
+    "name": "Plástico (t)",
+    "short": "Plást.",
+    "price": 26
+  },
+  "vidro": {
+    "name": "Vidro (t)",
+    "short": "Vidro",
+    "price": 20
+  },
+  "papel": {
+    "name": "Papel (t)",
+    "short": "Papel",
+    "price": 18
+  },
+  "racao": {
+    "name": "Ração Animal (t)",
+    "short": "Ração",
+    "price": 16
+  },
+  "borracha": {
+    "name": "Borracha Sintética (t)",
+    "short": "Borr.",
+    "price": 24
+  },
+  "solvente": {
+    "name": "Solvente Industrial (t)",
+    "short": "Solv.",
+    "price": 22
+  },
+  "defensivo": {
+    "name": "Defensivo Agrícola (t)",
+    "short": "Defens.",
+    "price": 30
+  },
+  "farmaco": {
+    "name": "Insumo Farmacêutico (kg×10)",
+    "short": "Fármaco",
+    "price": 55
+  }
+}

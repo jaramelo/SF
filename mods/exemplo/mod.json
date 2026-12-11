@@ -1,0 +1,7 @@
+{
+  "name": "Exemplo de Mod",
+  "version": "1.0",
+  "load_order": 100,
+  "enabled": false,
+  "description": "Mostra como adicionar um prédio, alterar uma arma e anexar um projeto. Mude enabled para true e rode: node tools/build-data.js"
+}

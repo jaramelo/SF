@@ -1,0 +1,302 @@
+{
+  "technical": {
+    "name": "Technical MK-II",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 10,
+      "s": 8,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 15,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "kord"
+    },
+    "mods": {}
+  },
+  "technicalATGM": {
+    "name": "Technical ATGM",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 8,
+      "s": 6,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 15,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "nvg",
+    "weapons": {
+      "main": "kornet",
+      "roof": "pkt"
+    },
+    "mods": {}
+  },
+  "technicalRocket": {
+    "name": "Technical Foguetes",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 8,
+      "s": 6,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 15,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "rockets57",
+      "roof": "pkt"
+    },
+    "mods": {}
+  },
+  "krivoyTank": {
+    "name": "T-72 Krivoy (antigo)",
+    "chassis": "t72",
+    "engine": "v12",
+    "armorType": "rha",
+    "armor": {
+      "f": 150,
+      "s": 45,
+      "r": 20,
+      "t": 20
+    },
+    "slope": {
+      "f": 60,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 1,
+    "sensor": "nvg",
+    "weapons": {
+      "main": "cn105",
+      "sec": "pkt"
+    },
+    "mods": {
+      "era": true,
+      "smoke": true
+    }
+  },
+  "krivoyHeavy": {
+    "name": "Obj-640 Krivoy",
+    "chassis": "obj640",
+    "engine": "v12",
+    "armorType": "rha",
+    "armor": {
+      "f": 200,
+      "s": 50,
+      "r": 25,
+      "t": 20
+    },
+    "slope": {
+      "f": 60,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 1,
+    "sensor": "nvg",
+    "weapons": {
+      "main": "2a82",
+      "sec": "pkt"
+    },
+    "mods": {
+      "era": true
+    }
+  },
+  "krivoyQuad": {
+    "name": "M-80 Krivoy Assalto",
+    "chassis": "m80",
+    "engine": "v12",
+    "armorType": "rha",
+    "armor": {
+      "f": 50,
+      "s": 30,
+      "r": 20,
+      "t": 20
+    },
+    "slope": {
+      "f": 20,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 1,
+    "sensor": "peri",
+    "weapons": {
+      "dorsal": "vasilek",
+      "sec": "kord"
+    },
+    "mods": {}
+  },
+  "krivoyArty": {
+    "name": "Kraz Obuseiro 152",
+    "chassis": "kraz",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 10,
+      "s": 8,
+      "r": 5,
+      "t": 0
+    },
+    "slope": {
+      "f": 10,
+      "s": 0
+    },
+    "turret": "manned",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "dorsal": "howitzer"
+    },
+    "mods": {}
+  },
+  "hanseWalker": {
+    "name": "PHCP-12 Nova Hanse",
+    "chassis": "phcp12",
+    "engine": "hibrido",
+    "armorType": "comp",
+    "armor": {
+      "f": 70,
+      "s": 25,
+      "r": 10,
+      "t": 10
+    },
+    "slope": {
+      "f": 40,
+      "s": 10
+    },
+    "turret": "remote",
+    "stab": 2,
+    "sensor": "flir3",
+    "weapons": {
+      "armR": "2a42",
+      "armL": "kornet"
+    },
+    "mods": {
+      "aps": true,
+      "smoke": true
+    }
+  },
+  "hanseTank": {
+    "name": "Obj-640 Nova Hanse",
+    "chassis": "obj640",
+    "engine": "turbina",
+    "armorType": "comp",
+    "armor": {
+      "f": 240,
+      "s": 45,
+      "r": 20,
+      "t": 20
+    },
+    "slope": {
+      "f": 60,
+      "s": 10
+    },
+    "turret": "remote",
+    "stab": 2,
+    "sensor": "flir3",
+    "weapons": {
+      "main": "2a82",
+      "roof": "kord"
+    },
+    "mods": {
+      "aps": true,
+      "cage": true,
+      "smoke": true,
+      "spall": true,
+      "blowout": true,
+      "halon": true,
+      "jammer": true
+    }
+  },
+  "comunaWalker": {
+    "name": "Caminhante Agrícola Blindado",
+    "chassis": "phcp7",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 30,
+      "s": 15,
+      "r": 10,
+      "t": 5
+    },
+    "slope": {
+      "f": 20,
+      "s": 0
+    },
+    "turret": "manned",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "armR": "flame",
+      "roof": "pkt"
+    },
+    "mods": {}
+  },
+  "comunaMortar": {
+    "name": "Picape Armada da Comuna",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 6,
+      "s": 6,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 10,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "kord"
+    },
+    "mods": {}
+  },
+  "pmcShilka": {
+    "name": "Picape AA ZU-23 (PMC)",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 10,
+      "s": 8,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 15,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "zu23"
+    },
+    "mods": {}
+  }
+}

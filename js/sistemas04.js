@@ -1,0 +1,183 @@
+'use strict';
+// =====================================================================
+// UPDATE 0.4 SYSTEMS: epidemics, ruins expeditions, optional managers,
+// river boats, permanent air wing, utility helicopters, civilian drones
+// and the guided first-days tutorial. Simulation uses rng(); visuals
+// use Math.random-free deterministic motion derived from G.time.
+// =====================================================================
+
+function s04on() { return typeof G !== 'undefined' && !!G && !G.testFast; }
+
+// ---------- epidemics: crowding, pollution and water drive outbreaks ----------
+function epidemicRisk() {
+  const pop = totalPop(); if (pop < 800) return 0;
+  const cov = G.cov || {};
+  const crowd = cov.housingCap ? clamp(pop / Math.max(1, cov.housingCap) - 1, 0, 1.5) : 0.5;
+  const water = cov.waterCap ? clamp(cov.waterCap / pop, 0, 1) : 0.4;
+  return clamp(crowd * 0.5 + (G.pollExpo || 0) * 0.4 + (1 - water) * 0.5, 0, 1.2);
+}
+function epidemicDay() {
+  if (!s04on() || (G.rules && G.rules.disasters === false)) return;
+  if (G.epidemic) {
+    const e = G.epidemic; e.days--;
+    const deaths = Math.max(0, Math.round(totalPop() * 0.002 * e.sev));
+    if (deaths) G.pop.commoners = Math.max(0, G.pop.commoners - deaths);
+    G.soc.health = clamp(G.soc.health - 2 * e.sev, 0, 100);
+    G.soc.morale = clamp(G.soc.morale - 1.5 * e.sev, 0, 100);
+    const vax = G.buildings.some(b => b.built && b.type === 'vacinas');
+    if (vax && (G.res.medicine || 0) > 4) { G.res.medicine -= 4; e.days -= 2; }
+    if (rng() < 0.15) log(`Epidemia: ${deaths} mortes hoje; hospitais no limite.`, 'bad');
+    if (e.days < 0) { G.epidemic = null; log('A epidemia arrefeceu. Os bairros voltam ao normal.', 'good'); }
+    return;
+  }
+  if (G.time < 15 || rng() > epidemicRisk() * 0.012) return;
+  const sev = rng() < 0.3 ? 2 : 1;
+  showEvent({
+    title: 'Surto epidêmico nos bairros densos',
+    text: `Febre e diarreia se espalham onde falta água tratada e moradia sobra na conta. Densidade, poluição e saneamento decidiram o tamanho do surto (gravidade ${sev}).`,
+    options: [
+      { label: 'Quarentena dos bairros', desc: 'Produção −70% por 3 dias; contém o surto.', fx: () => { G.strikeDays = 3; G.epidemic = { days: 5, sev }; G.soc.health = clamp(G.soc.health + 5, 0, 100); } },
+      { label: 'Campanha de vacinação', desc: 'Custa 12 t de remédios; encurta o surto. Fábrica de Vacinas acelera a cura.', fx: () => { if (canAfford({ medicine: 12 })) { pay({ medicine: 12 }); G.epidemic = { days: 2, sev }; } else { G.epidemic = { days: 7, sev: sev + 1 }; log('Faltaram remédios para a campanha completa.', 'bad'); } } },
+      { label: 'Ignorar e tocar a produção', desc: 'Nada para; o surto dura mais e mata mais.', fx: () => { G.epidemic = { days: 9, sev: sev + 1 }; } },
+    ],
+  });
+}
+
+// ---------- optional managers: off by default ----------
+function managersDay() {
+  if (!s04on() || !G.managers) return;
+  const M = G.managers;
+  if (M.services && typeof ensureBudget === 'function') {
+    const B0 = ensureBudget(), cov = G.cov || {}, pop = totalPop();
+    const adj = (k, target) => { const cur = B0.dept[k] || 100; B0.dept[k] = clamp(cur + clamp(target - cur, -5, 5), 40, 150); };
+    adj('saude', cov.healthCap >= pop * 0.9 ? 100 : cov.healthCap >= pop * 0.5 ? 120 : 140);
+    adj('educacao', cov.schools >= pop / 1200 ? 100 : 125);
+    adj('seguranca', (G.crime && G.crime.total > 30) ? 130 : 100);
+  }
+  if (M.industry && G.time >= (G.mgrIndAt || 0) && (G.res.money || 0) > 2500) {
+    for (const k of ['steel', 'diesel', 'food', 'concrete']) {
+      if ((G.res[k] || 0) >= 25) continue;
+      const fid = Object.keys(FACTIONS).find(f => FACTIONS[f].sells && FACTIONS[f].sells[k] && G.factions[f] && G.factions[f].rel >= -30);
+      if (fid) { doTrade(fid, k, true); G.mgrIndAt = G.time + 10; log(`Gerente industrial comprou ${RES[k].short} de ${FACTIONS[fid].short}.`, 'event'); break; }
+    }
+  }
+  if (M.budget && G.time >= (G.mgrBudAt || 0) && typeof ensureBudget === 'function') {
+    const B0 = ensureBudget(), base = ECO().baseRate;
+    if ((G.res.money || 0) < 0) { for (const k in B0.classTax) B0.classTax[k] = Math.min(base + 10, B0.classTax[k] + 1); G.mgrBudAt = G.time + 10; log('Gerente de orçamento: impostos sobem no déficit.', 'event'); }
+    else if ((G.res.money || 0) > 6000) { for (const k in B0.classTax) B0.classTax[k] = Math.max(base - 3, B0.classTax[k] - 1); G.mgrBudAt = G.time + 10; log('Gerente de orçamento: impostos caem no superávit.', 'event'); }
+  }
+}
+
+// ---------- ruins expeditions: loot, lost tech or an ambush ----------
+function ruinsDay() {
+  if (!s04on() || G.time < 18 || G.time < (G.ruinCd || 0) || rng() > 0.05) return;
+  G.ruinCd = G.time + 20;
+  showEvent({
+    title: 'Ruínas antigas a explorar',
+    text: 'Batedores marcaram um quarteirão de prédios mortos com sinais de estoque e máquinas enterradas. Enviar uma equipe custa diesel e munição — e ruína boa também atrai emboscada.',
+    options: [
+      { label: 'Expedição completa (8 t diesel + 4 t munição)', desc: 'Loot de aço/eletrônicos, tecnologia perdida — ou o preço do perigo.', fx: () => {
+        if (!canAfford({ diesel: 8, ammo: 4 })) { log('Sem diesel/munição para a expedição.', 'bad'); return; }
+        pay({ diesel: 8, ammo: 4 });
+        const r = rng();
+        if (r < 0.4) { addRes('steel', 30); addRes('electronics', 8); addRes('ammo', 20); log('Expedição às ruínas: 30 t de aço, eletrônicos e munição recuperados.', 'good'); }
+        else if (r < 0.7 && G.research) { const cur = G.research.current; if (cur) G.research.progress[cur] = (G.research.progress[cur] || 0) + 80; log('Expedição: manuais e peças pré-colapso adiantaram a pesquisa.', 'good'); }
+        else { G.soc.morale = clamp(G.soc.morale - 4, 0, 100); G.pop.wounded = (G.pop.wounded || 0) + 3; log('Emboscada nas ruínas: a equipe voltou ferida, de mãos vazias.', 'bad'); }
+      } },
+      { label: 'Só mapear (seguro)', desc: 'Pouca comida e mapa das ruínas para depois.', fx: () => { addRes('food', 10); log('Mapeamento das ruínas concluído.', 'info'); } },
+      { label: 'Ignorar por enquanto', desc: 'As ruínas esperam.', fx: () => {} },
+    ],
+  });
+}
+
+// ---------- guided tutorial: one short lesson on key days ----------
+const TUT04 = [
+  [0, 'trace uma avenida e pinte zona residencial (construção → Vias/Zonas); casas nascem sozinhas onde há rua e demanda.'],
+  [1, 'ligue energia: geradores bastam no começo; prédios longe da subestação precisam de Linha de Transmissão.'],
+  [3, 'comida primeiro: fazendas e silo antes do inverno; os números de fome aparecem no painel de moradores (Y).'],
+  [6, 'pesquisa (U) libera prédios e blindados; o Instituto precisa de cientistas empregados.'],
+  [10, 'comércio (T) e Mapa Regional (R): facções vendem o que falta — preço sobe quando seu estoque acaba.'],
+  [16, 'segurança e serviços (L): cobertura é tempo de viagem pela rua, não raio no mapa.'],
+];
+function tutorialDay() {
+  if (!s04on()) return;
+  const step = G.tutStep || 0;
+  if (step < TUT04.length && Math.floor(G.time) >= TUT04[step][0]) {
+    G.tutStep = step + 1;
+    log('📘 Tutorial: ' + TUT04[step][1], 'info');
+  }
+}
+
+// ---------- river life: fishing, freight and passengers from built wharves ----------
+function boatsDay() {
+  if (!s04on()) return;
+  const cais = G.buildings.filter(b => b.built && b.type === 'cais').length;
+  if (!cais) return;
+  addRes('food', 1.5 * cais); // fishing boats land fish at the wharf silos
+  G.res.money += 12 * cais; // freight and passenger tolls on the river
+  if (rng() < 0.1) log(`Barcaças do cais: pesca e frete fluvial renderam comida e ${12 * cais}₴ hoje.`, 'good');
+}
+function riverX04(y) { return 362 + 34 * Math.sin(y / 62) + 11 * Math.sin(y / 21 + 1.3); }
+function drawBoats04(g) {
+  if (!G || !G.buildings.some(b => b.built && b.type === 'cais')) return;
+  const z = cam.z; if (z < 2.5) return;
+  const kinds = ['pesca', 'carga', 'passageiros', 'pesca', 'carga'];
+  g.save();
+  for (let i = 0; i < kinds.length; i++) {
+    let bx, by;
+    if (kinds[i] === 'pesca') { const a = G.time * 1.2 + i * 2.1; bx = 392 + Math.cos(a) * 16; by = 118 + Math.sin(a) * 8; }
+    else { by = 70 + ((G.time * 4 + i * 90) % 350); bx = riverX04(by) + (i % 2 ? 1.8 : -1.8); }
+    const [sx, sy] = w2s(bx, by);
+    const L = Math.max(7, z * 0.55), W = Math.max(3, z * 0.22);
+    g.save(); g.translate(sx, sy); g.rotate(kinds[i] === 'pesca' ? Math.cos(G.time * 1.2 + i * 2.1) : 0.15);
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-L / 2 + 1, -W / 2 + 2, L, W);
+    g.fillStyle = kinds[i] === 'pesca' ? '#6a5a3a' : kinds[i] === 'carga' ? '#4a5a62' : '#7a6a4a';
+    g.fillRect(-L / 2, -W / 2, L, W);
+    g.fillStyle = '#d8d2c2'; g.fillRect(-L * 0.25, -W * 0.3, L * 0.3, W * 0.6);
+    g.restore();
+  }
+  g.restore();
+}
+
+// ---------- permanent air wing, utility helis, civilian drones ----------
+function airWingDay() {
+  if (!s04on() || (G.rules && G.rules.raids === false) || G.time < (G.airWingAt || 0)) return;
+  if (typeof airStatus !== 'function' || typeof playerAirStrike !== 'function') return;
+  const st = airStatus(); if (!st.fields.length || st.free <= 0 || !st.ready) return;
+  const foes = G.units.filter(u => u.alive && u.side === 1);
+  if (!foes.length) return;
+  const x = foes.reduce((a, u) => a + u.x, 0) / foes.length, y = foes.reduce((a, u) => a + u.y, 0) / foes.length;
+  if (!playerAirStrike(x, y)) { G.airWingAt = G.time + 4; log('Asa permanente: Su-25 em patrulha sobre o invasor.', 'event'); }
+}
+function heliDroneDay() {
+  if (!s04on()) return;
+  if (G.buildings.some(b => b.built && b.type === 'heliporto')) {
+    if ((G.res.diesel || 0) >= 1) G.res.diesel -= 1;
+    if ((G.res.medicine || 0) >= 2 && (G.hist.deaths7 || 0) > 10) { G.res.medicine -= 2; G.soc.health = clamp(G.soc.health + 2, 0, 100); if (rng() < 0.2) log('Heliporto: evacuação médica salvou vidas hoje.', 'good'); }
+  }
+  if (G.buildings.some(b => b.built && b.type === 'centroDrones') && (G.res.electronics || 0) >= 0.2) {
+    G.res.electronics -= 0.2; addRes('goods', 0.9);
+    if (rng() < 0.1) log('Centro de drones: entregas leves aliviaram os caminhões.', 'good');
+  }
+}
+
+registerSystem({ name: 'epidemia04', phase: 'day', order: 65, fn: epidemicDay });
+registerSystem({ name: 'gerentes04', phase: 'day', order: 66, fn: managersDay });
+registerSystem({ name: 'ruinas04', phase: 'day', order: 67, fn: ruinsDay });
+registerSystem({ name: 'tutorial04', phase: 'day', order: 68, fn: tutorialDay });
+registerSystem({ name: 'barcos04', phase: 'day', order: 69, fn: boatsDay });
+registerSystem({ name: 'heli_drone04', phase: 'day', order: 70, fn: heliDroneDay });
+registerSystem({ name: 'asa04', phase: 'day', order: 71, fn: airWingDay });
+
+// boat visuals hook (same pattern as cidade_ui)
+if (typeof window !== 'undefined' && typeof window.render === 'function') {
+  const r04 = window.render;
+  window.render = function () {
+    const out = r04.apply(this, arguments);
+    try {
+      const g = (typeof hudCtx !== 'undefined' && hudCtx && GLR) ? hudCtx : ctx;
+      g.save(); drawBoats04(g); g.restore();
+    } catch (e) { /* visuals never break the game */ }
+    return out;
+  };
+}

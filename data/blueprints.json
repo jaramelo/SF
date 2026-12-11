@@ -1,0 +1,218 @@
+[
+  {
+    "name": "VTR-4 \"Cão de Rua\"",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 12,
+      "s": 12,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 20,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "rockets57",
+      "roof": "kord"
+    },
+    "mods": {}
+  },
+  {
+    "name": "BTR-K \"Lince\" Recon",
+    "chassis": "btr",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 30,
+      "s": 14,
+      "r": 10,
+      "t": 8
+    },
+    "slope": {
+      "f": 50,
+      "s": 10
+    },
+    "turret": "remote",
+    "stab": 2,
+    "sensor": "mastro",
+    "weapons": {
+      "main": "2a42",
+      "sec": "pkt"
+    },
+    "mods": {
+      "smoke": true,
+      "jammer": true,
+      "battery": true
+    }
+  },
+  {
+    "name": "T-72 \"Martelo\" Básico",
+    "chassis": "t72",
+    "engine": "v12",
+    "armorType": "rha",
+    "armor": {
+      "f": 140,
+      "s": 40,
+      "r": 20,
+      "t": 20
+    },
+    "slope": {
+      "f": 60,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 1,
+    "sensor": "nvg",
+    "weapons": {
+      "main": "cn105",
+      "sec": "pkt",
+      "roof": "kord"
+    },
+    "mods": {
+      "smoke": true,
+      "cage": true
+    }
+  },
+  {
+    "name": "T-99S \"Muralha de Aço\"",
+    "chassis": "obj640",
+    "engine": "v12",
+    "armorType": "comp",
+    "armor": {
+      "f": 250,
+      "s": 40,
+      "r": 20,
+      "t": 20
+    },
+    "slope": {
+      "f": 60,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 2,
+    "sensor": "flir3",
+    "weapons": {
+      "main": "2a82",
+      "sec": "pkt",
+      "roof": "kord"
+    },
+    "mods": {
+      "era": true,
+      "cage": true,
+      "aps": true,
+      "smoke": true,
+      "spall": true,
+      "blowout": true,
+      "halon": true
+    }
+  },
+  {
+    "name": "PHCP-12M \"Espectro Urbano\"",
+    "chassis": "phcp12",
+    "engine": "hibrido",
+    "armorType": "comp",
+    "armor": {
+      "f": 60,
+      "s": 20,
+      "r": 0,
+      "t": 10
+    },
+    "slope": {
+      "f": 40,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 2,
+    "sensor": "flir3",
+    "weapons": {
+      "armR": "2a42",
+      "armL": "kornet"
+    },
+    "mods": {
+      "smoke": true,
+      "camo": true
+    }
+  },
+  {
+    "name": "PHCP-7 \"Chacal\" Batedor",
+    "chassis": "phcp7",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 30,
+      "s": 15,
+      "r": 10,
+      "t": 8
+    },
+    "slope": {
+      "f": 30,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 2,
+    "sensor": "flir1",
+    "weapons": {
+      "armR": "2a42",
+      "roof": "pkt"
+    },
+    "mods": {
+      "smoke": true
+    }
+  },
+  {
+    "name": "M-80A \"Trovão da Serra\"",
+    "chassis": "m80",
+    "engine": "v12",
+    "armorType": "rha",
+    "armor": {
+      "f": 25,
+      "s": 25,
+      "r": 25,
+      "t": 25
+    },
+    "slope": {
+      "f": 20,
+      "s": 10
+    },
+    "turret": "manned",
+    "stab": 1,
+    "sensor": "flir1",
+    "weapons": {
+      "dorsal": "howitzer",
+      "sec": "kord"
+    },
+    "mods": {
+      "radar": true
+    }
+  },
+  {
+    "name": "VTR-AA \"Guarda-Céu\"",
+    "chassis": "hilux",
+    "engine": "v8",
+    "armorType": "rha",
+    "armor": {
+      "f": 10,
+      "s": 8,
+      "r": 0,
+      "t": 0
+    },
+    "slope": {
+      "f": 15,
+      "s": 0
+    },
+    "turret": "none",
+    "stab": 0,
+    "sensor": "peri",
+    "weapons": {
+      "main": "zu23",
+      "roof": "pkt"
+    },
+    "mods": {}
+  }
+]

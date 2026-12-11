@@ -1,0 +1,50 @@
+[
+  {
+    "id": "log",
+    "name": "Logística"
+  },
+  {
+    "id": "redes",
+    "name": "Redes"
+  },
+  {
+    "id": "hab",
+    "name": "Habitação"
+  },
+  {
+    "id": "infra",
+    "name": "Infraestrutura"
+  },
+  {
+    "id": "energia",
+    "name": "Energia/Calor"
+  },
+  {
+    "id": "agro",
+    "name": "Agro"
+  },
+  {
+    "id": "ind",
+    "name": "Indústria"
+  },
+  {
+    "id": "quim",
+    "name": "Química"
+  },
+  {
+    "id": "serv",
+    "name": "Serviços"
+  },
+  {
+    "id": "seg",
+    "name": "Segurança"
+  },
+  {
+    "id": "mil",
+    "name": "Militar"
+  },
+  {
+    "id": "def",
+    "name": "Defesa"
+  }
+]

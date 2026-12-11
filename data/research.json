@@ -1,0 +1,464 @@
+{
+  "branches": {
+    "metal": "Metalurgia e Propulsão",
+    "armas": "Armamentos e Balística",
+    "eletro": "Eletrônica, Óptica e Drones",
+    "quimica": "Química e Medicina",
+    "civil": "Civil e Indústria"
+  },
+  "techs": {
+    "aco_blindagem": {
+      "name": "Blindados de Aço Laminado",
+      "branch": "metal",
+      "cost": 90,
+      "req": [],
+      "unlocks": {
+        "chassis": [
+          "t72",
+          "bmp"
+        ],
+        "weapons": [
+          "cn105"
+        ]
+      },
+      "desc": "Cascos de MBT médio e IFV, canhão raiado de 105 mm."
+    },
+    "ligas": {
+      "name": "Metalurgia de Ligas Especiais",
+      "branch": "metal",
+      "cost": 180,
+      "req": [
+        "aco_blindagem"
+      ],
+      "unlocks": {
+        "buildings": [
+          "fundicao"
+        ]
+      },
+      "desc": "Fundição de cerâmica, tungstênio e superligas."
+    },
+    "compostas": {
+      "name": "Blindagem Composta",
+      "branch": "metal",
+      "cost": 330,
+      "req": [
+        "ligas"
+      ],
+      "unlocks": {
+        "armorTypes": [
+          "comp"
+        ]
+      },
+      "desc": "Cerâmica + Kevlar + aço: 2,4× contra HEAT com menos peso."
+    },
+    "turbina": {
+      "name": "Turbinas a Gás Policombustível",
+      "branch": "metal",
+      "cost": 390,
+      "req": [
+        "ligas"
+      ],
+      "unlocks": {
+        "engines": [
+          "turbina"
+        ]
+      },
+      "desc": "1.250 cv, partida a −45 °C, sede absurda."
+    },
+    "pesados": {
+      "name": "Chassis Pesados e Canhão de 125 mm",
+      "branch": "metal",
+      "cost": 360,
+      "req": [
+        "aco_blindagem"
+      ],
+      "unlocks": {
+        "chassis": [
+          "obj640",
+          "gm830"
+        ],
+        "weapons": [
+          "2a82"
+        ]
+      },
+      "desc": "MBT pesado, superpesado de engenharia e o canhão de alma lisa."
+    },
+    "hidraulica": {
+      "name": "Hidráulica de Alta Pressão",
+      "branch": "metal",
+      "cost": 210,
+      "req": [],
+      "unlocks": {
+        "chassis": [
+          "phcp7"
+        ],
+        "infantry": [
+          "exo"
+        ]
+      },
+      "desc": "Atuadores a 350 bar: caminhante leve e exoesqueletos."
+    },
+    "caminhantes": {
+      "name": "Caminhantes de Assalto",
+      "branch": "metal",
+      "cost": 480,
+      "req": [
+        "hidraulica",
+        "aco_blindagem"
+      ],
+      "unlocks": {
+        "chassis": [
+          "phcp12",
+          "m80"
+        ]
+      },
+      "desc": "Bípede médio Golias e quadrúpede Tartaruga."
+    },
+    "artilharia": {
+      "name": "Artilharia de Tubo",
+      "branch": "armas",
+      "cost": 225,
+      "req": [
+        "aco_blindagem"
+      ],
+      "unlocks": {
+        "weapons": [
+          "howitzer",
+          "vasilek"
+        ],
+        "buildings": [
+          "radar"
+        ]
+      },
+      "desc": "Obuseiro 155 mm, morteiro automático e radar de contrabateria."
+    },
+    "misseis": {
+      "name": "Mísseis Guiados Antitanque",
+      "branch": "armas",
+      "cost": 270,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "weapons": [
+          "kornet"
+        ],
+        "infantry": [
+          "atgm"
+        ]
+      },
+      "desc": "Kornet em veículos e equipes Konkurs."
+    },
+    "termobarico": {
+      "name": "Ogivas Termobáricas",
+      "branch": "armas",
+      "cost": 390,
+      "req": [
+        "explosivos"
+      ],
+      "unlocks": {
+        "weapons": [
+          "tos"
+        ]
+      },
+      "desc": "Lançadores estilo TOS: devastadores e voláteis."
+    },
+    "explosivos": {
+      "name": "Química de Explosivos Estabilizados",
+      "branch": "quimica",
+      "cost": 135,
+      "req": [],
+      "unlocks": {
+        "modules": [
+          "era"
+        ],
+        "weapons": [
+          "flame"
+        ]
+      },
+      "desc": "Blindagem reativa ERA e lança-chamas industriais."
+    },
+    "eletro_basica": {
+      "name": "Reciclagem Eletrônica",
+      "branch": "eletro",
+      "cost": 75,
+      "req": [],
+      "unlocks": {
+        "buildings": [
+          "eletronicos"
+        ],
+        "sensors": [
+          "nvg"
+        ]
+      },
+      "desc": "Mineração urbana de sucata e visão noturna."
+    },
+    "termografia1": {
+      "name": "Termografia Gen-1",
+      "branch": "eletro",
+      "cost": 210,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "sensors": [
+          "flir1"
+        ]
+      },
+      "desc": "Câmeras térmicas não-refrigeradas."
+    },
+    "termografia3": {
+      "name": "Termografia Gen-3 e Controle de Tiro",
+      "branch": "eletro",
+      "cost": 450,
+      "req": [
+        "termografia1"
+      ],
+      "unlocks": {
+        "sensors": [
+          "flir3",
+          "mastro"
+        ]
+      },
+      "desc": "Sensores refrigerados, telêmetro, computador balístico e mastro."
+    },
+    "guerra_eletronica": {
+      "name": "Guerra Eletrônica",
+      "branch": "eletro",
+      "cost": 255,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "modules": [
+          "jammer",
+          "shtora",
+          "radar"
+        ]
+      },
+      "desc": "Jammers de RF, despistadores ópticos e radar embarcado."
+    },
+    "protecao_ativa": {
+      "name": "Proteção Ativa Hard-Kill",
+      "branch": "eletro",
+      "cost": 675,
+      "req": [
+        "termografia3",
+        "guerra_eletronica"
+      ],
+      "unlocks": {
+        "modules": [
+          "aps"
+        ]
+      },
+      "desc": "Interceptação de mísseis por cargas direcionais."
+    },
+    "hibrido": {
+      "name": "Propulsão Híbrida Silenciosa",
+      "branch": "eletro",
+      "cost": 420,
+      "req": [
+        "eletro_basica",
+        "hidraulica"
+      ],
+      "unlocks": {
+        "engines": [
+          "hibrido"
+        ]
+      },
+      "desc": "Modo silencioso a baterias de lítio."
+    },
+    "drones_fibra": {
+      "name": "Drones de Fibra Óptica",
+      "branch": "eletro",
+      "cost": 300,
+      "req": [
+        "guerra_eletronica"
+      ],
+      "unlocks": {
+        "features": [
+          "fiberDrones"
+        ]
+      },
+      "desc": "FPV guiados por cabo: imunes a jamming."
+    },
+    "antibioticos": {
+      "name": "Antibióticos de Amplo Espectro",
+      "branch": "quimica",
+      "cost": 105,
+      "req": [],
+      "unlocks": {
+        "buildings": [
+          "farmaceutico"
+        ]
+      },
+      "desc": "Laboratório farmacêutico estatal."
+    },
+    "fischer_tropsch": {
+      "name": "Síntese Fischer-Tropsch",
+      "branch": "quimica",
+      "cost": 195,
+      "req": [],
+      "unlocks": {
+        "buildings": [
+          "ft"
+        ]
+      },
+      "desc": "Diesel sintético a partir de carvão."
+    },
+    "hidroponia": {
+      "name": "Hidroponia Urbana",
+      "branch": "civil",
+      "cost": 180,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "buildings": [
+          "estufa"
+        ]
+      },
+      "desc": "Vegetais frescos no inverno."
+    },
+    "agronomia": {
+      "name": "Agronomia de Guerra",
+      "branch": "civil",
+      "cost": 150,
+      "req": [],
+      "unlocks": {},
+      "effects": {
+        "prod": {
+          "fazenda": 0.25
+        }
+      },
+      "desc": "+25% nas fazendas."
+    },
+    "automacao": {
+      "name": "Automação Industrial",
+      "branch": "civil",
+      "cost": 570,
+      "req": [
+        "eletro_basica",
+        "ligas"
+      ],
+      "unlocks": {},
+      "effects": {
+        "prodAll": 0.12
+      },
+      "desc": "+12% em toda a produção fabril."
+    },
+    "filtros": {
+      "name": "Filtros de Chaminé",
+      "branch": "quimica",
+      "cost": 180,
+      "req": [
+        "explosivos"
+      ],
+      "unlocks": {},
+      "desc": "Precipitadores e lavadores de gás: −40% de poluição de toda a indústria."
+    },
+    "medicina2": {
+      "name": "Pneumologia e Vacinas",
+      "branch": "quimica",
+      "cost": 240,
+      "req": [
+        "antibioticos"
+      ],
+      "unlocks": {},
+      "desc": "−50% de mortes por smog, fome e epidemias."
+    },
+    "antissismica": {
+      "name": "Engenharia Antissísmica",
+      "branch": "civil",
+      "cost": 160,
+      "req": [],
+      "unlocks": {
+        "buildings": [
+          "defesaCivil"
+        ]
+      },
+      "desc": "Reforço estrutural pela metade do preço e Defesa Civil; terremotos causam −30% de dano."
+    },
+    "logistica": {
+      "name": "Logística Científica",
+      "branch": "civil",
+      "cost": 200,
+      "req": [
+        "agronomia"
+      ],
+      "unlocks": {},
+      "desc": "Caminhões e trens 15% mais rápidos."
+    },
+    "propaganda": {
+      "name": "Propaganda de Massa",
+      "branch": "eletro",
+      "cost": 150,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "buildings": [
+          "radio"
+        ]
+      },
+      "desc": "Rádio Estatal; +5 nas pesquisas eleitorais e −pressão revolucionária."
+    },
+    "contraespionagem": {
+      "name": "Contraespionagem",
+      "branch": "eletro",
+      "cost": 220,
+      "req": [
+        "guerra_eletronica"
+      ],
+      "unlocks": {},
+      "desc": "Sabotagens inimigas −60%; agentes estrangeiros presos na fronteira."
+    },
+    "aviacao": {
+      "name": "Aviação de Ataque",
+      "branch": "armas",
+      "cost": 320,
+      "req": [
+        "misseis",
+        "turbina"
+      ],
+      "unlocks": {
+        "buildings": [
+          "aerodromo"
+        ]
+      },
+      "desc": "Aeródromo de Campanha com Su-25."
+    },
+    "escola_blindados": {
+      "name": "Doutrina de Blindados",
+      "branch": "armas",
+      "cost": 130,
+      "req": [
+        "aco_blindagem"
+      ],
+      "unlocks": {
+        "buildings": [
+          "escolaBlindados"
+        ]
+      },
+      "desc": "Escola de Blindados: tripulações veteranas."
+    },
+    "antiaerea": {
+      "name": "Defesa Antiaérea",
+      "branch": "armas",
+      "cost": 160,
+      "req": [
+        "eletro_basica"
+      ],
+      "unlocks": {
+        "buildings": [
+          "antiaerea"
+        ],
+        "infantry": [
+          "manpads"
+        ]
+      },
+      "desc": "Bateria ZU-23 e equipes MANPADS."
+    }
+  },
+  "_custo07": true
+}

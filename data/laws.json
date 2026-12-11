@@ -1,0 +1,192 @@
+{
+  "regime": {
+    "name": "Regime Político",
+    "opts": {
+      "democracia": {
+        "name": "Democracia Representativa Municipal",
+        "desc": "+25% ciência/administração, −40% greves, atrai qualificados. Eleições a cada 60 dias: aprovação <45% = derrota política. Trabalho forçado e confisco custam aprovação."
+      },
+      "tecnocracia": {
+        "name": "Autocracia Tecnocrática",
+        "desc": "+20% velocidade de construção, atrai engenheiros. Operários se sentem números numa planilha (−5 moral)."
+      },
+      "junta": {
+        "name": "Junta Militar de Emergência",
+        "desc": "Treino 50% mais rápido, −15% custo militar, sem greves. +corrupção dos oficiais, −30% agro/comércio, risco de golpe se a lealdade cair <40%."
+      },
+      "corporativo": {
+        "name": "Estado Corporativo",
+        "desc": "+40% receita comercial, preços melhores, mercenários. Desigualdade abissal (−moral), favelas, corrupção."
+      },
+      "comuna": {
+        "name": "Comuna de Guerra",
+        "desc": "Racionamento igualitário: fome dói menos na moral, alta resiliência em cerco. −15% eficiência por falta de incentivo; mercado negro cresce."
+      }
+    }
+  },
+  "jornada": {
+    "name": "Legislação Trabalhista",
+    "opts": {
+      "j8": {
+        "name": "Turno Padrão (8h)",
+        "desc": "Saúde e natalidade boas, produção moderada."
+      },
+      "j12": {
+        "name": "Emergência Bélica (12h)",
+        "desc": "+35% produção. Estresse dispara em ~3 semanas: acidentes, erros de montagem."
+      },
+      "total": {
+        "name": "Mobilização Total (jovens 14+)",
+        "desc": "+18% mão de obra e +20% produção, mas a escola técnica para e a moral cai."
+      }
+    }
+  },
+  "penal": {
+    "name": "Sistema Penal",
+    "opts": {
+      "civil": {
+        "name": "Tribunais Civis e Reabilitação",
+        "desc": "Confiança na lei. Presos consomem comida."
+      },
+      "trabalho": {
+        "name": "Batalhões de Trabalho Penal",
+        "desc": "Presos e prisioneiros de guerra trabalham nas minas (força de trabalho extra). Risco de motim; condenação externa."
+      },
+      "sumario": {
+        "name": "Tribunais Sumários",
+        "desc": "Medo derruba crime e mercado negro rápido; radicaliza opositores e traumatiza a população."
+      }
+    }
+  },
+  "substancias": {
+    "name": "Política de Substâncias",
+    "opts": {
+      "proibicao": {
+        "name": "Proibição Total",
+        "desc": "Mercado negro cresce; risco de metanol clandestino."
+      },
+      "regulada": {
+        "name": "Álcool e Tabaco Regulados",
+        "desc": "Bares geram impostos; vício sob controle."
+      },
+      "exportacao": {
+        "name": "Exportação Livre de Narcóticos",
+        "desc": "Linha ilícita aberta e vendida às claras. A Comuna rompe; corrupção cresce."
+      }
+    }
+  },
+  "servico": {
+    "name": "Serviço Militar",
+    "opts": {
+      "voluntario": {
+        "name": "Exército Profissional Voluntário",
+        "desc": "Soldo 1,0/dia. Teto: 10% dos adultos. Moral alta."
+      },
+      "conscricao": {
+        "name": "Conscrição Universal",
+        "desc": "Soldo 0,4/dia. Teto: 25% dos adultos. −5 moral."
+      },
+      "penalmerc": {
+        "name": "Batalhões Penais e Mercenários",
+        "desc": "Libera batalhões penais e mercenários estrangeiros."
+      }
+    }
+  },
+  "fiscal": {
+    "name": "Política Fiscal",
+    "opts": {
+      "progressivo": {
+        "name": "Imposto Progressivo + Serviços",
+        "desc": "Custo de serviços, força de trabalho saudável e leal."
+      },
+      "flat": {
+        "name": "Taxa Única + Saúde Privada",
+        "desc": "+20% comércio; pobres morrem de doenças tratáveis."
+      },
+      "confisco": {
+        "name": "Confisco de Guerra (Prodrazvyorstka)",
+        "desc": "+comida imediata das fazendas; camponeses escondem a próxima safra (−40% agro). −moral."
+      }
+    }
+  },
+  "moeda": {
+    "name": "Sistema Monetário",
+    "opts": {
+      "vales": {
+        "name": "Vales de Ração",
+        "desc": "Sem impostos em dinheiro; soldo pago em comida. Comércio só por escambo (+30% preços)."
+      },
+      "lastro": {
+        "name": "Moeda Lastreada (Litro-Diesel)",
+        "desc": "Estável e confiável no exterior. Não permite imprimir."
+      },
+      "fiduciaria": {
+        "name": "Moeda Fiduciária Estatal",
+        "desc": "Permite imprimir dinheiro. Sem lastro produtivo: hiperinflação, greves e soldo sem valor."
+      }
+    }
+  },
+  "moradia": {
+    "name": "Distribuição de Moradia",
+    "opts": {
+      "fila": {
+        "name": "Fila Única por Tempo de Espera",
+        "desc": "Quem espera há mais tempo recebe primeiro. Justa, lenta, agrada sindicatos."
+      },
+      "merito": {
+        "name": "Prioridade por Mérito Técnico",
+        "desc": "Cientistas, engenheiros e técnicos primeiro. Retém especialistas; operários se ressentem."
+      },
+      "partido": {
+        "name": "Lista do Partido",
+        "desc": "Nomenklatura e leais ao regime primeiro. Compra lealdade, alimenta corrupção e revolta."
+      },
+      "mercado": {
+        "name": "Mercado Imobiliário",
+        "desc": "Quem paga mais escolhe. Oligarcas adoram; os pobres vão para as favelas."
+      },
+      "kommunalka": {
+        "name": "Apartamentos Comunais (Kommunalka)",
+        "desc": "Famílias dividem apartamentos: capacidade ×1,5, mas superlotação (−satisfação), degradação mais rápida e brigas."
+      }
+    }
+  },
+  "religiao": {
+    "name": "Política Religiosa",
+    "opts": {
+      "laico": {
+        "name": "Estado Laico",
+        "desc": "Neutro: templos livres, nenhum credo favorecido."
+      },
+      "tolerancia": {
+        "name": "Tolerância Ativa",
+        "desc": "O Estado media os credos: brigas religiosas −50%, igreja +, moral +2. Custa verba para os conselhos inter-religiosos."
+      },
+      "oficial": {
+        "name": "Religião Oficial",
+        "desc": "O credo majoritário vira oficial: igreja muito satisfeita e moral +3, mas minorias se ressentem (brigas +50%, radicalização +)."
+      },
+      "ateismo": {
+        "name": "Ateísmo de Estado",
+        "desc": "Templos fechados: igreja −30, tecnocratas +10, moral −4 e radicalização entre os fiéis."
+      }
+    }
+  },
+  "seguranca": {
+    "name": "Segurança do Trabalho",
+    "opts": {
+      "minima": {
+        "name": "Normas Mínimas",
+        "desc": "+5% de produção, mas acidentes industriais duas vezes mais frequentes."
+      },
+      "normas": {
+        "name": "Normas Padrão",
+        "desc": "Inspeções periódicas; risco normal."
+      },
+      "rigorosa": {
+        "name": "Inspeção Rigorosa",
+        "desc": "−6% de produção, acidentes 70% menos frequentes; sindicatos aprovam (moral +2)."
+      }
+    }
+  }
+}

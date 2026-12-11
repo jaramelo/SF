@@ -1,0 +1,5 @@
+{
+  "power": { "name": "Linha de Transmissão", "short": "Energia", "cost": { "steel": 0.15 }, "overWater": true, "color": "#e8d27a", "desc": "Liga usinas a subestações e fábricas. Cada rede isolada tem seu próprio balanço geração/consumo. Pode cruzar rios e estradas." },
+  "heat": { "name": "Tubulação de Calor", "short": "Calor", "cost": { "steel": 0.3 }, "overWater": false, "color": "#c0603a", "desc": "Água superaquecida das termelétricas/caldeiras até blocos e hospitais. Sem tubo, sem calor no inverno." },
+  "water": { "name": "Adutora de Água", "short": "Água", "cost": { "concrete": 0.2, "steel": 0.05 }, "overWater": false, "color": "#4f9fd1", "desc": "Água tratada da Estação de Tratamento até as moradias. Sem adutora: disenteria." }
+}

@@ -1,0 +1,27 @@
+{
+  "none": {
+    "name": "Sem torreta (casamata / StuG)",
+    "armorMult": 0.85,
+    "traverse": 0,
+    "crewSafe": 0,
+    "electronics": 0,
+    "kW": 0
+  },
+  "manned": {
+    "name": "Torreta tripulada convencional",
+    "armorMult": 1,
+    "traverse": 45,
+    "crewSafe": 0,
+    "spot": 1.1,
+    "electronics": 0,
+    "kW": 0.5
+  },
+  "remote": {
+    "name": "Torreta remota não-tripulada (RWS/Armata)",
+    "armorMult": 0.95,
+    "traverse": 70,
+    "crewSafe": 0.7,
+    "electronics": 3,
+    "kW": 1.5
+  }
+}

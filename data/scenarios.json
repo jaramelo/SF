@@ -1,0 +1,16 @@
+{
+  "porto": {
+    "name": "Cidade-Estado Portuária",
+    "desc": "Complexo siderúrgico voltado ao rio: dois cais de água profunda, pesca, barcaças de carga e passageiros desde o primeiro dia.",
+    "bonus": {
+      "money": 1200,
+      "food": 150,
+      "diesel": 60,
+      "goods": 30
+    },
+    "extraBuildings": [
+      "cais",
+      "cais"
+    ]
+  }
+}

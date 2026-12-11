@@ -1,0 +1,372 @@
+{
+  "pkt": {
+    "name": "Metralhadora coaxial PKT 7,62 mm",
+    "mass": 0.03,
+    "recoil": 0,
+    "rof": 0.45,
+    "range": 900,
+    "acc": 0.35,
+    "slots": [
+      "sec",
+      "roof"
+    ],
+    "mag": 120,
+    "perLot": 600,
+    "aa": 0.15,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 8,
+        "inf": 0.35,
+        "blast": 0,
+        "bld": 2
+      }
+    }
+  },
+  "kord": {
+    "name": "Metralhadora Pesada Kord-M 12,7 mm",
+    "mass": 0.15,
+    "recoil": 0,
+    "rof": 0.55,
+    "range": 1200,
+    "acc": 0.35,
+    "slots": [
+      "main",
+      "sec",
+      "roof",
+      "armL",
+      "armR"
+    ],
+    "mag": 80,
+    "perLot": 400,
+    "aa": 0.35,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 22,
+        "inf": 0.5,
+        "blast": 0,
+        "bld": 4
+      }
+    }
+  },
+  "2a42": {
+    "name": "Canhão Automático 2A42-M 30 mm",
+    "mass": 0.9,
+    "recoil": 1,
+    "rof": 0.8,
+    "range": 2000,
+    "acc": 0.5,
+    "slots": [
+      "main",
+      "armL",
+      "armR",
+      "dorsal"
+    ],
+    "mag": 60,
+    "perLot": 120,
+    "aa": 0.45,
+    "kW": 0.5,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 65,
+        "inf": 0.25,
+        "blast": 0,
+        "bld": 10,
+        "name": "APFSDS"
+      },
+      "HE": {
+        "kind": "he",
+        "pen": 12,
+        "inf": 1,
+        "blast": 0.5,
+        "bld": 30,
+        "name": "HE-Frag"
+      }
+    }
+  },
+  "cn105": {
+    "name": "Canhão CN-105 raiado 105 mm",
+    "mass": 2.6,
+    "recoil": 3,
+    "minMass": 14,
+    "rof": 6.7,
+    "range": 2500,
+    "acc": 0.62,
+    "slots": [
+      "main"
+    ],
+    "mag": 40,
+    "perLot": 30,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 420,
+        "inf": 0.3,
+        "blast": 0,
+        "bld": 40,
+        "name": "APFSDS"
+      },
+      "HE": {
+        "kind": "he",
+        "pen": 40,
+        "inf": 3,
+        "blast": 1.2,
+        "bld": 220,
+        "name": "HE"
+      }
+    }
+  },
+  "2a82": {
+    "name": "Canhão 2A82-1M alma lisa 125 mm",
+    "mass": 4.6,
+    "recoil": 4,
+    "minMass": 38,
+    "rof": 7.5,
+    "range": 3000,
+    "acc": 0.65,
+    "slots": [
+      "main"
+    ],
+    "mag": 40,
+    "perLot": 25,
+    "ligasPerLot": 0.1,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 680,
+        "inf": 0.3,
+        "blast": 0,
+        "bld": 50,
+        "name": "APFSDS"
+      },
+      "HE": {
+        "kind": "he",
+        "pen": 50,
+        "inf": 3.5,
+        "blast": 1.4,
+        "bld": 260,
+        "name": "HE"
+      }
+    }
+  },
+  "kornet": {
+    "name": "Lançador de Mísseis Kornet-EM (×4)",
+    "mass": 0.5,
+    "recoil": 0,
+    "rof": 15,
+    "range": 5000,
+    "acc": 0.9,
+    "slots": [
+      "main",
+      "sec",
+      "dorsal",
+      "armL",
+      "armR",
+      "roof"
+    ],
+    "mag": 4,
+    "perLot": 6,
+    "guided": true,
+    "electronics": 4,
+    "kW": 0.5,
+    "missileSpeed": 9,
+    "ammo": {
+      "AP": {
+        "kind": "heat",
+        "pen": 1100,
+        "tandem": true,
+        "inf": 1,
+        "blast": 0.6,
+        "bld": 120,
+        "name": "Tandem HEAT"
+      }
+    }
+  },
+  "rockets57": {
+    "name": "Lançador duplo de foguetes 57 mm",
+    "mass": 0.35,
+    "recoil": 0,
+    "rof": 12,
+    "range": 1500,
+    "acc": 0.3,
+    "slots": [
+      "main",
+      "dorsal",
+      "armL",
+      "roof"
+    ],
+    "mag": 4,
+    "perLot": 10,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 35,
+        "inf": 2,
+        "blast": 1.6,
+        "bld": 110,
+        "name": "Salva HE"
+      }
+    }
+  },
+  "vasilek": {
+    "name": "Morteiro Automático Vasilek 82 mm",
+    "mass": 1.6,
+    "recoil": 2,
+    "rof": 8,
+    "range": 4000,
+    "acc": 0.4,
+    "slots": [
+      "dorsal",
+      "main"
+    ],
+    "mag": 40,
+    "perLot": 30,
+    "indirect": true,
+    "burst": 4,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 20,
+        "inf": 2.5,
+        "blast": 1.6,
+        "bld": 90,
+        "name": "HE"
+      }
+    }
+  },
+  "howitzer": {
+    "name": "Obuseiro Pesado Msta-K 155 mm",
+    "mass": 7.5,
+    "recoil": 5,
+    "minMass": 20,
+    "rof": 12,
+    "range": 24000,
+    "acc": 0.35,
+    "slots": [
+      "main",
+      "dorsal"
+    ],
+    "mag": 30,
+    "perLot": 12,
+    "indirect": true,
+    "needAnchor": true,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 90,
+        "inf": 6,
+        "blast": 3.2,
+        "bld": 650,
+        "name": "HE 155"
+      }
+    }
+  },
+  "tos": {
+    "name": "Lançador Termobárico (estilo TOS)",
+    "mass": 3.5,
+    "recoil": 2,
+    "rof": 22,
+    "range": 3500,
+    "acc": 0.35,
+    "slots": [
+      "dorsal",
+      "main"
+    ],
+    "mag": 3,
+    "perLot": 4,
+    "indirect": true,
+    "volatile": true,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 60,
+        "inf": 10,
+        "blast": 4.2,
+        "bld": 520,
+        "thermo": true,
+        "name": "Termobárico"
+      }
+    }
+  },
+  "flame": {
+    "name": "Lança-chamas Industrial Pressurizado",
+    "mass": 0.7,
+    "recoil": 0,
+    "rof": 1.5,
+    "range": 600,
+    "rangeTiles": 3,
+    "acc": 0.7,
+    "slots": [
+      "main",
+      "sec",
+      "armL",
+      "armR"
+    ],
+    "mag": 30,
+    "perLot": 40,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 6,
+        "inf": 2.5,
+        "blast": 1,
+        "bld": 80,
+        "fire": true,
+        "name": "Napalm"
+      }
+    }
+  },
+  "harpoon": {
+    "name": "Arpão Hidráulico Anti-Caminhante",
+    "mass": 0.8,
+    "recoil": 1,
+    "rof": 10,
+    "range": 450,
+    "acc": 0.6,
+    "slots": [
+      "main",
+      "armL",
+      "armR"
+    ],
+    "mag": 6,
+    "perLot": 20,
+    "ammo": {
+      "AP": {
+        "kind": "ke",
+        "pen": 40,
+        "inf": 0.2,
+        "blast": 0,
+        "bld": 10,
+        "harpoon": true,
+        "name": "Arpão"
+      }
+    }
+  },
+  "zu23": {
+    "name": "Canhão Antiaéreo ZU-23-2 23 mm",
+    "mass": 0.95,
+    "recoil": 0,
+    "rof": 0.9,
+    "range": 2000,
+    "acc": 0.4,
+    "slots": [
+      "main",
+      "roof"
+    ],
+    "mag": 100,
+    "perLot": 200,
+    "aa": 0.8,
+    "ammo": {
+      "HE": {
+        "kind": "he",
+        "pen": 25,
+        "inf": 0.6,
+        "blast": 0.2,
+        "bld": 6,
+        "name": "HEI-T"
+      }
+    }
+  }
+}

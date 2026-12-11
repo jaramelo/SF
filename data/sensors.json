@@ -1,0 +1,51 @@
+{
+  "peri": {
+    "name": "Periscópios ópticos simples",
+    "day": 1500,
+    "night": 150,
+    "kW": 0,
+    "electronics": 0,
+    "mass": 0.05,
+    "fcs": 0
+  },
+  "nvg": {
+    "name": "Intensificação de luz (NVG)",
+    "day": 1800,
+    "night": 700,
+    "kW": 0.3,
+    "electronics": 1,
+    "mass": 0.05,
+    "fcs": 0.03
+  },
+  "flir1": {
+    "name": "Termografia não-refrigerada FLIR Gen-1",
+    "day": 2500,
+    "night": 1800,
+    "kW": 2,
+    "electronics": 3,
+    "mass": 0.1,
+    "fcs": 0.06,
+    "thermal": true
+  },
+  "flir3": {
+    "name": "FLIR Gen-3 refrigerada + Telêmetro + Comp. Balístico",
+    "day": 4000,
+    "night": 3500,
+    "kW": 4,
+    "electronics": 6,
+    "mass": 0.15,
+    "fcs": 0.18,
+    "thermal": true
+  },
+  "mastro": {
+    "name": "Mastro Telescópico + FLIR Gen-3 + Data-Link",
+    "day": 5500,
+    "night": 4500,
+    "kW": 6,
+    "electronics": 9,
+    "mass": 0.4,
+    "fcs": 0.18,
+    "thermal": true,
+    "mast": true
+  }
+}

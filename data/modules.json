@@ -1,0 +1,79 @@
+{
+  "era": {
+    "name": "Blindagem Reativa ERA (Relikt)",
+    "mass": 1.2,
+    "steel": 0.4,
+    "explosives": 0.6,
+    "desc": "−65% penetração HEAT (8 cargas). Fere infantaria aliada a <8 m!"
+  },
+  "cage": {
+    "name": "Gaiola Anti-Drone (Cope Cage)",
+    "mass": 0.4,
+    "steel": 0.4,
+    "height": 0.4,
+    "desc": "Detona 70% dos drones FPV antes do casco."
+  },
+  "aps": {
+    "name": "Proteção Ativa Hard-Kill Arena-K",
+    "mass": 0.9,
+    "electronics": 6,
+    "kW": 6,
+    "desc": "Intercepta mísseis e foguetes (4 cargas)."
+  },
+  "shtora": {
+    "name": "Despistador Óptico Shtora-M",
+    "mass": 0.2,
+    "electronics": 1,
+    "kW": 1.5,
+    "desc": "50% de cegar mísseis guiados antigos."
+  },
+  "smoke": {
+    "name": "Lançadores Fumígenos Multiespectrais",
+    "mass": 0.1,
+    "explosives": 0.05,
+    "desc": "Nuvem que bloqueia visão, FLIR e laser (3 salvas). Tecla F."
+  },
+  "spall": {
+    "name": "Forro Anti-Estilhaço (Spall Liner)",
+    "mass": 0.6,
+    "steel": 0.2,
+    "desc": "Evita ferimentos por spalling sem perfuração."
+  },
+  "blowout": {
+    "name": "Paiol com Painéis de Alívio",
+    "mass": 0.5,
+    "steel": 0.4,
+    "desc": "Paiol atingido não mata a tripulação."
+  },
+  "halon": {
+    "name": "Extintores Automáticos de Halon",
+    "mass": 0.1,
+    "desc": "Apaga incêndios no motor."
+  },
+  "battery": {
+    "name": "Banco de Baterias Auxiliar",
+    "mass": 0.4,
+    "electronics": 1,
+    "desc": "+30 kWh para sensores e jammer."
+  },
+  "jammer": {
+    "name": "Bloqueador de RF (Jammer EW)",
+    "mass": 0.3,
+    "electronics": 5,
+    "kW": 15,
+    "desc": "Derruba drones de rádio num raio de 250 m. Denuncia sua posição ao SIGINT."
+  },
+  "camo": {
+    "name": "Rede de Camuflagem Térmica",
+    "mass": 0.2,
+    "steel": 0.05,
+    "desc": "−30% distância de detecção."
+  },
+  "radar": {
+    "name": "Radar de Contrabateria embarcado",
+    "mass": 0.6,
+    "electronics": 6,
+    "kW": 5,
+    "desc": "Revela artilharia inimiga ao disparar."
+  }
+}

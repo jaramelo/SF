@@ -1,0 +1,228 @@
+{
+  "sindicatos": {
+    "name": "Sindicatos Operários",
+    "color": "#c0504d",
+    "likes": {
+      "jornada": {
+        "j8": 15,
+        "j12": -20,
+        "total": -30
+      },
+      "fiscal": {
+        "progressivo": 12,
+        "flat": -12,
+        "confisco": -5
+      },
+      "regime": {
+        "democracia": 10,
+        "comuna": 15,
+        "corporativo": -20,
+        "junta": -10
+      },
+      "penal": {
+        "trabalho": -10,
+        "sumario": -15
+      },
+      "moradia": {
+        "fila": 10,
+        "mercado": -15,
+        "partido": -8
+      }
+    },
+    "demands": [
+      {
+        "id": "turno8",
+        "text": "Exigimos o turno de 8 horas.",
+        "check": "law:jornada=j8",
+        "fail": "strike"
+      },
+      {
+        "id": "racao",
+        "text": "Ração farta para quem sustenta as fornalhas.",
+        "check": "ration>=1.3",
+        "fail": "strike"
+      },
+      {
+        "id": "pensoes",
+        "text": "Pensões para os mutilados da guerra.",
+        "check": "pensions",
+        "fail": "strike"
+      }
+    ]
+  },
+  "militares": {
+    "name": "Alto Comando Militar",
+    "color": "#4b533e",
+    "likes": {
+      "regime": {
+        "junta": 25,
+        "democracia": -10,
+        "comuna": -10
+      },
+      "servico": {
+        "conscricao": 10,
+        "penalmerc": -10
+      },
+      "penal": {
+        "sumario": 5
+      },
+      "moradia": {
+        "partido": 8
+      }
+    },
+    "demands": [
+      {
+        "id": "orcamento",
+        "text": "O soldo precisa estar em dia e o tesouro acima de 1.000₴.",
+        "check": "money>=1000",
+        "fail": "coup"
+      },
+      {
+        "id": "municao",
+        "text": "Paióis cheios: ao menos 120 lotes de munição.",
+        "check": "res:ammo>=120",
+        "fail": "coup"
+      },
+      {
+        "id": "blindados",
+        "text": "Queremos mais blindados: ao menos 4 veículos em serviço.",
+        "check": "vehicles>=4",
+        "fail": "coup"
+      }
+    ]
+  },
+  "igreja": {
+    "name": "Igreja e Comunidades de Fé",
+    "color": "#b07ad1",
+    "likes": {
+      "substancias": {
+        "proibicao": 15,
+        "regulada": 0,
+        "exportacao": -35
+      },
+      "penal": {
+        "civil": 8,
+        "sumario": -12
+      },
+      "regime": {
+        "comuna": -5
+      },
+      "moradia": {
+        "kommunalka": -8,
+        "fila": 4
+      }
+    },
+    "demands": [
+      {
+        "id": "templo",
+        "text": "Um templo para cada 1.500 almas.",
+        "check": "temples",
+        "fail": "sermon"
+      },
+      {
+        "id": "sem_narco",
+        "text": "Fechem os laboratórios do diabo (narcóticos).",
+        "check": "nonarco",
+        "fail": "sermon"
+      }
+    ]
+  },
+  "oligarcas": {
+    "name": "Oligarcas e Comerciantes",
+    "color": "#d99b26",
+    "likes": {
+      "regime": {
+        "corporativo": 25,
+        "comuna": -35,
+        "junta": -5
+      },
+      "fiscal": {
+        "flat": 15,
+        "progressivo": -10,
+        "confisco": -30
+      },
+      "moeda": {
+        "lastro": 10,
+        "fiduciaria": -15
+      },
+      "moradia": {
+        "mercado": 18,
+        "fila": -6
+      }
+    },
+    "demands": [
+      {
+        "id": "acordo",
+        "text": "Assinem um acordo comercial com alguma facção.",
+        "check": "tradeDeal",
+        "fail": "flight"
+      },
+      {
+        "id": "inflacao",
+        "text": "Contenham a inflação abaixo de 10%.",
+        "check": "inflation<10",
+        "fail": "flight"
+      }
+    ]
+  },
+  "tecnocratas": {
+    "name": "Engenheiros e Cientistas",
+    "color": "#4f9fd1",
+    "likes": {
+      "regime": {
+        "tecnocracia": 20,
+        "democracia": 8,
+        "junta": -15
+      },
+      "jornada": {
+        "total": -15
+      },
+      "penal": {
+        "sumario": -10
+      },
+      "moradia": {
+        "merito": 14,
+        "partido": -6
+      }
+    },
+    "demands": [
+      {
+        "id": "universidade",
+        "text": "Uma Universidade Estadual.",
+        "check": "build:universidade",
+        "fail": "brain"
+      },
+      {
+        "id": "moradia",
+        "text": "Moradia técnica para todos os engenheiros.",
+        "check": "engHousing",
+        "fail": "brain"
+      }
+    ]
+  },
+  "cartel": {
+    "name": "Cartel Interno",
+    "color": "#7a6a5a",
+    "likes": {
+      "substancias": {
+        "exportacao": 25,
+        "proibicao": -10
+      },
+      "penal": {
+        "sumario": -20,
+        "civil": 5
+      },
+      "moradia": {
+        "mercado": 6
+      }
+    },
+    "demands": [
+      {
+        "id": "imunidade",
+        "text": "Nenhuma Polícia nas rotas do porto (penal civil).",
+        "check": "law:penal=civil",
+        "fail": "violence"
+      }
+    ]
+  }
+}

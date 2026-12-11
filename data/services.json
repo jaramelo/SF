@@ -1,0 +1,142 @@
+{
+  "kinds": {
+    "police": {
+      "name": "Polícia",
+      "reach": 156,
+      "walk": false,
+      "color": "#4a7fd0"
+    },
+    "fire": {
+      "name": "Bombeiros",
+      "reach": 156,
+      "walk": false,
+      "color": "#d9533b"
+    },
+    "health": {
+      "name": "Saúde",
+      "reach": 94,
+      "walk": true,
+      "color": "#e0644d"
+    },
+    "amb": {
+      "name": "Ambulâncias",
+      "reach": 190,
+      "walk": false,
+      "color": "#f0f0f0"
+    },
+    "school": {
+      "name": "Escola primária",
+      "reach": 62,
+      "walk": true,
+      "color": "#9fd3ff"
+    },
+    "school2": {
+      "name": "Escola secundária",
+      "reach": 94,
+      "walk": true,
+      "color": "#6fb3ef"
+    },
+    "creche": {
+      "name": "Creche",
+      "reach": 38,
+      "walk": true,
+      "color": "#c9e8ff"
+    },
+    "leisure": {
+      "name": "Lazer e cultura",
+      "reach": 62,
+      "walk": true,
+      "color": "#8fbf6a"
+    },
+    "shop": {
+      "name": "Comércio",
+      "reach": 38,
+      "walk": true,
+      "color": "#d99b26"
+    },
+    "faith": {
+      "name": "Templos",
+      "reach": 75,
+      "walk": true,
+      "color": "#b08ed1"
+    },
+    "social": {
+      "name": "Assistência social",
+      "reach": 94,
+      "walk": true,
+      "color": "#e0c060"
+    },
+    "civil": {
+      "name": "Defesa civil",
+      "reach": 125,
+      "walk": false,
+      "color": "#c0a030"
+    },
+    "repair": {
+      "name": "Reparos urbanos",
+      "reach": 190,
+      "walk": false,
+      "color": "#a08a50"
+    }
+  },
+  "vehTilesPerHour": 180,
+  "officersPer": 45,
+  "sentence": {
+    "civil": 20,
+    "trabalho": 30,
+    "sumario": 45
+  },
+  "deterrence": {
+    "civil": 1,
+    "trabalho": 1.15,
+    "sumario": 1.5
+  },
+  "gangNames": [
+    "Lobos do Ferro-Velho",
+    "Irmandade da Escória",
+    "Bratva do Carvão",
+    "Família Tsoi",
+    "Os Sem-Pátria",
+    "Cruz de Ferrugem",
+    "Clã do Viaduto",
+    "Filhos da Usina"
+  ],
+  "secret": {
+    "off": {
+      "name": "Desativada",
+      "protest": 0,
+      "gang": 0,
+      "griev": 0,
+      "morale": 0
+    },
+    "informantes": {
+      "name": "Rede de informantes",
+      "protest": 10,
+      "gang": 6,
+      "griev": 3,
+      "morale": 0
+    },
+    "terror": {
+      "name": "Terror de Estado",
+      "protest": 25,
+      "gang": 15,
+      "griev": 9,
+      "morale": 0.6
+    }
+  },
+  "fire": {
+    "spreadR": 1.2,
+    "growPerHour": 0.08,
+    "dmgPerHour": 0.045,
+    "fightPerHour": 0.6,
+    "selfFight": 0.13
+  },
+  "burial": {
+    "backlogHealth": 25
+  },
+  "hlevel": {
+    "1": 0.6,
+    "2": 0.85,
+    "3": 1
+  }
+}

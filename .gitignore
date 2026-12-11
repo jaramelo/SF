@@ -1,0 +1,8 @@
+desktop/src-tauri/target/
+desktop/dist/
+release/
+single/
+temp-build/
+saves/
+node_modules/
+*.log
