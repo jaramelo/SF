@@ -27,7 +27,7 @@ function saveGame(slot, quiet) {
     const units = G.units.map(u => Object.assign({}, u, { raid: u.raid ? G.raids.indexOf(u.raid) : -1 }));
     const data = Object.assign({}, G, {
       saveVersion: SAVE_VERSION, raids, units, activeEvent: null, selB: null, direct: null, res: Object.assign({}, G.res),
-      rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, _od: null, _tPaths: null,
+      rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, landVal: G.landVal ? packTA(G.landVal) : null, flatEdits: G.flatEdits || [], _od: null, _tPaths: null,
       fx: [], missiles: [], shells: [], drones: [], aircraft: [],
     });
     const txt = JSON.stringify(data);
@@ -49,7 +49,7 @@ function loadFromString(s) {
     const d = migrateSave(JSON.parse(s));
     d.terrain = unpackTA(d.terrain, Uint8Array); d.road = unpackTA(d.road, Uint8Array); d.bgrid = unpackTA(d.bgrid, Int32Array);
     d.explored = unpackTA(d.explored, Uint8Array); d.visible = new Uint8Array(MAP_W * MAP_H);
-    d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array);
+    d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array); if (d.landVal) d.landVal = unpackTA(d.landVal, Uint8Array);
     G = d;
     for (const k in RES) if (!(k in d.res)) d.res[k] = 0; // resources added by newer versions start at zero
     G.res = makeResProxy(d.res); G.trucks = G.trucks || []; G.links = G.links || []; G.lines = G.lines || []; G.buses = G.buses || [];
@@ -64,6 +64,7 @@ function loadFromString(s) {
     if (G.rail) G.rail = unpackTA(G.rail, Uint8Array); ensureRail(); G.railVer = (G.railVer || 1) + 1;
     ensureStreets(); ensureZoning(); ensureAgents(); ensureWar(); ensureBudget(); ensureMetro();
     if (!G.height) { const m = genMap(G.seed, { amp: G.genAmp, dep: G.genDep }); G.height = m.height; G.decor = m.decor; }
+    if (G.flatEdits) for (const fe of G.flatEdits) for (let yy = fe.y0; yy <= fe.y1; yy++) for (let xx = fe.x0; xx <= fe.x1; xx++) if (inb(xx, yy)) G.height[idx(xx, yy)] = fe.v;
     if (!G.region || G.needsRegionInit) { initRegion(); G.needsRegionInit = false; }
     if (!G.politics || G.needsPoliticsInit) { initPolitics(); G.needsPoliticsInit = false; }
     if (!G.research || G.needsResearchInit) { initResearch(true); G.needsResearchInit = false; }

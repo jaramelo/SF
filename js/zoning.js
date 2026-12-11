@@ -118,11 +118,52 @@ function affordable(type) {
   if (G.buildings.some(b => !b.built && !b.zone)) { const c = scaledCost(type, false); for (const k in c) if ((G.res[k] || 0) < c[k] * 2) return false; } // 50/50 with the player's own works
   return true;
 }
+// Loteamento por segmento (0.11): candidato ao longo de uma via, com testada, recuo e prédio que cabe.
+function findLotSite(code, type) {
+  const d = B[type]; if (!G.streets || !G.streets.segs.length) return null;
+  if (!ZCELLS) indexZoneCells();
+  const yard = GROW().yard;
+  for (let t = 0; t < 28; t++) {
+    let s = null, a = null, b = null, tt = 0, sideHint = 0;
+    if (t < 18 && ZCELLS && ZCELLS[code] && ZCELLS[code].length) {
+      const f = ZCELLS[code][(rng() * ZCELLS[code].length) | 0];
+      const fx = (f % FW) / FINE, fy = ((f / FW) | 0) / FINE;
+      s = segAt(fx, fy, 3);
+      if (!s || s.tunnel) continue;
+      const q = nearestOnPolyline(s.pts, fx, fy);
+      a = s.pts[q[3] - 1]; b = s.pts[q[3]]; tt = q[4];
+      const ux0 = b[0] - a[0], uy0 = b[1] - a[1], L0 = Math.hypot(ux0, uy0) || 1;
+      sideHint = ((fx - q[1]) * (-uy0 / L0) + (fy - q[2]) * (ux0 / L0)) >= 0 ? 1 : -1;
+    } else {
+      s = G.streets.segs[(rng() * G.streets.segs.length) | 0];
+      if (s.tunnel || (RTYPES()[s.type] && RTYPES()[s.type].noAccess)) continue;
+      const si = 1 + ((rng() * (s.pts.length - 1)) | 0);
+      a = s.pts[si - 1]; b = s.pts[si]; tt = 0.15 + rng() * 0.7;
+    }
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    const horiz = Math.abs(ux) >= Math.abs(uy);
+    const side = sideHint || (rng() < 0.5 ? 1 : -1);
+    const rot = horiz ? (side > 0 ? 2 : 0) : (side > 0 ? 1 : 3);
+    const w = rot & 1 ? d.h : d.w, h = rot & 1 ? d.w : d.h;
+    const depth = horiz ? h : w;
+    const off = RTYPES()[s.type].width / 2 + 0.5 + depth / 2;
+    const cxp = a[0] + ux * L * tt + (-uy * side) * off, cyp = a[1] + uy * L * tt + (ux * side) * off;
+    const px = Math.round((cxp - w / 2) * 2) / 2, py = Math.round((cyp - h / 2) * 2) / 2;
+    const sfx = Math.round(px * FINE), sfy = Math.round(py * FINE), fw = w * FINE, fh = h * FINE;
+    if (!zoneFits(code, sfx, sfy, fw, fh) || !yardFree(sfx, sfy, fw, fh, yard)) continue;
+    if (typeof slopeBlocked === 'function' && slopeBlocked(coarseOf(px), coarseOf(py), w, h)) continue;
+    if (!canPlace(type, px, py, false, rot).ok) continue;
+    if (accessTile({ x: coarseOf(px), y: coarseOf(py), w, h }) < 0) continue;
+    return { px, py, rot };
+  }
+  return null;
+}
 function spawnZoned(code) {
   code = +code;
   const type = ladder(code)[0]; if (!type) return null;
   if (!affordable(type)) { G.zoneStall = 'materiais'; return null; }
-  const s = findSite(code, type); if (!s) return null;
+  const s = findLotSite(code, type) || findSite(code, type); if (!s) return null;
   const b = placeBuilding(type, s.px, s.py, false, false, s.rot);
   if (!b) return null;
   if (typeof netConnect === 'function') autoNet(b);
@@ -141,6 +182,7 @@ function zoneQuality(b) {
   if (d.housing) q = b.sat !== undefined ? b.sat : 50;
   else { let s = 0, n = 0; for (const h of G.buildings) if (h.built && B[h.type].housing && h.sat !== undefined && dist(bcx(h), bcy(h), bcx(b), bcy(b)) < 12) { s += h.sat; n++; } q = n ? s / n : 45; }
   if (accessTile(b) < 0) q -= 30;
+  if (typeof FG !== 'undefined' && FG.near) { const nm = nearMin(b.x * FINE, b.y * FINE, b.w * FINE, b.h * FINE); if (nm > FINE * 1.5) q -= Math.min(24, (nm / FINE - 1.5) * 9); } // recuo excessivo da via desvaloriza (não bloqueia)
   if (d.power && b.grid !== undefined && b.grid < 0) q -= 15;
   if (d.workers && b.staff !== undefined && b.staff < 0.5) q -= 10;
   return q;
@@ -191,6 +233,7 @@ function decayZoned(b) {
 
 function zoningDay() {
   ensureZoning();
+  if (typeof updateNear === 'function') updateNear();
   const g = GROW(), dem = zoneDemand(), W = wealth();
   const prefB = G.buildings.find(x => x.type === 'prefeitura');
   const pcx = prefB ? (prefB.px !== undefined ? prefB.px : prefB.x) + prefB.w / 2 : MAP_W / 2, pcy = prefB ? (prefB.py !== undefined ? prefB.py : prefB.y) + prefB.h / 2 : MAP_H / 2; // 0.10: densidade do centro
@@ -202,8 +245,8 @@ function zoningDay() {
     const q = zoneQuality(b); b.zq = q;
     if (q < 35) b.condition = Math.max(0, (b.condition === undefined ? 100 : b.condition) - 0.5); else if (q > 60) b.condition = Math.min(100, (b.condition === undefined ? 100 : b.condition) + 0.2); // neglect wears the building down
     b.emptyDays = (b.residents || 0) > 0 ? 0 : (b.emptyDays || 0) + 1;
-    const cdB = clamp(1 - dist((b.px !== undefined ? b.px : b.x) + b.w / 2, (b.py !== undefined ? b.py : b.y) + b.h / 2, pcx, pcy) / 130, 0, 1); // perto do palácio, o bairro valoriza mais rápido
-    const thr = g.upSat + b.level * g.upSatPerLevel - W * 18 - cdB * 14;
+    const lv = (G.landVal && typeof landValueAt === 'function') ? landValueAt((b.px !== undefined ? b.px : b.x) + b.w / 2, (b.py !== undefined ? b.py : b.y) + b.h / 2) : clamp(1 - dist((b.px !== undefined ? b.px : b.x) + b.w / 2, (b.py !== undefined ? b.py : b.y) + b.h / 2, pcx, pcy) / 130, 0, 1) * 100; // 0.11: valor da terra absorve o bônus de centro
+    const thr = g.upSat + b.level * g.upSatPerLevel - W * 18 - lv * 0.18;
     if (q >= thr && !b.blocked) b.up = (b.up || 0) + 1; else b.up = Math.max(0, (b.up || 0) - 2);
     if (q < g.decaySat || b.condition < 30) b.down = (b.down || 0) + 1; else b.down = Math.max(0, (b.down || 0) - 2);
     const kind = ZONES()[b.zone].demand;
@@ -220,6 +263,7 @@ function zoningDay() {
     const ws = codes.map(c => dem[ZONES()[c].demand] || 0), tot = ws.reduce((a, b) => a + b, 0);
     if (tot <= 0) break;
     let r = rng() * tot, code = codes[0]; for (let i = 0; i < codes.length; i++) { r -= ws[i]; if (r <= 0) { code = codes[i]; break; } }
+    if (dem[ZONES()[code].demand] < 3) { codes.splice(codes.indexOf(code), 1); continue; } // demanda ~zero: nada nasce
     if (rng() > clamp(0.1 + dem[ZONES()[code].demand] / 60, 0, 1)) { codes.splice(codes.indexOf(code), 1); continue; } // low demand: slow birth rhythm
     const b = spawnZoned(code);
     if (b) slots--; else codes.splice(codes.indexOf(code), 1);

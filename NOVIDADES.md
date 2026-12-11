@@ -1,3 +1,16 @@
+# Update 0.11 — Terreno & Valor: lotes, declividade e valor da terra
+
+Desenho definido em entrevista de 30 perguntas sobre o problema "cidades aglutinadas e artificiais" (grade de zona sem lotes, terreno que não impede nada, espaço grátis). Esta leva é a fundação:
+
+- **Campo de valor da terra** (`G.landVal`, célula de 4×4 tiles, recalculado todo dia): sobe perto do centro, de parques, serviços e da água; cai com poluição e indústria pesada. Nova **camada "Valor da terra"** no mapa. O bônus de centro da 0.10 foi absorvido pelo campo (limiar de promoção de bairro agora usa o valor do lote).
+- **Lotes por segmento de via**: o crescimento por zona agora tenta primeiro um lote ao longo de uma rua — testada real, recuo de ½ tile, esquina naturalmente com duas frentes, lote deformado demais em curva fica **vazio**; a grade fina antiga permanece como reserva. Pintura de zona continua como ferramenta do jogador.
+- **Declividade construtiva**: encosta encarece a fundação (concreto proporcional) e acima do limiar **bloqueia** ("terraplene antes"); muros, jazidas e obras d'água são isentos.
+- **Terraplenagem paga**: ferramenta nova na aba Vias — arraste uma área e pague concreto pela movimentação de terra; a alteração persiste no save (edições registradas e reaplicadas sobre o relevo gerado).
+- **Limpeza de floresta custa**: prédio sobre mata paga concreto extra por tile e limpa o terreno; rua sobre mata paga concreto por metro limpo.
+- **Recuo como penalidade**: prédio de zona longe da testada perde qualidade (até −24) em vez de ser proibido.
+- **Bateria-5:** 50 cenários de terreno/valor/lotes × 1.000 dias (`_tests/run50e.js`), resultados em `logs/54/` — **50/50 PASSO, zero erros de simulação**.
+- Fica para a 0.12 (entrevista, grupo "consequências"): deslizamento em encosta, manutenção de rede por distância, decadência distante, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo e prédios enviesados.
+
 # Update 0.10 — Ferramentas de cidade: completar o pacote de construção
 
 Auditoria das ferramentas existentes (microrrayon com modelos, rua paralela, rotatória, curvas, carros visuais e redes automáticas já existiam desde a 0.5/0.75) e fechamento dos gaps reais:

@@ -114,7 +114,7 @@ function pruneNodes() { const used = new Set(); for (const s of G.streets.segs) 
 function streetCheck(pts, type, tunnel) {
   const T0 = RTYPES()[type]; if (!T0) return { ok: false, why: 'Tipo de via desconhecido' };
   const L = segLen(pts); if (L < 0.5) return { ok: false, why: 'Muito curta' };
-  let land = 0, water = 0;
+  let land = 0, water = 0, forest = 0;
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i - 1], q = pts[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(l / 0.25));
     for (let j = 0; j < n; j++) {
@@ -127,11 +127,13 @@ function streetCheck(pts, type, tunnel) {
         const fb = FG.bld[fidx(Math.floor(x * FINE), Math.floor(y * FINE))]; if (fb) return { ok: false, why: 'Prédio no caminho' };
       }
       if (t === T.WATER && !tunnel) water += l / n; else land += l / n;
+      if (t === T.FOREST && !tunnel) forest += l / n; // limpeza da mata entra no custo da via
     }
   }
   const cost = {}, mult = tunnel ? DATA.roads.tunnel.mult : 1;
   for (const r in T0.cost) cost[r] = +((land * mult + water * DATA.roads.bridge.mult) * T0.cost[r]).toFixed(2);
   if (water > 0) cost.steel = +((cost.steel || 0) + water * DATA.roads.bridge.steel).toFixed(2);
+  if (forest > 0) cost.concrete = +((cost.concrete || 0) + forest * 0.8).toFixed(2);
   return { ok: true, cost, len: L, water };
 }
 

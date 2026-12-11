@@ -338,6 +338,7 @@ function canPlace(type, x, y, ignoreExplored, rot) {
     for (const u of G.units) if (u.kind !== 'drone' && Math.floor(u.x) === tx && Math.floor(u.y) === ty && u.side === 1) return { ok: false, why: 'Inimigos no local' };
   }
   if (!d.road && G.streets) { const fc = fineCheck(px, py, W, H); if (fc) return { ok: false, why: fc }; }
+  if (!d.road && !d.wall && !d.teeth && !d.waterOk && d.deposit === undefined && typeof slopeBlocked === 'function' && slopeBlocked(x, y, W, H)) return { ok: false, why: 'Declividade excessiva (terraplene antes)' };
   if (d.deposit !== undefined && depositTiles === 0) return { ok: false, why: 'Precisa de ' + TERRAIN_NAME[d.deposit] };
   if (d.waterOk && landTiles === 0) return { ok: false, why: 'Precisa encostar na margem (terra e água)' };
   if (!isUnlocked('buildings', type)) return { ok: false, why: 'Requer pesquisa: ' + lockTech('buildings', type).name };
@@ -378,6 +379,7 @@ function placeBuilding(type, x, y, contractor, free, rot) {
   let need = null;
   if (!free) {
     const c = scaledCost(type, contractor);
+    if (typeof siteExtraCost === 'function') { const ex = siteExtraCost(type, px, py, rot); for (const k in ex) c[k] = +((c[k] || 0) + ex[k]).toFixed(1); } // fundação em encosta + limpeza de floresta
     if (isPhysical(type, contractor)) need = c;
     else { if (!canAfford(c)) return null; pay(c); if (contractor) G.soc.corruption = Math.min(100, G.soc.corruption + 0.6); }
   }
@@ -387,7 +389,7 @@ function placeBuilding(type, x, y, contractor, free, rot) {
     heated: true, cd: 0, commute: 1, store: {}, rsv: {}, inc: {}, need,
   };
   G.buildings.push(b); BIDX.set(b.id, b);
-  for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) G.bgrid[idx(x + i, y + j)] = b.id;
+  for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) { G.bgrid[idx(x + i, y + j)] = b.id; if (G.terrain[idx(x + i, y + j)] === T.FOREST) G.terrain[idx(x + i, y + j)] = T.GRASS; } // floresta é limpa pela obra
   if (G.streets) stampFine(b, b.id);
   G.dirtyB = true; G.pathDirty = true;
   return b;
