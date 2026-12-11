@@ -79,7 +79,7 @@ node test_cidade.js ..\soberania-de-ferro
 ```
 Ferramentas auxiliares: `sim_bot.js` (jogo passivo por N dias), `bal_start.js` (equilíbrio por cenário), `dbg_time.js`, `dbg_raid.js`, `prof_scale.js`.
 
-Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de arquivos. **Ao criar um módulo novo, incluí-lo na lista de todos os testes.** A ordem usada é: `data.bundle.js`, `data.js`, `core.js`, `engineering.js`, `world.js`, `combat.js`, `logistics.js`, `transport.js`, `networks.js`, `needs.js`, `rail.js`, `regional.js`, `politics.js`, `research.js`, `streets.js`, `zoning.js`, `agents.js`, `services.js`, `economy.js`, `urbanwar.js`, `metropole.js`, `poder.js`, `polimento.js`, `batalha.js`, `angulo.js`, `profundidade.js`, `profundidade2.js`, `cidade2.js`. (`test_cidade.js` lê a lista do `test_07.js` e o corpo de `test_cidade.body.js`.)
+Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de arquivos. **Ao criar um módulo novo, incluí-lo na lista de todos os testes.** A ordem usada é: `data.bundle.js`, `data.js`, `core.js`, `engineering.js`, `world.js`, `combat.js`, `logistics.js`, `transport.js`, `networks.js`, `needs.js`, `rail.js`, `regional.js`, `politics.js`, `research.js`, `streets.js`, `zoning.js`, `agents.js`, `services.js`, `economy.js`, `urbanwar.js`, `metropole.js`, `ferramentas2.js` (0.10), `poder.js`, `polimento.js`, `batalha.js`, `angulo.js`, `profundidade.js`, `profundidade2.js`, `cidade2.js`. (`test_cidade.js` lê a lista do `test_07.js` e o corpo de `test_cidade.body.js`.)
 
 ---
 
@@ -323,20 +323,15 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 ## 13. Limitações conhecidas e roadmap
 
 ### Ainda não existe
-- Ferramenta pronta de microrrayon.
-- Trânsito visual de carros particulares.
 - Transporte público expandido (mais linhas, estações, integração).
-- Redes de utilidades lançadas automaticamente ao longo das ruas.
 - Poluição espacial, desastres naturais amplos e eventos em JSON.
 - 40+ produtos (hoje 44 recursos).
 - Campanha com mais de um cenário e mais narrativa ramificada.
 - Ícone/instalador definitivo do executável.
 
 ### Roadmap imediato
-1. Variação de densidade no centro (o encaixe à testada já está feito).
-2. Ferramenta de microrrayon.
-3. Ferramentas de rua: ruas paralelas, upgrade de tipo, curvas livres, rotatórias.
-4. Marcos de população e complexos industriais.
+1. ~~Variação de densidade no centro~~ (feito na 0.10: bônus no limiar de promoção perto do Palácio, `zoning.js`), ~~microrrayon pronto~~ (0.5, com modelos na 0.75), ~~ferramentas de rua~~ (paralela/rotatória/curva livres/promover tipo/traço livre: `metropole.js`, `cidade2.js`, `ferramentas2.js`), ~~marcos de população~~ (0.10: 2,5 mil/10 mil/100 mil + campanha).
+4. Complexos industriais como marcos.
 5. Combate vindo das bordas do mapa urbano (já iniciado: raids a ~560 m).
 6. Meta de performance para 50–150 mil habitantes.
 7. Eventos em JSON, mais conteúdo de campanha, ícone/instalador.

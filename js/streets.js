@@ -91,6 +91,17 @@ function splitSeg(s, x, y) {
   makeSeg(A, n, p1, s.type, s); makeSeg(n, Bn, p2, s.type, s);
   return n;
 }
+// encaixe: nó existente → ponto sobre via → ângulo de 15° (Shift = livre) → grade de 4 m
+function snapPoint(wx, wy, from) {
+  const n = snapNode(wx, wy, 0.7); if (n) return [n.x, n.y, 'nó'];
+  const s = segAt(wx, wy, 0.2); if (s) { const r = nearestOnPolyline(s.pts, wx, wy); return [r[1], r[2], 'via']; }
+  if (from && !(typeof KEYS !== 'undefined' && KEYS && KEYS['shift'])) {
+    const dx = wx - from[0], dy = wy - from[1], L = Math.round(Math.hypot(dx, dy) * 2) / 2, st = Math.PI / 12;
+    const a = Math.round(Math.atan2(dy, dx) / st) * st;
+    return [from[0] + Math.cos(a) * L, from[1] + Math.sin(a) * L, Math.round(((a * 180 / Math.PI) + 360) % 360) + '°'];
+  }
+  return [Math.round(wx * 2) / 2, Math.round(wy * 2) / 2, ''];
+}
 function nodeAt(x, y) {
   const n = snapNode(x, y, 0.6); if (n) return n;
   const s = segAt(x, y, 0.1); if (s && !s.tunnel) return splitSeg(s, x, y);

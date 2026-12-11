@@ -78,17 +78,7 @@ function abutNeighbor(ox, oy, w, h, horiz) {
   return [bx, by];
 }
 
-// encaixe: nó existente → ponto sobre via → ângulo de 15° (Shift = livre) → grade de 4 m
-function snapPoint(wx, wy, from) {
-  const n = snapNode(wx, wy, 0.7); if (n) return [n.x, n.y, 'nó'];
-  const s = segAt(wx, wy, 0.2); if (s) { const r = nearestOnPolyline(s.pts, wx, wy); return [r[1], r[2], 'via']; }
-  if (from && !KEYS['shift']) {
-    const dx = wx - from[0], dy = wy - from[1], L = Math.round(Math.hypot(dx, dy) * 2) / 2, st = Math.PI / 12;
-    const a = Math.round(Math.atan2(dy, dx) / st) * st;
-    return [from[0] + Math.cos(a) * L, from[1] + Math.sin(a) * L, Math.round(((a * 180 / Math.PI) + 360) % 360) + '°'];
-  }
-  return [Math.round(wx * 2) / 2, Math.round(wy * 2) / 2, ''];
-}
+// snapPoint mora em streets.js (camada de simulação, testável headless)
 
 function cityDown(e, wx, wy) {
   const P = UI.placing; if (!P) return false;

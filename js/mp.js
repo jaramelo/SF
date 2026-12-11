@@ -40,6 +40,8 @@ function mpApply(cmd) {
     else if (cmd.k === 'nukeAir') { if (typeof launchNukeAir === 'function') launchNukeAir(cmd.x, cmd.y, cmd.kind); }
     else if (cmd.k === 'nukeSilo') { if (typeof launchNukeSilo === 'function') launchNukeSilo(cmd.x, cmd.y, cmd.kind, cmd.bid ? bById(cmd.bid) : null); }
     else if (cmd.k === 'plant') { const u = uById(cmd.uid); if (u && typeof plantNuke === 'function') plantNuke(u, cmd.x, cmd.y, cmd.kind); }
+    else if (cmd.k === 'streetUp') { if (typeof upgradeStreet === 'function') upgradeStreet(cmd.sid, cmd.type, { replay: true }); }
+    else if (cmd.k === 'streetFree') { if (typeof buildFreehand === 'function') buildFreehand(cmd.pts, cmd.type, { tunnel: cmd.tunnel, replay: true }); }
   } catch (e) { console.error('mp apply', e); }
   mp.replaying = false;
 }

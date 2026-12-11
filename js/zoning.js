@@ -192,6 +192,8 @@ function decayZoned(b) {
 function zoningDay() {
   ensureZoning();
   const g = GROW(), dem = zoneDemand(), W = wealth();
+  const prefB = G.buildings.find(x => x.type === 'prefeitura');
+  const pcx = prefB ? (prefB.px !== undefined ? prefB.px : prefB.x) + prefB.w / 2 : MAP_W / 2, pcy = prefB ? (prefB.py !== undefined ? prefB.py : prefB.y) + prefB.h / 2 : MAP_H / 2; // 0.10: densidade do centro
   G.zoneStall = null;
   // evolução / decadência dos prédios existentes
   let upgraded = 0;
@@ -200,7 +202,8 @@ function zoningDay() {
     const q = zoneQuality(b); b.zq = q;
     if (q < 35) b.condition = Math.max(0, (b.condition === undefined ? 100 : b.condition) - 0.5); else if (q > 60) b.condition = Math.min(100, (b.condition === undefined ? 100 : b.condition) + 0.2); // neglect wears the building down
     b.emptyDays = (b.residents || 0) > 0 ? 0 : (b.emptyDays || 0) + 1;
-    const thr = g.upSat + b.level * g.upSatPerLevel - W * 18;
+    const cdB = clamp(1 - dist((b.px !== undefined ? b.px : b.x) + b.w / 2, (b.py !== undefined ? b.py : b.y) + b.h / 2, pcx, pcy) / 130, 0, 1); // perto do palácio, o bairro valoriza mais rápido
+    const thr = g.upSat + b.level * g.upSatPerLevel - W * 18 - cdB * 14;
     if (q >= thr && !b.blocked) b.up = (b.up || 0) + 1; else b.up = Math.max(0, (b.up || 0) - 2);
     if (q < g.decaySat || b.condition < 30) b.down = (b.down || 0) + 1; else b.down = Math.max(0, (b.down || 0) - 2);
     const kind = ZONES()[b.zone].demand;

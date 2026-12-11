@@ -1014,14 +1014,24 @@ const MILESTONES = [
   { id: 'm_home', text: 'Tirar os colonos do acampamento: moradia para 500 pessoas', check: () => (G.cov.housingCap || 0) - G.buildings.filter(b => b.built && b.type === 'favela').reduce((s, b) => s + B[b.type].housing, 0) >= 500 },
   { id: 'm_1k', text: 'Vila: 1.000 habitantes', check: () => totalPop() >= 1000 },
   { id: 'm_coal', text: 'Energia própria: ligar uma termelétrica', check: () => G.buildings.some(b => b.built && b.type === 'termeletrica' && b.eff > 0.2) },
+  { id: 'm_2500', text: 'Bairro consolidado: 2.500 habitantes', check: () => totalPop() >= 2500 },
   { id: 'm_5k', text: 'Cidade: 5.000 habitantes', check: () => totalPop() >= 5000 },
+  { id: 'm_10k', text: 'Cidade industrial: 10.000 habitantes', check: () => totalPop() >= 10000 },
   { id: 'm_20k', text: 'Centro regional: 20.000 habitantes', check: () => totalPop() >= 20000 },
   { id: 'm_50k', text: 'Metrópole operária: 50.000 habitantes', check: () => totalPop() >= 50000 },
+  { id: 'm_100k', text: 'Megacidade: 100.000 habitantes', check: () => totalPop() >= 100000 },
+];
+// marcos de população também na campanha (só comemorativos, não condicionam a vitória)
+const CAMP_MILESTONES = [
+  { id: 'c_10k', text: 'Cidade industrial: 10.000 habitantes', check: () => totalPop() >= 10000 },
+  { id: 'c_50k', text: 'Metrópole operária: 50.000 habitantes', check: () => totalPop() >= 50000 },
+  { id: 'c_100k', text: 'Megacidade: 100.000 habitantes', check: () => totalPop() >= 100000 },
 ];
 function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') ? MILESTONES : OBJECTIVES; }
 function checkObjectives() {
   const OBJ = objectivesFor();
   for (const o of OBJ) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log((G.mode === 'zero' ? 'MARCO ALCANÇADO: ' : 'OBJETIVO CUMPRIDO: ') + o.text, 'good'); }
+  if (G.mode !== 'zero' && G.mode !== 'deserto' && G.mode !== 'pvp') for (const o of CAMP_MILESTONES) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log('MARCO ALCANÇADO: ' + o.text, 'good'); }
   if (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') return;
   if (!G.scenarioWon && OBJECTIVES.every(o => G.objectivesDone[o.id])) {
     G.scenarioWon = true;

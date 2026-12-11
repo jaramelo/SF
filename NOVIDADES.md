@@ -1,3 +1,15 @@
+# Update 0.10 — Ferramentas de cidade: completar o pacote de construção
+
+Auditoria das ferramentas existentes (microrrayon com modelos, rua paralela, rotatória, curvas, carros visuais e redes automáticas já existiam desde a 0.5/0.75) e fechamento dos gaps reais:
+
+- **Promover via:** clique numa rua para convertê-la a outro tipo pagando só a diferença de custo (avenida→rodovia etc.); túnel não promove; a ponte e as redes automáticas acompanham. Comando sincronizado no PvP.
+- **Traço livre:** segure e arraste desenhando a rua à mão (prévia com custo ao vivo; modo planta também vale). Custo único do traço inteiro, redes lançadas com custo normal.
+- **Redes automáticas ligadas por padrão** em jogo novo: energia + água acompanham toda rua nova (desliga na aba Redes); saves antigos mantêm o que tinham.
+- **Densidade do centro:** bairros perto do Palácio valorizam entram em ascensão mais rápido (limiar de promoção reduzido até −14 pontos no miolo).
+- **Marcos de população expandidos:** 2.500, 10.000 e 100.000 no modo zero/deserto/PvP; marcos comemorativos de 10 mil/50 mil/100 mil também na campanha (sem condicionar a vitória).
+- `snapPoint` (encaixe angular de 15°) migrou para `js/streets.js` (camada de simulação, testável headless).
+- **Bateria-4:** 50 cenários de ferramentas × 1.000 dias (`_tests/run50d.js`), resultados em `logs/53/` — **50/50 PASSO, zero erros de simulação**.
+
 # Update 0.9 — Combate refeito + armas nucleares
 
 - **Guarnição forte:** infantaria dentro de prédio ganha cobertura extra (×0,35) e visão de telhado (×1,3); destroços queimados contam como cobertura.
