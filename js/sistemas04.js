@@ -271,20 +271,20 @@ registerSystem({ name: 'seca04', phase: 'day', order: 62, fn: droughtDay });
 
 // ---------- loans: credit with daily interest ----------
 function borrowMoney(amt) {
-  G.loan = (G.loan || 0) + amt; G.res.money += amt;
-  log(`Empréstimo de ${amt}₴ tomado (juros de 0,8%/dia sobre ${Math.round(G.loan)}₴).`, 'warn');
+  G.loanBal = (G.loanBal || 0) + amt; G.res.money += amt;
+  log(`Empréstimo de ${amt}₴ tomado (juros de 0,8%/dia sobre ${Math.round(G.loanBal)}₴).`, 'warn');
 }
 function repayLoan() {
-  const payAmt = Math.min(Math.max(0, G.res.money), G.loan || 0);
+  const payAmt = Math.min(Math.max(0, G.res.money), G.loanBal || 0);
   if (payAmt <= 0) { log('Sem caixa para pagar o empréstimo.', 'bad'); return; }
-  G.res.money -= payAmt; G.loan -= payAmt;
-  log(`Pagamento de ${Math.round(payAmt)}₴ ao credor. Saldo devedor: ${Math.round(G.loan)}₴.`, 'good');
+  G.res.money -= payAmt; G.loanBal -= payAmt;
+  log(`Pagamento de ${Math.round(payAmt)}₴ ao credor. Saldo devedor: ${Math.round(G.loanBal)}₴.`, 'good');
 }
 function loanDay() {
-  if (!G.loan || G.loan <= 0) return;
-  const interest = G.loan * 0.008;
-  G.res.money -= interest; G.loan += interest * 0.5; // half the interest is charged now, half capitalizes
-  if (Math.floor(G.time) % 10 === 0) log(`Juros do empréstimo: −${Math.round(interest)}₴ hoje; dívida de ${Math.round(G.loan)}₴.`, 'warn');
+  if (!G.loanBal || G.loanBal <= 0) return;
+  const interest = G.loanBal * 0.008;
+  G.res.money -= interest; G.loanBal += interest * 0.5; // half the interest is charged now, half capitalizes
+  if (Math.floor(G.time) % 10 === 0) log(`Juros do empréstimo: −${Math.round(interest)}₴ hoje; dívida de ${Math.round(G.loanBal)}₴.`, 'warn');
 }
 registerSystem({ name: 'emprestimo04', phase: 'day', order: 61, fn: loanDay });
 

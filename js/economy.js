@@ -148,7 +148,7 @@ function economiaHTML() {
     <h4>Verba por distrito (%)</h4>
     ${(G.districts || []).map(d => `<div class="kv"><span style="color:${d.color}">${esc(d.name)}</span><span>${slider('x' + d.id, B0.district[d.id] === undefined ? 100 : B0.district[d.id], 0, 150, 10)}</span></div>`).join('') || '<div class="small dim">Crie distritos em Zoneamento para orçamentos locais.</div>'}
     <h4>Crédito</h4>
-    <div class="kv"><span>Dívida atual</span><b class="${G.loan > 0 ? 'bad' : ''}">${Math.round(G.loan || 0)}₴</b></div>
+    <div class="kv"><span>Dívida atual</span><b class="${G.loanBal > 0 ? 'bad' : ''}">${Math.round(G.loanBal || 0)}₴</b></div>
     <div class="row"><button data-loan="1000">Tomar 1.000₴</button><button data-loan="5000">Tomar 5.000₴</button><button data-loanpay="1">Pagar dívida</button></div>
     <div class="small dim">Juros de 0,8%/dia: metade sai do caixa, metade capitaliza. Atraso vira dívida negativa e pode falir o Estado.</div>
   </div></div>`;
