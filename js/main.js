@@ -328,10 +328,17 @@ function frame(now) {
     }
     if (!paused && G.speed >= 8 && (G.activeEvent || G.raids.some(r => r.spawned && !r.done)) && G.time - (G._evPauseAt || -9) > 0.25) { G.paused = true; G._evPauseAt = G.time; log('Pausado em evento a 8x — retome quando quiser.', 'event'); }
     if (!paused) {
-      const eff = tacticalActive() ? 1 : G.speed; // batalha sempre em 1x (relógio já desacelerado)
-      const gdt = rdt * eff;
-      const n = Math.ceil(gdt / 0.05);
-      for (let i = 0; i < n; i++) { simTick(gdt / n); if (G.gameOver) break; runSystems('frame', gdt / n); }
+      if (G.mp && G.mp.active) { // lockstep: fixed 0.1 s steps, gated by peer progress
+        G._mpAcc = (G._mpAcc || 0) + rdt;
+        let guard = 0;
+        while (G._mpAcc >= 0.1 && guard++ < 8 && mpCanStep()) { G._mpAcc -= 0.1; simTick(0.1); if (G.gameOver) break; runSystems('frame', 0.1); }
+        if (guard >= 8) G._mpAcc = 0;
+      } else {
+        const eff = tacticalActive() ? 1 : G.speed; // batalha sempre em 1x (relógio já desacelerado)
+        const gdt = rdt * eff;
+        const n = Math.ceil(gdt / 0.05);
+        for (let i = 0; i < n; i++) { simTick(gdt / n); if (G.gameOver) break; runSystems('frame', gdt / n); }
+      }
       if (G.direct && mouse.fire) directFire(uById(G.direct));
     }
     render(paused ? 0 : rdt * (tacticalActive() ? 1 : G.speed));

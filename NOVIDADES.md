@@ -1,3 +1,14 @@
+# Update 0.7 — PvP de cidade inteira (lockstep) + completar sistemas
+
+- **Duelo de cidades-estado:** modo PvP com dois palácios no mesmo mapa (oeste × leste do rio), economia paralela do jogador 2 (tesouro, população, moral próprios) e vitória destruindo o Palácio rival.
+- **Lockstep por comandos:** construir, demolir e ordens viram comandos com tick (execução adiada igual nos dois clientes); servidor relay sem dependências em `tools/mp-server.js`; hash diário anti-desync com snapshot do anfitrião para ressincronizar. Determinismo: visual não consome mais o PRNG da simulação e o cache de inimigos usa tempo de simulação, não relógio real. Teste `test_pvp`: dois clientes headless, hashes iguais em 200 dias.
+- **Água obrigatória:** ETA consome água do recurso; poço/reservatório entram no kit de fundação e na cidade inicial; seca severa zera o poço em onda prolongada.
+- **Espionagem urbana:** agentes nomeados recrutáveis (vazam tesouro, sabotam prédio por 5 dias, podem ser pegos) e contra-inteligência ligável em Serviços.
+- **Galeria de cidades:** exportar/importar save como arquivo `.json` no painel de salvar/carregar.
+- **Criação:** gerador com relevo/jazidas por seed no Novo Jogo; editor de cenários em dados (bônus/prédios extras por modo, salvo no navegador).
+- **Apresentação:** retratos de ministros (líderes já tinham); ordens faladas opcionais via voz sintetizada; inglês segue nos menus (prosa longa em PT, ver `MULTIPLAYER.md`).
+- **40 recursos no total** (sal, ferramentas, baterias, fibra, C-4 + água) e **150 prédios**.
+
 # Update 0.6 — Guerra Total (bloco único, congelado para estabilizar)
 
 - **Força aérea completa:** hangares somam aviões à força; aeródromo ganha patrulha aérea ligável no painel, com estoque de base (diesel/munição) reabastecido da cidade.

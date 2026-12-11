@@ -357,7 +357,10 @@
     "m": [
       64,
       48
-    ]
+    ],
+    "in": {
+      "agua": 1.5
+    }
   },
   "termeletrica": {
     "name": "Usina Termelétrica a Carvão",
@@ -1103,152 +1106,241 @@
     "cat": "quim",
     "w": 5,
     "h": 3,
-    "cost": { "concrete": 18, "steel": 10 },
+    "cost": {
+      "concrete": 18,
+      "steel": 10
+    },
     "days": 6,
     "hp": 500,
     "workers": 22,
     "eng": 6,
     "power": 5,
-    "in": { "crude": 3 },
-    "out": { "borracha": 2 },
+    "in": {
+      "crude": 3
+    },
+    "out": {
+      "borracha": 2
+    },
     "height": 4,
     "color": "#5a4a3a",
     "desc": "Polimeriza petróleo cru em borracha para pneus, correias, vedações e artefatos.",
-    "m": [80, 64]
+    "m": [
+      80,
+      64
+    ]
   },
   "artefatosBorracha": {
     "name": "Artefatos de Borracha",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 16,
     "eng": 2,
     "power": 3,
-    "in": { "borracha": 1 },
-    "out": { "goods": 1.8 },
+    "in": {
+      "borracha": 1
+    },
+    "out": {
+      "goods": 1.8
+    },
     "height": 3,
     "color": "#4a4a42",
     "desc": "Pneus recapados, mangueiras e utensílios de borracha viram bens de consumo.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "destilaria": {
     "name": "Destilaria de Solventes",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 15, "steel": 10 },
+    "cost": {
+      "concrete": 15,
+      "steel": 10
+    },
     "days": 5,
     "hp": 450,
     "workers": 18,
     "eng": 5,
     "power": 4,
-    "in": { "nafta": 1.5 },
-    "out": { "solvente": 1.5 },
+    "in": {
+      "nafta": 1.5
+    },
+    "out": {
+      "solvente": 1.5
+    },
     "height": 4,
     "color": "#6a5a4a",
     "desc": "Fracionamento fino da nafta: solventes para tintas, limpeza industrial e química.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "tintas": {
     "name": "Tintas e Vernizes",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "eng": 2,
     "power": 2,
-    "in": { "solvente": 1 },
-    "out": { "goods": 1.5 },
+    "in": {
+      "solvente": 1
+    },
+    "out": {
+      "goods": 1.5
+    },
     "height": 3,
     "color": "#7a5a4a",
     "desc": "Tinta, verniz e impermeabilizante: o solvente volta como proteção para a cidade.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "defensivos": {
     "name": "Fábrica de Defensivos",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 8 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8
+    },
     "days": 5,
     "hp": 450,
     "workers": 16,
     "eng": 5,
     "power": 4,
-    "in": { "fertilizer": 2, "explosives": 0.5 },
-    "out": { "defensivo": 2 },
+    "in": {
+      "fertilizer": 2,
+      "explosives": 0.5
+    },
+    "out": {
+      "defensivo": 2
+    },
     "height": 4,
     "color": "#5f6a3a",
     "desc": "Agrotóxico e fumigante a partir de amônia e precursores explosivos. Protege a safra.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "plantacaoIntensiva": {
     "name": "Plantação Intensiva",
     "cat": "agro",
     "w": 6,
     "h": 4,
-    "cost": { "concrete": 8, "steel": 4 },
+    "cost": {
+      "concrete": 8,
+      "steel": 4
+    },
     "days": 4,
     "hp": 300,
     "workers": 24,
     "eng": 1,
     "power": 1,
-    "in": { "defensivo": 1, "agua": 0.5 },
-    "out": { "food": 3 },
+    "in": {
+      "defensivo": 1,
+      "agua": 0.5
+    },
+    "out": {
+      "food": 3
+    },
     "seasonal": true,
     "height": 1.5,
     "color": "#6a7a3a",
     "desc": "Lavoura tratada com defensivos: menos praga, mais comida por hectare.",
-    "m": [128, 96]
+    "m": [
+      128,
+      96
+    ]
   },
   "fermentacao": {
     "name": "Fermentação Farmacêutica",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 16, "steel": 10, "electronics": 3 },
+    "cost": {
+      "concrete": 16,
+      "steel": 10,
+      "electronics": 3
+    },
     "days": 6,
     "hp": 500,
     "workers": 20,
     "eng": 9,
     "power": 5,
-    "in": { "food": 1, "nafta": 0.5 },
-    "out": { "farmaco": 1.5 },
+    "in": {
+      "food": 1,
+      "nafta": 0.5
+    },
+    "out": {
+      "farmaco": 1.5
+    },
     "height": 4,
     "color": "#6a7076",
     "desc": "Culturas fermentadas viram insumo farmacêutico para vacinas e remédios finos.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "vacinas": {
     "name": "Fábrica de Vacinas",
     "cat": "serv",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 14, "steel": 8, "electronics": 2 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8,
+      "electronics": 2
+    },
     "days": 5,
     "hp": 400,
     "workers": 18,
     "eng": 10,
     "power": 4,
-    "in": { "farmaco": 1 },
-    "out": { "medicine": 2 },
+    "in": {
+      "farmaco": 1
+    },
+    "out": {
+      "medicine": 2
+    },
     "height": 3,
     "color": "#7a8a8a",
     "desc": "Vacinas em escala contra epidemias. Exige cadeia de frio e insumo farmacêutico contínuo.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "eolica": {
     "name": "Turbina Eólica",
     "cat": "energia",
     "w": 2,
     "h": 2,
-    "cost": { "steel": 18, "concrete": 8, "electronics": 2 },
+    "cost": {
+      "steel": 18,
+      "concrete": 8,
+      "electronics": 2
+    },
     "days": 4,
     "hp": 150,
     "gen": 3,
@@ -1256,14 +1348,21 @@
     "height": 5,
     "color": "#8a8a82",
     "desc": "Gera quando venta: forte no inverno, fraca em tardes paradas de verão.",
-    "m": [32, 32]
+    "m": [
+      32,
+      32
+    ]
   },
   "estacaoMetro": {
     "name": "Estação de Metrô",
     "cat": "log",
     "w": 4,
     "h": 2,
-    "cost": { "concrete": 30, "steel": 15, "electronics": 4 },
+    "cost": {
+      "concrete": 30,
+      "steel": 15,
+      "electronics": 4
+    },
     "days": 8,
     "hp": 600,
     "workers": 6,
@@ -1273,32 +1372,48 @@
     "height": 2,
     "color": "#3a3f4a",
     "desc": "Boca de túnel na superfície: serve as linhas de passageiros como estação subterrânea de alta capacidade.",
-    "m": [64, 32]
+    "m": [
+      64,
+      32
+    ]
   },
   "cais": {
     "name": "Cais Fluvial",
     "cat": "log",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 20, "steel": 10 },
+    "cost": {
+      "concrete": 20,
+      "steel": 10
+    },
     "days": 5,
     "hp": 500,
     "workers": 15,
     "eng": 2,
     "power": 1,
     "waterOk": true,
-    "storage": { "accepts": "*", "cap": 300 },
+    "storage": {
+      "accepts": "*",
+      "cap": 300
+    },
     "height": 2,
     "color": "#5a6a6a",
     "desc": "Encosta no rio ou lago: barcaças de pesca, passageiros e carga operam a partir daqui.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "heliporto": {
     "name": "Heliporto Utilitário",
     "cat": "mil",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 25, "steel": 15, "electronics": 4 },
+    "cost": {
+      "concrete": 25,
+      "steel": 15,
+      "electronics": 4
+    },
     "days": 6,
     "hp": 500,
     "workers": 12,
@@ -1308,14 +1423,21 @@
     "height": 2,
     "color": "#4a4f42",
     "desc": "Resgate médico, logística urgente e transporte rápido de tropas. Consome diesel e medicamentos.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "centroDrones": {
     "name": "Centro de Drones Civis",
     "cat": "serv",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 12, "steel": 8, "electronics": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 8,
+      "electronics": 6
+    },
     "days": 5,
     "hp": 350,
     "workers": 10,
@@ -1325,332 +1447,525 @@
     "height": 3,
     "color": "#5a6a7a",
     "desc": "Entregas leves e vigilância urbana por drone: gasta eletrônica e energia, alivia os caminhões.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "curtume": {
     "name": "Curtume",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 12, "steel": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
     "days": 5,
     "hp": 400,
     "workers": 16,
     "eng": 3,
     "power": 3,
-    "in": { "racao": 1, "nafta": 0.3 },
-    "out": { "couro": 1.5 },
+    "in": {
+      "racao": 1,
+      "nafta": 0.3
+    },
+    "out": {
+      "couro": 1.5
+    },
     "height": 3,
     "color": "#6a4a32",
     "desc": "Peles curtidas com reagentes viram couro para botas, correias e arreios.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "artefatosCouro": {
     "name": "Artefatos de Couro",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "eng": 2,
     "power": 2,
-    "in": { "couro": 1 },
-    "out": { "goods": 1.7 },
+    "in": {
+      "couro": 1
+    },
+    "out": {
+      "goods": 1.7
+    },
     "height": 3,
     "color": "#7a5a3a",
     "desc": "Botas, luvas, selas e correias: couro vira bem de consumo durável.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "olaria": {
     "name": "Olaria e Cerâmica",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 12, "steel": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
     "days": 5,
     "hp": 400,
     "workers": 16,
     "eng": 2,
     "power": 3,
-    "in": { "concrete": 2 },
-    "out": { "ceramica": 2 },
+    "in": {
+      "concrete": 2
+    },
+    "out": {
+      "ceramica": 2
+    },
     "height": 3,
     "color": "#8a5a44",
     "desc": "Fornos de argila e agregado produzem telha, tijolo refratário e louça.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "utilidades": {
     "name": "Utilidades Domésticas",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "eng": 2,
     "power": 2,
-    "in": { "ceramica": 1 },
-    "out": { "goods": 1.6 },
+    "in": {
+      "ceramica": 1
+    },
+    "out": {
+      "goods": 1.6
+    },
     "height": 3,
     "color": "#9a7a62",
     "desc": "Panelas, telhas e louça de cerâmica para as casas da cidade.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "briquetagem": {
     "name": "Briquetagem",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 10 },
+    "cost": {
+      "concrete": 14,
+      "steel": 10
+    },
     "days": 5,
     "hp": 450,
     "workers": 18,
     "eng": 4,
     "power": 4,
-    "in": { "coal": 2, "borracha": 0.3 },
-    "out": { "briquete": 2 },
+    "in": {
+      "coal": 2,
+      "borracha": 0.3
+    },
+    "out": {
+      "briquete": 2
+    },
     "height": 4,
     "color": "#3a3835",
     "desc": "Carvão moído prensado com aglutinante: combustível sólido limpo para caldeiras.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "caldeiraBriquete": {
     "name": "Caldeira a Briquete",
     "cat": "energia",
     "w": 2,
     "h": 2,
-    "cost": { "concrete": 15, "steel": 14 },
+    "cost": {
+      "concrete": 15,
+      "steel": 14
+    },
     "days": 4,
     "hp": 500,
     "workers": 8,
-    "in": { "briquete": 6 },
+    "in": {
+      "briquete": 6
+    },
     "power": 0.3,
     "height": 3,
     "color": "#5a5248",
     "smoke": true,
     "desc": "Calor distrital queimando briquete: 18 unidades (≈ 4 blocos), queima mais limpa que carvão cru.",
     "heatOut": 18,
-    "m": [32, 32]
+    "m": [
+      32,
+      32
+    ]
   },
   "tecelagem": {
     "name": "Tecelagem",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 8 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8
+    },
     "days": 5,
     "hp": 400,
     "workers": 22,
     "eng": 3,
     "power": 4,
-    "in": { "food": 1, "defensivo": 0.3 },
-    "out": { "tecido": 1.5 },
+    "in": {
+      "food": 1,
+      "defensivo": 0.3
+    },
+    "out": {
+      "tecido": 1.5
+    },
     "height": 4,
     "color": "#6a5a6a",
     "desc": "Fibra cultivada e tratada vira tecido para uniforme, lona e roupa.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "confeccao": {
     "name": "Confecção",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 4 },
+    "cost": {
+      "concrete": 10,
+      "steel": 4
+    },
     "days": 4,
     "hp": 350,
     "workers": 20,
     "eng": 1,
     "power": 2,
-    "in": { "tecido": 1, "borracha": 0.2 },
-    "out": { "goods": 1.8 },
+    "in": {
+      "tecido": 1,
+      "borracha": 0.2
+    },
+    "out": {
+      "goods": 1.8
+    },
     "height": 3,
     "color": "#7a6a5a",
     "desc": "Roupa, uniforme e calçado: tecido e couro costurados para a população.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "lagar": {
     "name": "Lagar de Óleo",
     "cat": "agro",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 4 },
+    "cost": {
+      "concrete": 10,
+      "steel": 4
+    },
     "days": 4,
     "hp": 350,
     "workers": 12,
     "eng": 2,
     "power": 2,
-    "in": { "food": 1 },
-    "out": { "oleo": 1.2 },
+    "in": {
+      "food": 1
+    },
+    "out": {
+      "oleo": 1.2
+    },
     "height": 3,
     "color": "#8a7a3a",
     "desc": "Prensas espremem sementes e grãos em óleo de cozinha e insumo industrial.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "saboaria": {
     "name": "Saboaria Industrial",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "eng": 3,
     "power": 3,
-    "in": { "oleo": 1, "solvente": 0.3 },
-    "out": { "goods": 1.6 },
+    "in": {
+      "oleo": 1,
+      "solvente": 0.3
+    },
+    "out": {
+      "goods": 1.6
+    },
     "height": 3,
     "color": "#7a8a7a",
     "desc": "Óleo e solvente viram sabão, detergente e itens de higiene para a cidade.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "enlatados": {
     "name": "Fábrica de Conservas",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 8 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8
+    },
     "days": 5,
     "hp": 400,
     "workers": 18,
     "eng": 3,
     "power": 3,
-    "in": { "food": 1.5, "vidro": 0.3, "sal": 0.2 },
-    "out": { "conserva": 2 },
+    "in": {
+      "food": 1.5,
+      "vidro": 0.3,
+      "sal": 0.2
+    },
+    "out": {
+      "conserva": 2
+    },
     "height": 3,
     "color": "#6a7a4a",
     "desc": "Comida enlatada e em vidro que dura o inverno inteiro na prateleira.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "distribuidora": {
     "name": "Distribuidora de Alimentos",
     "cat": "serv",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 4 },
+    "cost": {
+      "concrete": 10,
+      "steel": 4
+    },
     "days": 4,
     "hp": 350,
     "workers": 12,
     "power": 2,
-    "in": { "conserva": 1 },
-    "out": { "goods": 1.4 },
+    "in": {
+      "conserva": 1
+    },
+    "out": {
+      "goods": 1.4
+    },
     "height": 3,
     "color": "#7a6a4a",
     "desc": "Conservas viram ração de emergência e bem de consumo para os bairros.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "prensaPapelao": {
     "name": "Prensa de Papelão",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 6 },
+    "cost": {
+      "concrete": 10,
+      "steel": 6
+    },
     "days": 4,
     "hp": 350,
     "workers": 12,
     "eng": 2,
     "power": 3,
-    "in": { "papel": 1 },
-    "out": { "papelao": 1.5 },
+    "in": {
+      "papel": 1
+    },
+    "out": {
+      "papelao": 1.5
+    },
     "height": 3,
     "color": "#8a7a5a",
     "desc": "Papel reciclado prensado vira papelão para caixas, divisórias e embalagem.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "caixas": {
     "name": "Fábrica de Caixas",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 8, "steel": 4 },
+    "cost": {
+      "concrete": 8,
+      "steel": 4
+    },
     "days": 3,
     "hp": 300,
     "workers": 12,
     "power": 2,
-    "in": { "papelao": 1 },
-    "out": { "goods": 1.5 },
+    "in": {
+      "papelao": 1
+    },
+    "out": {
+      "goods": 1.5
+    },
     "height": 3,
     "color": "#9a8a6a",
     "desc": "Caixas e embalagens de papelão para a indústria e o comércio da cidade.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "isolantesBld": {
     "name": "Fábrica de Isolantes",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 12, "steel": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
     "days": 5,
     "hp": 400,
     "workers": 14,
     "eng": 4,
     "power": 3,
-    "in": { "borracha": 0.5, "ceramica": 0.5 },
-    "out": { "isolante": 1.2 },
+    "in": {
+      "borracha": 0.5,
+      "ceramica": 0.5
+    },
+    "out": {
+      "isolante": 1.2
+    },
     "height": 3,
     "color": "#5a6a6a",
     "desc": "Borracha e cerâmica viram manta isolante para telhados, tubos e caldeiras.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "esquadrias": {
     "name": "Esquadrias e Vedação",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 6 },
+    "cost": {
+      "concrete": 10,
+      "steel": 6
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "eng": 2,
     "power": 2,
-    "in": { "isolante": 1 },
-    "out": { "goods": 1.6 },
+    "in": {
+      "isolante": 1
+    },
+    "out": {
+      "goods": 1.6
+    },
     "height": 3,
     "color": "#6a7a7a",
     "desc": "Janelas vedadas e painéis isolantes: menos calor perdido, mais conforto em casa.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "pocoAgua": {
     "name": "Poço e Captação de Água",
     "cat": "infra",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 12, "steel": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
     "days": 4,
     "hp": 350,
     "workers": 8,
     "eng": 2,
     "power": 1.5,
-    "out": { "agua": 3 },
+    "out": {
+      "agua": 3
+    },
     "height": 2,
     "color": "#4a6a7a",
     "desc": "Poço profundo com bomba: água bruta/potável estocável para fazendas, lavanderias e comércio.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ],
+    "poco": true
   },
   "reservatorio": {
     "name": "Reservatório de Água",
     "cat": "infra",
     "w": 3,
     "h": 3,
-    "cost": { "concrete": 20, "steel": 10 },
+    "cost": {
+      "concrete": 20,
+      "steel": 10
+    },
     "days": 5,
     "hp": 500,
     "power": 0.5,
-    "storage": { "accepts": ["agua"], "cap": 400 },
+    "storage": {
+      "accepts": [
+        "agua"
+      ],
+      "cap": 400
+    },
     "height": 5,
     "color": "#5a7a8a",
     "desc": "Caixa d'água municipal: guarda 400 m³ (×10) de água para a seca e o pico de calor.",
-    "m": [48, 48]
+    "m": [
+      48,
+      48
+    ]
   },
   "hangar": {
     "name": "Hangar de Aeronaves",
     "cat": "mil",
     "w": 5,
     "h": 3,
-    "cost": { "concrete": 25, "steel": 15, "electronics": 3 },
+    "cost": {
+      "concrete": 25,
+      "steel": 15,
+      "electronics": 3
+    },
     "days": 6,
     "hp": 500,
     "workers": 8,
@@ -1659,186 +1974,299 @@
     "height": 4,
     "color": "#5a6060",
     "desc": "Abrigo e manutenção de aeronaves: cada hangar pronto guarda +1 avião na força aérea.",
-    "m": [80, 48]
+    "m": [
+      80,
+      48
+    ]
   },
   "salina": {
     "name": "Salina Evaporativa",
     "cat": "ind",
     "w": 5,
     "h": 3,
-    "cost": { "concrete": 10, "steel": 4 },
+    "cost": {
+      "concrete": 10,
+      "steel": 4
+    },
     "days": 4,
     "hp": 300,
     "workers": 10,
     "power": 1,
-    "in": { "diesel": 0.5 },
-    "out": { "sal": 1.5 },
+    "in": {
+      "diesel": 0.5
+    },
+    "out": {
+      "sal": 1.5
+    },
     "height": 1.5,
     "color": "#c8c4b8",
     "desc": "Tanques de evaporação sob o sol da estepe produzem sal para conserva e a dieta da cidade.",
-    "m": [80, 48]
+    "m": [
+      80,
+      48
+    ]
   },
   "ferraria": {
     "name": "Ferraria Industrial",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 10 },
+    "cost": {
+      "concrete": 14,
+      "steel": 10
+    },
     "days": 5,
     "hp": 450,
     "workers": 18,
     "eng": 4,
     "power": 4,
-    "in": { "steel": 0.8, "borracha": 0.2 },
-    "out": { "ferramentas": 1.5 },
+    "in": {
+      "steel": 0.8,
+      "borracha": 0.2
+    },
+    "out": {
+      "ferramentas": 1.5
+    },
     "height": 4,
     "color": "#6a4a3a",
     "desc": "Forja moderna: ferramentas, peças e implementos para fábricas e fazendas.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "manutencaoBld": {
     "name": "Serviços de Manutenção",
     "cat": "serv",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 6 },
+    "cost": {
+      "concrete": 10,
+      "steel": 6
+    },
     "days": 4,
     "hp": 350,
     "workers": 16,
     "eng": 3,
     "power": 2,
-    "in": { "ferramentas": 1 },
-    "out": { "goods": 1.5 },
+    "in": {
+      "ferramentas": 1
+    },
+    "out": {
+      "goods": 1.5
+    },
     "height": 3,
     "color": "#7a6a55",
     "desc": "Equipes com ferramentas próprias reparam máquinas e bens duráveis da cidade.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "montadoraBat": {
     "name": "Montadora de Eletrônicos",
     "cat": "ind",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 8, "electronics": 3 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8,
+      "electronics": 3
+    },
     "days": 5,
     "hp": 450,
     "workers": 18,
     "eng": 6,
     "power": 5,
-    "in": { "bateria": 1 },
-    "out": { "goods": 1.6 },
+    "in": {
+      "bateria": 1
+    },
+    "out": {
+      "goods": 1.6
+    },
     "height": 4,
     "color": "#4a5a6a",
     "desc": "Baterias viram aparelhos, lanternas e eletrônicos de prateleira para a população.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "acumuladores": {
     "name": "Fábrica de Baterias",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 16, "steel": 10, "electronics": 2 },
+    "cost": {
+      "concrete": 16,
+      "steel": 10,
+      "electronics": 2
+    },
     "days": 6,
     "hp": 450,
     "workers": 16,
     "eng": 6,
     "power": 5,
-    "in": { "ligas": 0.5, "electronics": 0.5 },
-    "out": { "bateria": 1.2 },
+    "in": {
+      "ligas": 0.5,
+      "electronics": 0.5
+    },
+    "out": {
+      "bateria": 1.2
+    },
     "height": 4,
     "color": "#5a5a4a",
     "desc": "Células e acumuladores industriais para rádios, sensores, veículos elétricos e reserva de energia.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "cabosFibra": {
     "name": "Fiação de Fibra Óptica",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 6, "electronics": 2 },
+    "cost": {
+      "concrete": 10,
+      "steel": 6,
+      "electronics": 2
+    },
     "days": 5,
     "hp": 350,
     "workers": 12,
     "eng": 6,
     "power": 3,
-    "in": { "fibra": 1 },
-    "out": { "electronics": 1.2 },
+    "in": {
+      "fibra": 1
+    },
+    "out": {
+      "electronics": 1.2
+    },
     "height": 3,
     "color": "#4a6a7a",
     "desc": "Cabos de fibra viram módulos de comunicação e eletrônica fina.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "fibrasOpticas": {
     "name": "Usina de Fibra Óptica",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 14, "steel": 8, "electronics": 4 },
+    "cost": {
+      "concrete": 14,
+      "steel": 8,
+      "electronics": 4
+    },
     "days": 6,
     "hp": 400,
     "workers": 14,
     "eng": 8,
     "power": 5,
-    "in": { "vidro": 1, "solvente": 0.3 },
-    "out": { "fibra": 1.2 },
+    "in": {
+      "vidro": 1,
+      "solvente": 0.3
+    },
+    "out": {
+      "fibra": 1.2
+    },
     "height": 4,
     "color": "#5a7a8a",
     "desc": "Vidro estirado em fios finíssimos: fibra para comunicações e sensores modernos.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "desmonte": {
     "name": "Desmonte Controlado",
     "cat": "ind",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 12, "steel": 6 },
+    "cost": {
+      "concrete": 12,
+      "steel": 6
+    },
     "days": 4,
     "hp": 350,
     "workers": 12,
     "eng": 3,
     "power": 2,
-    "in": { "c4": 1 },
-    "out": { "coal": 2, "iron": 1 },
+    "in": {
+      "c4": 1
+    },
+    "out": {
+      "coal": 2,
+      "iron": 1
+    },
     "height": 3,
     "color": "#6a5a45",
     "desc": "Equipes de desmonte com explosivo plástico abrem frentes de mineração mais rápido.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "c4Bld": {
     "name": "Planta de Explosivo Plástico",
     "cat": "quim",
     "w": 4,
     "h": 3,
-    "cost": { "concrete": 16, "steel": 10 },
+    "cost": {
+      "concrete": 16,
+      "steel": 10
+    },
     "days": 6,
     "hp": 500,
     "workers": 16,
     "eng": 6,
     "power": 4,
     "explosive": true,
-    "in": { "explosives": 1, "plastico": 0.5 },
-    "out": { "c4": 1.2 },
+    "in": {
+      "explosives": 1,
+      "plastico": 0.5
+    },
+    "out": {
+      "c4": 1.2
+    },
     "height": 4,
     "color": "#6a5a3a",
     "desc": "Explosivo plástico moldável para mineração, demolição e cargas militares.",
-    "m": [64, 48]
+    "m": [
+      64,
+      48
+    ]
   },
   "lavanderia": {
     "name": "Lavanderia Industrial",
     "cat": "serv",
     "w": 3,
     "h": 2,
-    "cost": { "concrete": 10, "steel": 5 },
+    "cost": {
+      "concrete": 10,
+      "steel": 5
+    },
     "days": 4,
     "hp": 350,
     "workers": 14,
     "power": 2,
-    "in": { "agua": 1, "oleo": 0.3 },
-    "out": { "goods": 1.5 },
+    "in": {
+      "agua": 1,
+      "oleo": 0.3
+    },
+    "out": {
+      "goods": 1.5
+    },
     "height": 3,
     "color": "#8aa0a8",
     "desc": "Água e sabão industrial lavam roupa de cama, uniforme e tecido para a cidade inteira.",
-    "m": [48, 40]
+    "m": [
+      48,
+      40
+    ]
   },
   "farmaceutico": {
     "name": "Laboratório Farmacêutico",

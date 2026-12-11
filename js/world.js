@@ -9,6 +9,7 @@ let G = null;
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let rng = Math.random;
 function rnd(a, b) { return a + rng() * (b - a); }
+function vrnd(a, b) { return a === undefined ? Math.random() : a + Math.random() * (b - a); } // visual-only randomness (never touches the sim PRNG)
 function rndi(a, b) { return Math.floor(rnd(a, b + 1)); }
 function pick(arr) { return arr[Math.floor(rng() * arr.length)]; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -160,7 +161,7 @@ function initGame(seed, mode, genOpts) {
     return b;
   };
   G.mode = mode;
-  if (mode === 'zero') buildEmptyStart(P); else if (mode === 'deserto') { buildEmptyStart(P); G.weatherOffset = 18; } else buildStartCity(P);
+  if (mode === 'zero') buildEmptyStart(P); else if (mode === 'deserto') { buildEmptyStart(P); G.weatherOffset = 18; } else if (mode === 'pvp') { buildEmptyStart(P, [185, 250], 0); buildEmptyStart(P, [420, 250], 1); } else buildStartCity(P);
   if (mode === 'porto') buildPortExtras(P);
   for (const b of G.buildings) { b.built = true; b.progress = 1; }
   for (const b of G.buildings) autoConnect(b, false);
@@ -180,17 +181,22 @@ function initGame(seed, mode, genOpts) {
   const stopsIni = G.buildings.filter(b => b.type === 'ponto').map(b => b.id);
   if (stopsIni.length >= 2) { const errL = createLine(stopsIni); if (errL) console.warn('linha inicial:', errL); }
   if (G.lines[0]) G.lines[0].name = 'Linha 1 — Mina';
-  if (mode === 'zero' || mode === 'deserto') { // colonos, estoques de fundação e trégua inicial
+  if (mode === 'zero' || mode === 'deserto' || mode === 'pvp') { // colonos, estoques de fundação e trégua inicial
     G.pop.commoners = 300; G.pop.engineers = 20;
     const extra = { money: 5000, concrete: 520, steel: 300, diesel: 320, food: 460, goods: 60 }; // cabe no pátio + armazém iniciais
     for (const k in extra) { if (k === 'money') G.res.money += extra[k]; else addRes(k, extra[k]); }
     syncRes(); G.nextRaidDay = 35;
+  }
+  if (mode === 'pvp') { // second human city-state: lite parallel economy (own treasury, population, morale)
+    G.p1 = { pop: { commoners: 320, engineers: 20, scientists: 0, prisoners: 0, veterans: 0, wounded: 0, traumatized: 0 }, soc: { morale: 52, health: 70 }, res: { money: 6000 } };
+    for (const b of G.buildings) if (b.owner === 1 && B[b.type].storage) { b.store.food = 200; b.store.diesel = 100; b.store.concrete = 300; b.store.steel = 150; b.store.goods = 30; }
   }
 
   // forças iniciais
   const pf = G.buildings.find(b => b.type === 'prefeitura'), qt = G.buildings.find(b => b.type === 'quartel') || pf;
   spawnInf('milicia', 0, bcx(pf) + 4, bcy(pf) + 3.5);
   spawnInf('milicia', 0, bcx(qt) + 2, bcy(qt) + 4);
+  if (mode === 'pvp') { const pf1 = G.buildings.find(b => b.type === 'prefeitura' && b.owner === 1); if (pf1) { spawnInf('milicia', 1, bcx(pf1) - 4, bcy(pf1) + 3.5); spawnInf('milicia', 1, bcx(pf1) - 2, bcy(pf1) + 6); } }
   if (mode !== 'zero' && mode !== 'deserto') { spawnInf('regulares', 0, bcx(pf) - 3, bcy(pf) + 3.5); spawnInf('regulares', 0, bcx(pf) - 5, bcy(pf) + 5.5); spawnInf('exo', 0, bcx(qt) + 2, bcy(qt) + 2); spawnVehicle(G.blueprints[0], 0, bcx(qt) - 2, bcy(qt) + 4); }
   revealAround(CITY_C[0] - 10, CITY_C[1], (mode === 'zero' || mode === 'deserto') ? 140 : 115);
   initRegion();
@@ -260,18 +266,18 @@ function buildStartCity(P) {
   place('subestacao', IX + 18, IY - 20, null, 16);
   // --- cinturão agrícola ao sul
   place('fazenda', CX + 18, CY + 42, null, 25); place('fazenda', CX + 36, CY + 46, null, 25);
-  place('eta', CX + 10, CY + 16, null, 18); place('distribuicao', CX - 2, CY + 11, null, 18);
+  place('eta', CX + 10, CY + 16, null, 18); place('pocoAgua', CX + 16, CY + 20, null, 18); place('distribuicao', CX - 2, CY + 11, null, 18);
   place('ponto', IX + 2, CY - 0.5, null, 12);
 }
 // ---------- Cenário "Cidade do zero" (modo livre, estilo city builder) ----------
 // Só o essencial: Palácio, escritórios de obra e distribuição, armazém, tanque,
 // geradores a diesel e um acampamento de colonos. O resto o jogador constrói.
-function buildEmptyStart(P) {
-  const [CX, CY] = CITY_C;
+function buildEmptyStart(P, C, owner) {
+  const [CX, CY] = C || CITY_C;
   const place = (type, x, y, extra) => {
     for (let r = 0; r <= 14; r++) for (let a = 0; a < 6.28; a += 0.35) {
       const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r);
-      if (canPlace(type, px, py, true, 0).ok) return P(type, px, py, extra);
+      if (canPlace(type, px, py, true, 0).ok) return P(type, px, py, Object.assign({}, extra || {}, { owner: owner || 0 }));
     }
     console.warn('cenário do zero: sem lugar para', type); return null;
   };
@@ -283,6 +289,7 @@ function buildEmptyStart(P) {
   place('patio', CX - 14, CY - 10); place('silo', CX - 8, CY - 12); // granel (concreto, carvão) e grãos: sem eles o estoque inicial se perde
   place('gerador', CX - 2, CY - 9); place('gerador', CX, CY - 9);
   place('caldeira', CX - 10, CY + 6); place('eta', CX + 8, CY + 8); // starter heat/water kit so founders don't freeze or thirst
+  place('pocoAgua', CX - 14, CY + 2); place('reservatorio', CX + 12, CY + 10);
   place('subestacao', CX - 3, CY + 4);
   place('favela', CX + 10, CY - 6); place('favela', CX + 14, CY - 6);
 }
@@ -431,7 +438,10 @@ function damageBuilding(b, dmg, attackerSide) {
       if (dead > 0) { G.pop.commoners = Math.max(0, G.pop.commoners - dead); G.dayStats.deaths += dead; log(`${d.name} desabou: ${dead} civis mortos sob os escombros.`, 'bad'); G.soc.despair += 4; }
       G.soc.morale = clamp(G.soc.morale - Math.min(12, 4 + dead * 0.15), 0, 100); // collapsed homes crush civilian morale
     } else { log(`${d.name} foi destruído!`, 'bad'); if (b.built && (d.shop || d.school || d.hospital)) G.soc.morale = clamp(G.soc.morale - 3, 0, 100); }
-    if (b.type === 'prefeitura') { gameOver('A Prefeitura caiu. A Cidade-Estado deixou de existir.'); }
+    if (b.type === 'prefeitura') {
+      if (G.mode === 'pvp') { const mine = (b.owner || 0) === 0; showEvent({ title: mine ? 'O Palácio caiu' : 'Vitória sobre o rival', text: mine ? 'Seu Palácio foi destruído pelo adversário. A Cidade-Estado rival hasteia a bandeira nas ruínas.' : 'O Palácio rival caiu. A cidade inteira é sua — por enquanto.', options: [{ label: 'Encerrar a partida', fx: () => gameOver(mine ? 'O Palácio foi destruído pelo rival.' : 'Você destruiu o Palácio rival.') }] }); }
+      else gameOver('A Prefeitura caiu. A Cidade-Estado deixou de existir.');
+    }
     removeBuilding(b, true);
   }
 }
@@ -605,6 +615,7 @@ function econHour() {
       if (need > 0) { const space = bufCap(b, k) - (b.store[k] || 0); if (space < need) { eff *= clamp(space / need, 0, 1); b.full = true; } }
     }
     if (out || d.in) eff = consumeInputs(b, d.in, eff, h);
+    if (d.poco && G.droughtDays > 0) eff = 0; // severe drought: wells run dry completely
     if (d.boost && (b.store.fertilizer || 0) >= d.boost.fertilizer * eff * h && eff > 0) { b.store.fertilizer -= d.boost.fertilizer * eff * h; mult *= 1.6; }
     b.eff = eff; b.lastEff = eff;
     if (!out) continue;
@@ -999,11 +1010,11 @@ const MILESTONES = [
   { id: 'm_20k', text: 'Centro regional: 20.000 habitantes', check: () => totalPop() >= 20000 },
   { id: 'm_50k', text: 'Metrópole operária: 50.000 habitantes', check: () => totalPop() >= 50000 },
 ];
-function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto') ? MILESTONES : OBJECTIVES; }
+function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') ? MILESTONES : OBJECTIVES; }
 function checkObjectives() {
   const OBJ = objectivesFor();
   for (const o of OBJ) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log((G.mode === 'zero' ? 'MARCO ALCANÇADO: ' : 'OBJETIVO CUMPRIDO: ') + o.text, 'good'); }
-  if (G.mode === 'zero' || G.mode === 'deserto') return;
+  if (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') return;
   if (!G.scenarioWon && OBJECTIVES.every(o => G.objectivesDone[o.id])) {
     G.scenarioWon = true;
     showEvent({ title: 'Cenário concluído: O Inverno de Karaganda', text: `A Cidade-Estado sobreviveu ao inverno, reacendeu o aço e provou que pode se defender — em ${Math.floor(G.time)} dias, com ${Math.round(totalPop())} habitantes, ${fmt(G.hist.steelMade)} t de aço e ${G.hist.raidsRepelled} ataques repelidos. O jogo continua em modo Sandbox: expanda sua hegemonia — ou degenere tentando.`, options: [{ label: 'Continuar governando (sandbox)', fx: () => { } }] });

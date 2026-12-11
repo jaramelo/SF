@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================
 // FEEDBACK (0.75) — camada visual de resposta ao jogador. Só interface:
-// nada aqui entra no save nem usa rng() da simulação.
+// nada aqui entra no save nem usa Math.random() da simulação.
 //  • cidade: poeira ao construir/demolir, "obra concluída" com anel dourado,
 //    +moradores nas casas, variação do tesouro no HUD, notificações empilhadas,
 //    contorno pulsante na seleção, câmera e zoom suaves

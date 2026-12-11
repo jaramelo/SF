@@ -232,7 +232,7 @@ function drawVehicle(u) {
   }
   ctx.restore();
   drawUnitBars(u, sx, sy, L);
-  if (u.fire > 0) { ctx.fillStyle = `rgba(255,${100 + rng() * 80},30,0.8)`; ctx.beginPath(); ctx.arc(sx + rnd(-2, 2), sy + rnd(-2, 2), 3 + rng() * 3, 0, 7); ctx.fill(); }
+  if (u.fire > 0) { ctx.fillStyle = `rgba(255,${100 + Math.random() * 80},30,0.8)`; ctx.beginPath(); ctx.arc(sx + vrnd(-2, 2), sy + vrnd(-2, 2), 3 + Math.random() * 3, 0, 7); ctx.fill(); }
   if (u.silent) { ctx.fillStyle = '#9fd3ff'; ctx.font = '9px sans-serif'; ctx.fillText('SILENT', sx, sy - L * 0.9 - 8); }
 }
 
@@ -345,7 +345,7 @@ function render(dt) {
     const [x, y] = w2s(w.x, w.y);
     const L = Math.max(10, w.len / TILE_M * z), Wd = Math.max(6, w.wid / TILE_M * z);
     ctx.save(); ctx.translate(x, y); ctx.rotate(w.ang); ctx.fillStyle = '#1b1a19'; ctx.fillRect(-L / 2, -Wd / 2, L, Wd); ctx.fillStyle = '#3a2a22'; ctx.fillRect(-L / 4, -Wd / 4, L / 2, Wd / 2); ctx.restore();
-    if (w.t < w.burn && rng() < 0.3) particles.push({ x: w.x + rnd(-0.2, 0.2), y: w.y, vx: 0.15, vy: -0.4, t: 0, life: 3, r: 0.25, c: 30 });
+    if (w.t < w.burn && Math.random() < 0.3) particles.push({ x: w.x + vrnd(-0.2, 0.2), y: w.y, vx: 0.15, vy: -0.4, t: 0, life: 3, r: 0.25, c: 30 });
   }
   drawZones(); drawDistricts();
   drawNets(G.overlay);
@@ -384,10 +384,10 @@ function render(dt) {
   for (const f of G.fx) {
     const k = f.t / f.life;
     if (f.type === 'tracer') { const [a, b] = w2s(f.x1, f.y1), [c, d] = w2s(f.x2, f.y2); ctx.strokeStyle = f.color; ctx.globalAlpha = 1 - k; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a + (c - a) * k * 0.6, b + (d - b) * k * 0.6); ctx.lineTo(c, d); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1; }
-    else if (f.type === 'boom' && GLR) { const c = hexRGB(f.color); glDisc(GLR.over, f.x, f.y, f.r * (0.4 + k), c[0], c[1], c[2], (1 - k) * 0.95, true); if (f.t < 0.05) for (let i = 0; i < 4; i++) particles.push({ x: f.x + rnd(-f.r, f.r) * 0.5, y: f.y + rnd(-f.r, f.r) * 0.5, vx: rnd(-0.2, 0.2), vy: -0.3, t: 0, life: 2.5, r: f.r * 0.4, c: 40 }); if (f.t < 0.05) for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, sp = 1 + Math.random() * 2.5; particles.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.5, r: 0.09, c: 210, frag: true }); } }
-    else if (f.type === 'boom') { const [x, y] = w2s(f.x, f.y); const r = f.r * z * (0.4 + k); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,240,200,${1 - k})`); g.addColorStop(0.4, hexA(f.color, (1 - k) * 0.9)); g.addColorStop(1, 'rgba(60,50,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (f.t < 0.05) for (let i = 0; i < 4; i++) particles.push({ x: f.x + rnd(-f.r, f.r) * 0.5, y: f.y + rnd(-f.r, f.r) * 0.5, vx: rnd(-0.2, 0.2), vy: -0.3, t: 0, life: 2.5, r: f.r * 0.4, c: 40 }); if (f.t < 0.05) for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, sp = 1 + Math.random() * 2.5; particles.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.5, r: 0.09, c: 210, frag: true }); } }
+    else if (f.type === 'boom' && GLR) { const c = hexRGB(f.color); glDisc(GLR.over, f.x, f.y, f.r * (0.4 + k), c[0], c[1], c[2], (1 - k) * 0.95, true); if (f.t < 0.05) for (let i = 0; i < 4; i++) particles.push({ x: f.x + vrnd(-f.r, f.r) * 0.5, y: f.y + vrnd(-f.r, f.r) * 0.5, vx: vrnd(-0.2, 0.2), vy: -0.3, t: 0, life: 2.5, r: f.r * 0.4, c: 40 }); if (f.t < 0.05) for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, sp = 1 + Math.random() * 2.5; particles.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.5, r: 0.09, c: 210, frag: true }); } }
+    else if (f.type === 'boom') { const [x, y] = w2s(f.x, f.y); const r = f.r * z * (0.4 + k); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,240,200,${1 - k})`); g.addColorStop(0.4, hexA(f.color, (1 - k) * 0.9)); g.addColorStop(1, 'rgba(60,50,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (f.t < 0.05) for (let i = 0; i < 4; i++) particles.push({ x: f.x + vrnd(-f.r, f.r) * 0.5, y: f.y + vrnd(-f.r, f.r) * 0.5, vx: vrnd(-0.2, 0.2), vy: -0.3, t: 0, life: 2.5, r: f.r * 0.4, c: 40 }); if (f.t < 0.05) for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, sp = 1 + Math.random() * 2.5; particles.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.5, r: 0.09, c: 210, frag: true }); } }
     else if (f.type === 'text') { const [x, y] = w2s(f.x, f.y); ctx.globalAlpha = 1 - k; ctx.fillStyle = f.color; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(f.txt, x, y - k * 18); ctx.globalAlpha = 1; }
-    else if (f.type === 'spark') { const [x, y] = w2s(f.x, f.y); ctx.fillStyle = `rgba(255,255,220,${1 - k})`; for (let i = 0; i < 5; i++) ctx.fillRect(x + rnd(-6, 6), y + rnd(-6, 6), 2, 2); }
+    else if (f.type === 'spark') { const [x, y] = w2s(f.x, f.y); ctx.fillStyle = `rgba(255,255,220,${1 - k})`; for (let i = 0; i < 5; i++) ctx.fillRect(x + vrnd(-6, 6), y + vrnd(-6, 6), 2, 2); }
   }
   // fog of war
   if (fogDirty || (GLR && !GLR.over.tex.fog)) { updateFog(); fogDirty = false; }
@@ -455,7 +455,7 @@ function updateParticles(dt) {
     partT = 0.25;
     for (const b of G.buildings) if (b.built && B[b.type].smoke && b.eff > 0.15 && particles.length < 400) {
       const cx = b.type === 'termeletrica' ? b.x + b.w * 0.86 : b.x + b.w * 0.8;
-      particles.push({ x: cx, y: b.y + b.h * 0.2 - B[b.type].height * 0.22, vx: 0.25 + rnd(0, 0.1), vy: -0.35, t: 0, life: 5, r: 0.35, c: b.type === 'altoForno' ? 25 : 70 });
+      particles.push({ x: cx, y: b.y + b.h * 0.2 - B[b.type].height * 0.22, vx: 0.25 + vrnd(0, 0.1), vy: -0.35, t: 0, life: 5, r: 0.35, c: b.type === 'altoForno' ? 25 : 70 });
     }
   }
   for (const p of particles) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.frag) { p.vx *= Math.max(0, 1 - 1.6 * dt); p.vy *= Math.max(0, 1 - 1.6 * dt); } }
@@ -477,7 +477,7 @@ function drawWeather(dt) {
     weather.length = 0; return;
   }
   const n = winter ? 160 : 220;
-  while (weather.length < n) weather.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, s: rnd(0.5, 1.5) });
+  while (weather.length < n) weather.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, s: vrnd(0.5, 1.5) });
   ctx.strokeStyle = winter ? 'rgba(240,245,250,0.7)' : 'rgba(170,190,210,0.35)';
   ctx.fillStyle = 'rgba(240,245,250,0.75)';
   for (const p of weather) {

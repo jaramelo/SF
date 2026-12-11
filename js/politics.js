@@ -186,8 +186,8 @@ function appoint(post, candId) {
 // ---------- Interface ----------
 function charCard(c, post) {
   if (!c) return '<div class="dim">— vago (sem efeito do ministério) —</div>';
-  return `<div><b>${esc(c.name)}</b> <span class="dim">${c.age} anos · ${esc(BLOCS()[c.bloc].name)}</span></div>
-    <div class="small">Competência ${Math.round(c.comp * 100)} · Lealdade ${Math.round(c.loyalty)} · ${c.traits.map(t => TRAITS[t].name).join(', ')}</div>`;
+  return `<div><canvas class="portCv" data-seed="${esc(c.name)}" data-col="${BLOCS()[c.bloc].color}" width="56" height="70" style="float:left;margin-right:8px;border:1px solid #111"></canvas><b>${esc(c.name)}</b> <span class="dim">${c.age} anos · ${esc(BLOCS()[c.bloc].name)}</span></div>
+    <div class="small">Competência ${Math.round(c.comp * 100)} · Lealdade ${Math.round(c.loyalty)} · ${c.traits.map(t => TRAITS[t].name).join(', ')}</div><div style="clear:both"></div>`;
 }
 function politicsHTML() {
   const PL = G.politics;
@@ -207,6 +207,14 @@ function politicsHTML() {
 }
 function bindPolitics() {
   const b = document.getElementById('modalBody');
+  b.querySelectorAll('.portCv').forEach(cv => { // procedural minister portrait, seeded by name
+    const g = cv.getContext('2d'), seed = cv.dataset.seed.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const rnd = n => { const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    g.fillStyle = cv.dataset.col; g.globalAlpha = 0.35; g.fillRect(0, 0, 56, 70); g.globalAlpha = 1;
+    g.fillStyle = '#c8a88a'; g.beginPath(); g.arc(28, 26 + rnd(1) * 4, 11 + rnd(2) * 3, 0, 7); g.fill();
+    g.fillStyle = ['#2b2b2b', '#5a3a22', '#7a7268', '#3a3f4a'][Math.floor(rnd(3) * 4)]; g.fillRect(16, 14 + rnd(4) * 4, 24, 5 + rnd(5) * 4);
+    g.fillStyle = '#23272c'; g.beginPath(); g.moveTo(10, 70); g.lineTo(18 + rnd(6) * 4, 42); g.lineTo(38 - rnd(6) * 4, 42); g.lineTo(46, 70); g.closePath(); g.fill();
+  });
   b.querySelectorAll('[data-appoint]').forEach(x => x.onclick = () => { const [p, id] = x.dataset.appoint.split(':'); appoint(p, +id); renderModal(); });
   b.querySelectorAll('[data-dismiss]').forEach(x => x.onclick = () => { dismiss(x.dataset.dismiss, false); renderModal(); });
 }

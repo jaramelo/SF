@@ -307,7 +307,67 @@ function pmcDay() {
     G.pmc = null;
   }
 }
+// ---------- PvP lite economy for player 2 (own treasury/population/morale) ----------
+function pvpDay() {
+  if (!G.p1 || G.mode !== 'pvp') return;
+  const P1 = G.p1, pop = totalPop1();
+  const stores = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].storage);
+  const stock1 = k => stores.reduce((a, b) => a + (b.store[k] || 0), 0);
+  const take1 = (k, q) => { let left = q; for (const b of stores) { if (left <= 0) break; const t = Math.min(left, b.store[k] || 0); b.store[k] -= t; left -= t; } return q - left; };
+  const homes1 = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].housing);
+  const cap1 = homes1.reduce((a, b) => a + B[b.type].housing, 0);
+  const needF = pop * 0.0012;
+  const gotF = take1('food', needF);
+  const fr = needF > 0 ? gotF / needF : 1;
+  if (fr < 0.75) { const d = Math.floor(pop * (0.75 - fr) * 0.03); P1.pop.commoners = Math.max(0, P1.pop.commoners - d); if (d) log(`Cidade rival: ${d} mortos de fome.`, 'bad'); }
+  const workers1 = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].workers).reduce((a, b) => a + B[b.type].workers * (b.eff || 0), 0);
+  const tax = workers1 * 0.06 * (1 + P1.soc.morale / 150);
+  const upkeep = G.buildings.filter(b => b.built && b.owner === 1).length * 0.05 + G.units.filter(u => u.alive && u.side === 1).length * 0.1;
+  P1.res.money += tax - upkeep;
+  const unemp1 = Math.max(0, Math.floor(pop * 0.62) - Math.round(workers1));
+  const jobsVac1 = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].workers).reduce((a, b) => a + Math.round(B[b.type].workers * (1 - (b.staff || 0))), 0);
+  if (fr >= 0.9 && pop < cap1) P1.pop.commoners += Math.floor(pop * 0.0012 + rng() * 2);
+  else if (P1.soc.morale < 35 && P1.pop.commoners > 20) P1.pop.commoners -= Math.max(1, Math.floor(pop * 0.002));
+  let mt = 56 + (fr >= 0.99 ? 3 : -45 * (1 - fr)) - Math.max(0, pop - cap1) / Math.max(1, pop) * 22 - (pop > 0 && unemp1 / Math.max(1, pop) > 0.25 ? 5 : 0);
+  P1.soc.morale = clamp(P1.soc.morale + (clamp(mt, 0, 100) - P1.soc.morale) * 0.3, 0, 100);
+  P1.res.food = Math.round(stock1('food'));
+  P1.res.diesel = Math.round(stock1('diesel'));
+}
+function totalPop1() { return G.p1 ? (G.p1.pop.commoners + G.p1.pop.engineers + (G.p1.pop.scientists || 0)) : 0; }
+registerSystem({ name: 'pvp04', phase: 'day', order: 58, fn: pvpDay });
 registerSystem({ name: 'pmc04', phase: 'day', order: 69, fn: pmcDay });
+
+// ---------- urban espionage: named infiltrators, sabotage, counter-intelligence ----------
+function hireCitySpy() {
+  if (!canAfford({ money: 300 })) { log('Espião urbano: faltam 300₴.', 'bad'); return; }
+  pay({ money: 300 });
+  G.citySpies = G.citySpies || [];
+  const names = ['Raposa', 'Toupeira', 'Coruja', 'Fantasma', 'Andorinha', 'Viperino'];
+  const sp = { name: names[(G.citySpies.length + ((rng() * names.length) | 0)) % names.length], until: G.time + 180 };
+  G.citySpies.push(sp);
+  log(`Agente urbano "${sp.name}" infiltrado por 180 dias (sabotagem e vazamentos).`, 'event');
+}
+function toggleCounterIntel() {
+  G.counterIntel = !G.counterIntel;
+  log(`Contra-inteligência urbana ${G.counterIntel ? 'ativada (8₴/dia, agentes inimigos caem mais rápido)' : 'desativada'}.`, 'event');
+}
+function spyUrbanDay() {
+  if (!G.citySpies || !G.citySpies.length) { if (G.counterIntel) G.res.money -= 8; return; }
+  if (G.counterIntel) G.res.money -= 8;
+  for (let i = G.citySpies.length - 1; i >= 0; i--) {
+    const sp = G.citySpies[i];
+    G.res.money -= 3; // handler payments leak from the treasury
+    const catchP = (G.counterIntel ? 0.03 : 0.012);
+    if (rng() < catchP) { G.citySpies.splice(i, 1); G.soc.morale = clamp(G.soc.morale - 2, 0, 100); log(`Contra-inteligência pegou o agente "${sp.name}" — escândalo abafado.`, 'warn'); continue; }
+    if (rng() < 0.02) { // sabotage a random built workplace for 5 days
+      const cands = G.buildings.filter(b => b.built && B[b.type].workers && !(b.sabotUntil > G.time));
+      if (cands.length) { const b = cands[(rng() * cands.length) | 0]; b.sabotUntil = G.time + 5; b.sabotPrio = b.priority; b.priority = 0; log(`Sabotagem: ${B[b.type].name} parou por 5 dias (investigue a equipe).`, 'bad'); }
+    }
+    if (G.time >= sp.until) { G.citySpies.splice(i, 1); log(`Agente "${sp.name}" expirou e sumiu com o pagamento final.`, 'warn'); }
+  }
+  for (const b of G.buildings) if (b.sabotUntil && G.time >= b.sabotUntil) { b.priority = b.sabotPrio || 1; delete b.sabotUntil; }
+}
+registerSystem({ name: 'espionagem04', phase: 'day', order: 73, fn: spyUrbanDay });
 
 // boat visuals hook (same pattern as cidade_ui)
 if (typeof window !== 'undefined' && typeof window.render === 'function') {

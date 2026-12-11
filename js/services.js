@@ -346,6 +346,10 @@ function segurancaHTML() {
     <select id="selSecret">${Object.keys(S.secret).map(k => `<option value="${k}" ${(G.secret || 'off') === k ? 'selected' : ''}>${S.secret[k].name}</option>`).join('')}</select>
     <div class="small dim">${G.buildings.some(b => b.built && B[b.type].secret) ? `Ativa: <b>${S.secret[secretMode()].name}</b>. Informantes: +10 no limiar de protesto, −6/dia na força das gangues, medo (+3 revolta). Terror: +25 / −15, desaparecimentos de dissidentes, −moral diária.` : '<span class="bad">Construa um Quartel-General da Segurança do Estado.</span>'}</div>
     ${st.disappeared ? `<div class="small bad">Desaparecidos este mês: ${Math.round(st.disappeared * agentW())}</div>` : ''}
+    <h4>Espionagem urbana</h4>
+    <div class="kv"><span>Agentes ativos</span><b>${(G.citySpies || []).length}</b></div>
+    <div class="row"><button id="hireSpy">Recrutar espião (300₴)</button><button id="tglCounter">${G.counterIntel ? '✔ Contra-inteligência ligada' : 'Contra-inteligência (8₴/dia)'}</button></div>
+    <div class="small dim">Agentes infiltrados vazam dinheiro e sabotam prédios; contra-inteligência caça infiltrados de facções rivais.</div>
     <h4>Gangues e máfias</h4>${(G.gangs || []).map(g => `<div class="kv"><span>"${esc(g.name)}" ${groupName(g.turf)}</span><b>força ${Math.round(g.strength)} · ${g.members || 0} membros · policiamento ${Math.round((g.cov || 0) * 100)}%</b></div>`).join('') || '<div class="small dim">Nenhuma organizada.</div>'}
     <div class="kv"><span>Mercado negro</span><b>${Math.round(G.soc.blackMarket)}</b></div>
   </div><div>
@@ -363,6 +367,8 @@ function segurancaHTML() {
 }
 function bindSeguranca() {
   const m = document.getElementById('modalBody');
+  const hs = m.querySelector('#hireSpy'); if (hs) hs.onclick = () => { if (typeof hireCitySpy === 'function') hireCitySpy(); renderModal(); };
+  const tc = m.querySelector('#tglCounter'); if (tc) tc.onclick = () => { if (typeof toggleCounterIntel === 'function') toggleCounterIntel(); renderModal(); };
   const s = m.querySelector('#selSecret'); if (s) s.onchange = e => { G.secret = e.target.value; renderModal(); };
   m.querySelectorAll('[data-cov]').forEach(el => el.onclick = () => { const o = 'cov:' + el.dataset.cov; G.overlay = G.overlay === o ? null : o; renderModal(); });
 }

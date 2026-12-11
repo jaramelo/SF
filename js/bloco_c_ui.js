@@ -4,7 +4,7 @@
 //  · desenho 2.5D de prédios girados (base em polígono, paredes extrudadas, telhado)
 //  · encaixe e fantasma em ruas diagonais
 //  · painel da batalha tática regional e câmera no campo
-// Só desenho e entrada: não usa rng().
+// Só desenho e entrada: não usa Math.random().
 // =====================================================================
 
 // ---------- prédios girados ----------

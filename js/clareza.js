@@ -43,11 +43,25 @@ function savesHTML() {
   const M = saveMeta(), fmtD = t => t ? new Date(t).toLocaleString('pt-BR') : '';
   return `<h2>Salvar e carregar</h2><p class="small dim">O jogo salva sozinho a cada ${G.rules && G.rules.autoSaveDays ? G.rules.autoSaveDays + ' dias' : 'intervalo configurado no Novo Jogo'}, alternando entre os dois espaços automáticos A/B.</p>
     <table class="prot saves"><tr><th></th><th>Espaço</th><th>Partida</th><th>Salvo em</th><th></th></tr>${SLOTS.map(([k, n]) => { const m = M[k]; const auto = k.startsWith('auto');
-      return `<tr><td>${m && m.thumb ? `<img src="${m.thumb}" alt="" style="width:72px;height:54px;object-fit:cover;border:1px solid #444">` : ''}</td><td>${n}</td><td>${m ? `${m.mode === 'zero' ? 'Cidade do zero' : m.mode === 'porto' ? 'Portuária' : 'Campanha'} · dia ${m.day} · ${m.pop.toLocaleString('pt-BR')} hab. · ${esc((DATA.laws.regime.opts[m.regime] || {}).name || m.regime)}${m.diff && m.diff !== 'normal' ? ' · ' + (DIFFICULTY[m.diff] || {}).name : ''}` : '<span class="dim">vazio</span>'}</td><td class="small">${fmtD(m && m.at)}</td><td>${auto ? '' : `<button data-save="${k}">Salvar aqui</button>`}${m ? `<button data-load="${k}">Carregar</button>` : ''}</td></tr>`; }).join('')}</table>`;
+      return `<tr><td>${m && m.thumb ? `<img src="${m.thumb}" alt="" style="width:72px;height:54px;object-fit:cover;border:1px solid #444">` : ''}</td><td>${n}</td><td>${m ? `${m.mode === 'zero' ? 'Cidade do zero' : m.mode === 'porto' ? 'Portuária' : m.mode === 'deserto' ? 'Deserto' : m.mode === 'pvp' ? 'PvP' : 'Campanha'} · dia ${m.day} · ${m.pop.toLocaleString('pt-BR')} hab. · ${esc((DATA.laws.regime.opts[m.regime] || {}).name || m.regime)}${m.diff && m.diff !== 'normal' ? ' · ' + (DIFFICULTY[m.diff] || {}).name : ''}` : '<span class="dim">vazio</span>'}</td><td class="small">${fmtD(m && m.at)}</td><td>${auto ? '' : `<button data-save="${k}">Salvar aqui</button>`}${m ? `<button data-load="${k}">Carregar</button>` : ''}</td></tr>`; }).join('')}</table>
+    <h4>Galeria de cidades (arquivo)</h4><div class="row"><button id="expSave">Exportar cidade atual (.json)</button> <label class="chk" style="display:inline-block">Importar: <input type="file" id="impSave" accept=".json"></label></div><div class="small dim">Compartilhe o arquivo da sua cidade — outro jogador abre pelo navegador ou pelo exe (mesma versão de save).</div>`;
 }
 function bindSaves(body) {
   body.querySelectorAll('[data-save]').forEach(b => b.onclick = () => { const k = b.dataset.save, M = saveMeta(); if (M[k] && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Sobrescrever?'; return; } saveGame(k); setTimeout(() => renderModal(true), 50); });
   body.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { loadGame(b.dataset.load); closeModal(); });
+  const exp = body.querySelector('#expSave');
+  if (exp) exp.onclick = () => {
+    saveGame('principal', true);
+    setTimeout(() => {
+      try {
+        const raw = (typeof NATIVE !== 'undefined' && NATIVE) ? null : localStorage.getItem('soberania_save');
+        if (!raw) { log('Exportação: no exe, copie saves/principal.json da pasta do jogo.', 'warn'); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = 'cidade-dia' + (Math.floor(G.time) + 1) + '.json'; a.click(); URL.revokeObjectURL(a.href);
+      } catch (e) { log('Falha ao exportar: ' + e.message, 'bad'); }
+    }, 80);
+  };
+  const imp = body.querySelector('#impSave');
+  if (imp) imp.onchange = () => { const f = imp.files && imp.files[0]; if (!f) return; f.text().then(t => { loadFromString(t); closeModal(); }).catch(e => log('Falha ao importar cidade: ' + e.message, 'bad')); };
 }
 let autoDay = null;
 function autosaveTick() {

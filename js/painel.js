@@ -6,7 +6,7 @@
 //  · histórico diário (G.stats) e gráficos
 //  · fluxo de produção por recurso
 //  · conselheiros (economia, sociedade, defesa)
-// Módulo de interface: não usa rng() e não altera a simulação
+// Módulo de interface: não usa Math.random() e não altera a simulação
 // (só lê o estado e grava G.stats / G.tipsSeen, que vão no save).
 // =====================================================================
 

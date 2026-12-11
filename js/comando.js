@@ -4,7 +4,7 @@
 //  · painel de comando com cartões das unidades selecionadas
 //  · ordens, postura, formação, grupos de controle e ataque aéreo
 //  · desenho de destinos/patrulhas, aeronaves e alvo do ataque aéreo
-// Módulo de interface: não usa rng() nem altera a simulação diretamente
+// Módulo de interface: não usa Math.random() nem altera a simulação diretamente
 // (só chama as funções de ordem de combat.js).
 // =====================================================================
 

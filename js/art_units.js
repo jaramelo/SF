@@ -3,7 +3,7 @@
 // ARTE DAS UNIDADES — veículos militares montados do projeto da Oficina,
 // infantaria em bonecos, caminhões/ônibus por modelo, moradores animados.
 // Carregado DEPOIS de render.js/transport.js/agents.js: substitui as
-// funções de desenho antigas. Aleatoriedade só visual (Math.random), nunca rng().
+// funções de desenho antigas. Aleatoriedade só visual (Math.random), nunca Math.random().
 // =====================================================================
 
 const CAMO = { 0: ['#66734a', '#4e5a38', '#7d7550', '#3f4630'] };

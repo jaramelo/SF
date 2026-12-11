@@ -82,6 +82,10 @@ const SFX = {
   boom(x, y, r) { if (!gate('boom', 110)) return; const v = spatial(x, y) * clamp(0.5 + (r || 1) * 0.25, 0.5, 1.3); noiseHit('lowpass', 380, 0.7, 1.1, 0.6 * v); tone('sine', 85, 28, 0.9, 0.5 * v); },
 };
 function sfx(name, ...a) { if (!AUDIO.ctx || AUDIO.set.mute || AUDIO.ctx.state !== 'running' || !SFX[name]) return; try { SFX[name](...a); } catch (e) { /* áudio nunca derruba o jogo */ } }
+function speakTxt(txt) {
+  if (!AUDIO.set.voice || typeof speechSynthesis === 'undefined') return;
+  try { const u = new SpeechSynthesisUtterance(txt); u.lang = (typeof sdfLang !== 'undefined' && sdfLang === 'en') ? 'en-US' : 'pt-BR'; u.rate = 1.15; u.pitch = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* voice is best-effort */ }
+}
 
 // ---------- música: ambiente gerado ao vivo, muda com a situação ----------
 // Humores: calma (primavera/verão), inverno, crise, prosperidade e guerra.
@@ -209,8 +213,8 @@ function ambientTick() {
   wrap('fxTracer', (r, [x1, y1]) => sfx('shot', x1, y1, false));
   wrap('spawnBoom', (r, [x, y, rr]) => sfx(rr > 0.8 ? 'boom' : 'shot', x, y, true));
   wrap('uiShowEvent', () => sfx('event'));
-  wrap('orderMove', () => sfx('radio'));
-  wrap('orderAttack', () => sfx('radio'));
+  wrap('orderMove', (r, a) => { sfx('radio'); speakTxt(a && a[3] ? 'Avançar atacando' : 'Movendo'); });
+  wrap('orderAttack', () => { sfx('radio'); speakTxt('Atacar'); });
   document.addEventListener('click', e => { if (e.target.closest('button, .bitem, .pill, .law, .evopt')) sfx('click'); }, true);
 })();
 
@@ -218,7 +222,7 @@ function ambientTick() {
 window.addEventListener('load', () => {
   const pop = $('soundPop'), btn = $('btnSound'); if (!pop || !btn) return;
   const vm = $('volMusic'), vs = $('volSfx'), va = $('volAmb'), mu = $('chkMute'), mood = $('moodTag');
-  const sync = () => { vm.value = Math.round(AUDIO.set.music * 100); vs.value = Math.round(AUDIO.set.sfx * 100); va.value = Math.round(AUDIO.set.amb * 100); mu.checked = AUDIO.set.mute; btn.textContent = AUDIO.set.mute ? '🔇' : '🔊'; };
+  const sync = () => { vm.value = Math.round(AUDIO.set.music * 100); vs.value = Math.round(AUDIO.set.sfx * 100); va.value = Math.round(AUDIO.set.amb * 100); mu.checked = AUDIO.set.mute; btn.textContent = AUDIO.set.mute ? '🔇' : '🔊'; const vc = $('chkVoice'); if (vc) vc.checked = !!AUDIO.set.voice; };
   sync();
   btn.onclick = e => { e.stopPropagation(); pop.classList.toggle('show'); };
   document.addEventListener('pointerdown', e => { if (!pop.contains(e.target) && e.target !== btn) pop.classList.remove('show'); });
@@ -227,4 +231,5 @@ window.addEventListener('load', () => {
   va.oninput = () => { AUDIO.set.amb = va.value / 100; audioApply(); audioSave(); };
   setInterval(() => { if (mood) mood.textContent = AUDIO.mus ? 'Trilha agora: ' + AUDIO.mus.mood : 'Clique no jogo para ligar o som.'; }, 1000);
   mu.onchange = () => { AUDIO.set.mute = mu.checked; audioApply(); audioSave(); sync(); };
+  const vcEl = $('chkVoice'); if (vcEl) vcEl.onchange = () => { AUDIO.set.voice = vcEl.checked; audioSave(); if (vcEl.checked) speakTxt('Ordens faladas ligadas'); };
 });

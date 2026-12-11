@@ -929,13 +929,10 @@ function replacePlane() {
 
 // ---------- IA / comportamento por unidade ----------
 let _foeCache = null, _foeAt = 0;
-function enemiesOf(u) { // per-side lists cached for 0.4 s: think() runs per unit staggered, full rescans dominate at 500 units
-  if (typeof performance !== 'undefined') {
-    const now = performance.now();
-    if (!_foeCache || now - _foeAt > 400) { _foeCache = { 0: G.units.filter(e => e.alive && e.side === 0 && e.kind !== 'drone'), 1: G.units.filter(e => e.alive && e.side === 1 && e.kind !== 'drone') }; _foeAt = now; }
-    return _foeCache[u.side === 0 ? 1 : 0] || [];
-  }
-  return G.units.filter(e => e.alive && e.side !== u.side && e.kind !== 'drone');
+function enemiesOf(u) { // per-side lists cached per sim-time quantum (deterministic: never wall-clock, lockstep-safe)
+  const qt = Math.floor((typeof G !== 'undefined' && G ? G.time : 0) * 240);
+  if (!_foeCache || qt !== _foeAt) { _foeCache = { 0: G.units.filter(e => e.alive && e.side === 0 && e.kind !== 'drone'), 1: G.units.filter(e => e.alive && e.side === 1 && e.kind !== 'drone') }; _foeAt = qt; }
+  return _foeCache[u.side === 0 ? 1 : 0] || [];
 }
 function seenBySide(e, side) { return side === 0 ? e.seen0 : e.seen1; }
 

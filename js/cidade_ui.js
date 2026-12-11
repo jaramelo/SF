@@ -4,7 +4,7 @@
 //  · ferramentas: rotatória, rua paralela, microrrayon, redes ao longo das ruas
 //  · camadas: poluição e trânsito; enchentes no mapa
 //  · carros particulares visíveis (só desenho: o trânsito é simulado em metropole.js)
-// Não usa rng(): carros e partículas usam Math.random.
+// Não usa Math.random(): carros e partículas usam Math.random.
 // =====================================================================
 
 // ---------- listas da barra de obras ----------
