@@ -123,9 +123,9 @@ function waterDistance(x0, y0, x1, y1, maxD) {
 }
 function isLevee(k) { const id = G.bgrid[k]; if (!id) return false; const b = BIDX.get(id); return !!(b && b.built && B[b.type].levee); }
 function floodDisaster(force) {
-  const U = urbanBox(), x0 = clamp(Math.floor(U.x0) - 20, 0, MAP_W - 1), y0 = clamp(Math.floor(U.y0) - 20, 0, MAP_H - 1), x1 = clamp(Math.ceil(U.x1) + 20, 0, MAP_W - 1), y1 = clamp(Math.ceil(U.y1) + 20, 0, MAP_H - 1);
+  const U = urbanBox(), x0 = clamp(Math.floor(U.x0) - 70, 0, MAP_W - 1), y0 = clamp(Math.floor(U.y0) - 70, 0, MAP_H - 1), x1 = clamp(Math.ceil(U.x1) + 70, 0, MAP_W - 1), y1 = clamp(Math.ceil(U.y1) + 70, 0, MAP_H - 1);
   const H = G.height; if (!H) return 0;
-  const rise = 10 + Math.floor(rng() * 22), days = 2 + Math.floor(rng() * 3), maxD = 22;
+  const rise = 10 + Math.floor(rng() * 22), days = 2 + Math.floor(rng() * 3), maxD = 34;
   // sementes: tiles secos encostados na água; a água avança enquanto o terreno estiver abaixo do nível da cheia
   const seen = new Map(), q = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {

@@ -1,3 +1,17 @@
+# Update 0.8 — PvP completo e correções dos 50 cenários
+
+Baseada na re-atestação (47/51 PASSO, zero erros) e na entrevista:
+
+- **Êxodo forte:** emigração ×3 com moral <25; entrada limitada a 50 mil/lado no PvP.
+- **Zona que evolui:** limiar de satisfação 40 (+riqueza) e só com demanda ativa; auto-conexão de prédios zonados às redes próximas.
+- **Epidemias por corpos:** surto exige backlog de sepultamento alto e saneamento corta a letalidade.
+- **Enchente maior:** área de risco estendida (margem 70 tiles, subida maior).
+- **PvP completo:** leis, pesquisa, orçamento e comércio do jogador 2 via comandos sincronizados; diplomacia entre rivais (trégua, comércio com desconto, tributo do mais fraco); diplomacia com facções ganha termos editáveis (prazo + tributo diário).
+- **Criação total:** gerador tudo por seed (rio deslocado, cidade grande/pequena, donos sorteados) e **editor com pintura no mapa** (terreno + carimbos de prédios, exporta/importa JSON).
+- **Inglês completo (menus+prosa recorrente):** dicionário de logs/help via `js/i18n.js`; **retratos de ministros**; **ordens faladas** opcionais no painel de som.
+- **Água que morde:** ETA consome água (poço obrigatório), seca severa zera poço, reservatório segura a onda.
+- **Bateria-2:** 50 cenários novos (`_tests/run50b.js`), focados em PvP/água/edição/escala — resultados em `logs/51/`.
+
 # Update 0.7 — PvP de cidade inteira (lockstep) + completar sistemas
 
 - **Duelo de cidades-estado:** modo PvP com dois palácios no mesmo mapa (oeste × leste do rio), economia paralela do jogador 2 (tesouro, população, moral próprios) e vitória destruindo o Palácio rival.

@@ -22,6 +22,12 @@ const EXP_SPEED = 130; // px de mapa regional por dia
 function initRegion() {
   const nodes = {};
   for (const [id, n] of Object.entries(RN())) nodes[id] = { owner: n.owner, pop: n.pop, mil: n.mil, garrison: 0, stab: 1, sabotT: -1, reconUntil: -1 };
+  if (G.genOpts && G.genOpts.owners === 'sorteadas') { // full-seed generator: neutral nodes dealt to factions by seeded shuffle
+    const neu = Object.keys(nodes).filter(id => !nodes[id].owner && id !== 'capital');
+    for (let i = neu.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; [neu[i], neu[j]] = [neu[j], neu[i]]; }
+    const fs4 = ['krivoy', 'rionegro', 'hanse', 'comuna'];
+    neu.forEach((id, i) => { nodes[id].owner = fs4[i % 4]; });
+  }
   const fac = {};
   for (const f of FAC_IDS) {
     let mil = 0; for (const id in nodes) if (nodes[id].owner === f) mil += nodes[id].mil;
@@ -214,7 +220,8 @@ function regionTradeApply(fid, res, buying, q) {
 
 // ---------- Diplomacia ----------
 function playerPower() { let v = 0; for (const u of G.units) if (u.alive && u.side === 0) v += unitValue(u); for (const e of G.region.exped) v += e.str; return v; }
-function proposeTreaty(fid, type) {
+function proposeTreaty(fid, type, terms) {
+  terms = terms || {};
   const D = G.region.diplo[fid], F = G.region.fac[fid], rel = G.factions[fid].rel;
   if (F.collapsed) return log('Facção colapsada.', 'bad');
   if (D.war && type !== 'peace') return log('Em guerra: proponha paz primeiro.', 'bad');
@@ -222,10 +229,10 @@ function proposeTreaty(fid, type) {
   const need = { nap: 5, trade: 0, alliance: 45, peace: -10 }[type];
   if (type === 'alliance' && G.laws.substancias === 'exportacao' && fid === 'comuna') score -= 50;
   if (score < need) { G.factions[fid].rel -= 3; return log(`${FACTIONS[fid].short} recusou (${Math.round(score)} de ${need} necessários).`, 'bad'); }
-  if (type === 'nap') { D.nap = G.time + 30; G.factions[fid].rel += 5; rNews(`Pacto de não agressão com ${FACTIONS[fid].short} por 30 dias.`, 'good'); }
+  if (type === 'nap') { D.nap = G.time + (terms.days || 30); if (terms.trib > 0) D.tribRate = terms.trib; G.factions[fid].rel += 5; rNews(`Pacto de não agressão com ${FACTIONS[fid].short} por ${terms.days || 30} dias${terms.trib ? ` (tributo de ${terms.trib}₴/dia)` : ''}.`, 'good'); }
   if (type === 'trade') { D.trade = true; G.factions[fid].rel += 8; rNews(`Acordo comercial com ${FACTIONS[fid].short}: preços 15% melhores.`, 'good'); }
   if (type === 'alliance') { D.alliance = true; D.trade = true; G.factions[fid].rel += 15; rNews(`ALIANÇA firmada com ${FACTIONS[fid].short}.`, 'good'); }
-  if (type === 'peace') { D.war = false; D.nap = G.time + 15; G.factions[fid].rel += 10; rNews(`Paz assinada com ${FACTIONS[fid].short}.`, 'good'); }
+  if (type === 'peace') { D.war = false; D.nap = G.time + (terms.days || 15); if (terms.trib > 0) D.tribRate = terms.trib; G.factions[fid].rel += 10; rNews(`Paz assinada com ${FACTIONS[fid].short}${terms.trib ? ` (tributo de ${terms.trib}₴/dia)` : ''}.`, 'good'); }
 }
 function toggleEmbargo(fid) { const D = G.region.diplo[fid]; D.embargo = !D.embargo; if (D.embargo) { D.trade = false; G.factions[fid].rel -= 25; rNews(`Embargo comercial decretado contra ${FACTIONS[fid].short}.`); } else rNews(`Embargo contra ${FACTIONS[fid].short} suspenso.`); }
 function declareWar(fid) {
@@ -371,7 +378,8 @@ function regionHTML() {
       side += `<h4>Espionagem (${R.spies.agents} agentes livres)</h4>` + Object.keys(SPY_MISSIONS).map(k => `<button data-rspy="${k}" title="${esc(SPY_MISSIONS[k].desc)}">${SPY_MISSIONS[k].name} · ${SPY_MISSIONS[k].days}d · ${Math.round(SPY_MISSIONS[k].base * (1 - (COUNTER_INTEL[n.owner] || 0)) * 100)}%</button>`).join('');
     }
   }
-  side += `<h4>Facções</h4>` + FAC_IDS.map(f => {
+  if (G.mode === 'pvp') { const PD = G.pvpDiplo || {}; side += `<h4>Rival (jogador 2)</h4><div class="small">Trégua até o dia ${Math.ceil(PD.napUntil || 0)} · comércio ${PD.trade ? 'ativo (−10% preços)' : '—'} · tributo ${PD.tribRate ? PD.tribRate + '₴/dia do mais fraco' : '—'}</div><div class="row"><button data-pdiplo="nap">Trégua 30 dias</button><button data-pdiplo="trade">Acordo comercial</button><button data-pdiplo="trib">Tributo 50₴/dia</button></div>`; }
+  side += `<h4>Facções</h4><div class="small dim">Termos: trégua de <input id="dipDays" type="number" value="30" style="width:55px"> dias · tributo de <input id="dipTrib" type="number" value="0" style="width:65px"> ₴/dia ao propor paz/não-agressão.</div>` + FAC_IDS.map(f => {
     const D = R.diplo[f], F = R.fac[f];
     if (F.collapsed) return `<div class="fac"><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> — <span class="dim">colapsou</span></div>`;
     const st = [D.war ? '<span class="bad">GUERRA</span>' : '', D.alliance ? 'aliança' : '', D.trade ? 'acordo comercial' : '', D.nap > G.time ? `não agressão (${Math.ceil(D.nap - G.time)}d)` : '', D.embargo ? 'embargo' : '', F.hungry ? '<span class="warn">com fome</span>' : ''].filter(Boolean).join(' · ');
@@ -433,7 +441,8 @@ function bindRegion() {
   const b = document.getElementById('modalBody');
   b.querySelectorAll('[data-rexp]').forEach(x => x.onclick = () => { const err = sendExpedition(G.sel || [], x.dataset.rexp); if (err) log(err, 'bad'); renderModal(true); });
   b.querySelectorAll('[data-rspy]').forEach(x => x.onclick = () => { startMission(x.dataset.rspy, G.region.sel); renderModal(true); });
-  b.querySelectorAll('[data-rdip]').forEach(x => x.onclick = () => { const [f, t] = x.dataset.rdip.split(':'); proposeTreaty(f, t); renderModal(true); });
+  b.querySelectorAll('[data-rdip]').forEach(x => x.onclick = () => { const [f, t] = x.dataset.rdip.split(':'); const terms = { days: +(document.getElementById('dipDays') || {}).value || 30, trib: +(document.getElementById('dipTrib') || {}).value || 0 }; proposeTreaty(f, t, terms); renderModal(true); });
+  b.querySelectorAll('[data-pdiplo]').forEach(x => x.onclick = () => { if (typeof proposePvpTreaty === 'function') proposePvpTreaty(x.dataset.pdiplo); renderModal(true); });
   b.querySelectorAll('[data-rwar]').forEach(x => x.onclick = () => { declareWar(x.dataset.rwar); renderModal(true); });
   b.querySelectorAll('[data-remb]').forEach(x => x.onclick = () => { toggleEmbargo(x.dataset.remb); renderModal(true); });
   b.querySelectorAll('[data-ragent]').forEach(x => x.onclick = () => { recruitAgent(); renderModal(true); });

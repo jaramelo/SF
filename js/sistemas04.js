@@ -32,7 +32,7 @@ function epidemicDay() {
     if (e.days < 0) { G.epidemic = null; log('A epidemia arrefeceu. Os bairros voltam ao normal.', 'good'); }
     return;
   }
-  if (G.time < 15 || rng() > epidemicRisk() * 0.012) return;
+  if (G.time < 15 || ((G.burial && G.burial.backlog) || 0) < 40 || rng() > epidemicRisk() * 0.012) return; // outbreaks only take hold where the dead pile up unburied
   const sev = rng() < 0.3 ? 2 : 1;
   showEvent({
     title: 'Surto epidêmico nos bairros densos',
@@ -321,7 +321,9 @@ function pvpDay() {
   const fr = needF > 0 ? gotF / needF : 1;
   if (fr < 0.75) { const d = Math.floor(pop * (0.75 - fr) * 0.03); P1.pop.commoners = Math.max(0, P1.pop.commoners - d); if (d) log(`Cidade rival: ${d} mortos de fome.`, 'bad'); }
   const workers1 = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].workers).reduce((a, b) => a + B[b.type].workers * (b.eff || 0), 0);
-  const tax = workers1 * 0.06 * (1 + P1.soc.morale / 150);
+  const fiscal1 = { progressivo: 1.25, flat: 1, confisco: 0.8 }[(P1.laws && P1.laws.fiscal) || 'flat'] || 1;
+  const jornada1 = { j8: 1, j12: 1.15, total: 1.3 }[(P1.laws && P1.laws.jornada) || 'j8'] || 1;
+  const tax = workers1 * 0.06 * (1 + P1.soc.morale / 150) * fiscal1 * jornada1 * (((P1.budget && P1.budget.classTax && P1.budget.classTax[0]) || 15) / 15);
   const upkeep = G.buildings.filter(b => b.built && b.owner === 1).length * 0.05 + G.units.filter(u => u.alive && u.side === 1).length * 0.1;
   P1.res.money += tax - upkeep;
   const unemp1 = Math.max(0, Math.floor(pop * 0.62) - Math.round(workers1));
@@ -332,10 +334,65 @@ function pvpDay() {
   P1.soc.morale = clamp(P1.soc.morale + (clamp(mt, 0, 100) - P1.soc.morale) * 0.3, 0, 100);
   P1.res.food = Math.round(stock1('food'));
   P1.res.diesel = Math.round(stock1('diesel'));
+  // player-2 research: own institutes feed own tech tree
+  if (P1.research) {
+    const inst1 = G.buildings.filter(b => b.built && b.owner === 1 && B[b.type].institute).length;
+    P1.research.points = inst1 * 6 + P1.pop.engineers * 0.05;
+    const cur = P1.research.current;
+    if (cur && TECHS()[cur]) {
+      P1.research.progress[cur] = (P1.research.progress[cur] || 0) + P1.research.points;
+      if (P1.research.progress[cur] >= (typeof techCost === 'function' ? techCost(cur) : 100)) { P1.research.done[cur] = true; P1.research.current = null; log(`Cidade rival pesquisou: ${TECHS()[cur].name}.`, 'event'); }
+    }
+  }
+  // inter-player tribute: the weaker side pays the stronger daily
+  if (G.pvpDiplo && G.pvpDiplo.tribRate > 0) {
+    const pow0 = G.units.filter(u => u.alive && u.side === 0).reduce((a, u) => a + (typeof unitValue === 'function' ? unitValue(u) : 1), 0);
+    const pow1 = G.units.filter(u => u.alive && u.side === 1).reduce((a, u) => a + (typeof unitValue === 'function' ? unitValue(u) : 1), 0);
+    const rate = G.pvpDiplo.tribRate;
+    if (pow0 < pow1 && G.res.money >= rate) { G.res.money -= rate; P1.res.money += rate; }
+    else if (pow1 <= pow0 && P1.res.money >= rate) { P1.res.money -= rate; G.res.money += rate; }
+  }
+}
+function p1Trade(fid, res, buying) { // player-2 trade against the shared world stock, own treasury
+  const P1 = G.p1; if (!P1) return;
+  const price = tradePrice(fid, res, buying); if (price == null) return;
+  const q = tradeAmount(res), total = price * q;
+  const rb = regionTradeBlock(fid, res, buying, q); if (rb) { log(rb, 'bad'); return; }
+  if (buying) {
+    if (P1.res.money < total) { log('Cidade rival sem moeda para importar.', 'bad'); return; }
+    P1.res.money -= total;
+    const dst = G.buildings.find(b => b.built && b.owner === 1 && B[b.type].storage && storageAccepts(b, res)) || G.buildings.find(b => b.built && B[b.type].storage && storageAccepts(b, res));
+    if (dst) { const put = Math.min(q, B[dst.type].storage.cap - storeUsed(dst)); dst.store[res] = (dst.store[res] || 0) + put; RESRAW[res] = (RESRAW[res] || 0) + put; }
+  } else {
+    if ((G.res[res] || 0) < q) { log('Estoque insuficiente para vender.', 'bad'); return; }
+    G.res[res] -= q; P1.res.money += total;
+  }
+  regionTradeApply(fid, res, buying, q);
+}
+function proposePvpTreaty(kind) {
+  if (G.mp && G.mp.active && !G.mp.replaying) { mpRecord({ k: 'pdiplo', kind }); return; }
+  applyPvpDiplo(kind);
+}
+function applyPvpDiplo(kind) {
+  G.pvpDiplo = G.pvpDiplo || { napUntil: 0, trade: false, tribRate: 0 };
+  if (kind === 'nap') { G.pvpDiplo.napUntil = G.time + 30; log('Trégua PvP: 30 dias sem ataques diretos entre as cidades.', 'event'); }
+  else if (kind === 'trade') { G.pvpDiplo.trade = true; log('Acordo comercial entre rivais: preços 10% melhores para os dois.', 'event'); }
+  else if (kind === 'trib') { G.pvpDiplo.tribRate = 50; log('Tributo entre rivais: o lado mais fraco paga 50₴/dia ao mais forte.', 'event'); }
 }
 function totalPop1() { return G.p1 ? (G.p1.pop.commoners + G.p1.pop.engineers + (G.p1.pop.scientists || 0)) : 0; }
 registerSystem({ name: 'pvp04', phase: 'day', order: 58, fn: pvpDay });
 registerSystem({ name: 'pmc04', phase: 'day', order: 69, fn: pmcDay });
+function diplomacyDay() { // treaty tribute: player pays the faction daily while the pact holds
+  if (!G.region) return;
+  for (const f in G.region.diplo) {
+    const D = G.region.diplo[f];
+    if (D.tribRate > 0 && D.nap > G.time) {
+      G.res.money -= D.tribRate;
+      if (Math.floor(G.time) % 10 === 0) log(`Tributo a ${FACTIONS[f].short}: −${D.tribRate}₴.`, 'warn');
+    } else if (D.tribRate > 0 && D.nap <= G.time) D.tribRate = 0;
+  }
+}
+registerSystem({ name: 'diplomacia04', phase: 'day', order: 60, fn: diplomacyDay });
 
 // ---------- urban espionage: named infiltrators, sabotage, counter-intelligence ----------
 function hireCitySpy() {

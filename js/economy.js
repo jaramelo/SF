@@ -118,7 +118,7 @@ function economyDay() {
 // ---------- interface ----------
 function slider(id, val, min, max, step) { return `<input type="range" data-bud="${id}" min="${min}" max="${max}" step="${step || 1}" value="${val}"> <b>${val}</b>`; }
 function economiaHTML() {
-  const B0 = ensureBudget(), lb = G.lastBudget || {}, D = ECO().depts, sp = G.deptSpend || {}, E = G.enterprise || { n: 0, taxes: 0, bankrupt: 0 };
+  const B0 = (G.mp && G.mp.active && G.mp.side === 1 && G.p1) ? G.p1.budget : ensureBudget(), lb = G.lastBudget || {}, D = ECO().depts, sp = G.deptSpend || {}, E = G.enterprise || { n: 0, taxes: 0, bankrupt: 0 };
   const cls = ['Pobres', 'Classe média', 'Nomenklatura'];
   let h = `<h2>Orçamento da Cidade-Estado</h2><div class="cols"><div>
     <h4>Receitas (ontem)</h4>
@@ -160,7 +160,9 @@ function bindEconomia() {
   m.querySelectorAll('[data-loanpay]').forEach(el => el.onclick = () => { if (typeof repayLoan === 'function') repayLoan(); renderModal(); });
   m.querySelectorAll('[data-bud]').forEach(el => {
     el.oninput = () => {
-      const id = el.dataset.bud, v = +el.value, B0 = ensureBudget();
+      const id = el.dataset.bud, v = +el.value;
+      if (G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function') { mpRecord({ k: 'budget', id, v }); el.nextElementSibling.textContent = v; return; }
+      const B0 = (G.mp && G.mp.side === 1 && G.p1) ? G.p1.budget : ensureBudget();
       if (id[0] === 'c') B0.classTax[id.slice(1)] = v; else if (id[0] === 's') B0.sectorTax[id.slice(1)] = v; else if (id[0] === 'd') B0.dept[id.slice(1)] = v; else if (id[0] === 'x') B0.district[id.slice(1)] = v;
       el.nextElementSibling.textContent = v;
     };

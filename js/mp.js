@@ -32,6 +32,11 @@ function mpApply(cmd) {
     else if (cmd.k === 'omove') { const us = (cmd.ids || []).map(uById).filter(Boolean); if (us.length) orderMove(us, cmd.x, cmd.y, cmd.am); }
     else if (cmd.k === 'oatk') { const us = (cmd.ids || []).map(uById).filter(Boolean), t = uById(cmd.tid); if (us.length && t) orderAttack(us, t); }
     else if (cmd.k === 'demo') { const b = bById(cmd.bid); if (b) demolish(b); }
+    else if (cmd.k === 'law') { if (cmd.owner === 1 && G.p1) { G.p1.laws[cmd.axis] = cmd.val; } else if (typeof setLaw === 'function') setLaw(cmd.axis, cmd.val); }
+    else if (cmd.k === 'research') { if (cmd.owner === 1 && G.p1) G.p1.research.current = cmd.tech; else G.research.current = cmd.tech; }
+    else if (cmd.k === 'trade') { if (cmd.owner === 1 && typeof p1Trade === 'function') p1Trade(cmd.fid, cmd.res, cmd.buy); else doTrade(cmd.fid, cmd.res, cmd.buy); }
+    else if (cmd.k === 'pdiplo') { if (typeof applyPvpDiplo === 'function') applyPvpDiplo(cmd.kind); }
+    else if (cmd.k === 'budget') { const B0 = cmd.owner === 1 && G.p1 ? G.p1.budget : ensureBudget(); const id = cmd.id, v = cmd.v; if (id[0] === 'c') B0.classTax[id.slice(1)] = v; else if (id[0] === 's') B0.sectorTax[id.slice(1)] = v; else if (id[0] === 'd') B0.dept[id.slice(1)] = v; else if (id[0] === 'x') B0.district[id.slice(1)] = v; }
   } catch (e) { console.error('mp apply', e); }
   mp.replaying = false;
 }
@@ -72,6 +77,16 @@ registerSystem({ name: 'mp04', phase: 'frame', order: 99, fn: mpFrame });
   demolish = function (b) {
     if (G && G.mp && G.mp.active && !G.mp.replaying && b) { mpRecord({ k: 'demo', bid: b.id }); return true; }
     return dm.apply(this, arguments);
+  };
+  const sl = setLaw;
+  setLaw = function (axis, val) {
+    if (G && G.mp && G.mp.active && !G.mp.replaying) { mpRecord({ k: 'law', axis, val }); return; }
+    return sl.apply(this, arguments);
+  };
+  const dt2 = doTrade;
+  doTrade = function (fid, res, buying) {
+    if (G && G.mp && G.mp.active && !G.mp.replaying) { mpRecord({ k: 'trade', fid, res, buy: !!buying }); return; }
+    return dt2.apply(this, arguments);
   };
 })();
 

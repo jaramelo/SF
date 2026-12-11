@@ -449,16 +449,16 @@ function renderModal(full) {
       <div class="row">${Object.keys(DIFFICULTY).map(k => `<label class="chk" style="display:inline-block;margin-right:14px" title="${esc(DIFFICULTY[k].desc)}"><input type="radio" name="ngDiff" value="${k}" ${k === 'normal' ? 'checked' : ''}> ${DIFFICULTY[k].name} <span class="dim small">— ${esc(DIFFICULTY[k].desc)}</span></label>`).join('')}</div>
       <div class="row"><label class="chk" style="display:inline-block;margin-right:14px"><input type="checkbox" id="ngRaids" checked> Ataques inimigos</label><label class="chk" style="display:inline-block;margin-right:14px"><input type="checkbox" id="ngDis" checked> Desastres</label><label class="chk" style="display:inline-block"><input type="checkbox" id="ngPol" checked> Crises políticas (golpes, revoluções, dramas)</label></div>
       <div class="row"><label class="chk">Mapa (seed): <input id="ngSeed" type="number" min="1" placeholder="aleatória" style="width:110px"> <span class="dim small">mesma seed = mesmo terreno e clima</span></label> <label class="chk">Salvamento automático: <select id="ngAuto"><option value="0">Desligado</option><option value="5">a cada 5 dias</option><option value="10" selected>a cada 10 dias</option><option value="20">a cada 20 dias</option></select></label></div>
-      <div class="row"><label class="chk">Relevo: <select id="ngAmp"><option value="0.6">Plano</option><option value="1" selected>Normal</option><option value="1.4">Áspero</option></select></label> <label class="chk">Jazidas: <select id="ngDep"><option value="0.7">Poucas</option><option value="1" selected>Normal</option><option value="1.3">Ricas</option></select></label> <button id="ngEditor">Editor de cenários (dados)</button></div>
+      <div class="row"><label class="chk">Relevo: <select id="ngAmp"><option value="0.6">Plano</option><option value="1" selected>Normal</option><option value="1.4">Áspero</option></select></label> <label class="chk">Jazidas: <select id="ngDep"><option value="0.7">Poucas</option><option value="1" selected>Normal</option><option value="1.3">Ricas</option></select></label> <label class="chk">Cidade: <select id="ngCity"><option value="0.8">Pequena</option><option value="1" selected>Normal</option><option value="1.3">Grande</option></select></label> <label class="chk">Donos dos nós: <select id="ngOwners"><option value="fixos" selected>Fixos</option><option value="sorteadas">Sorteados</option></select></label> <button id="ngEditor">Editor de cenários</button></div>
       <div class="small dim">Ajuda e atalhos: tecla F1 ou botão Ajuda.</div>`;
       body.querySelectorAll('[data-novo]').forEach(el => el.onclick = () => {
         const diff = (body.querySelector('input[name=ngDiff]:checked') || {}).value || 'normal';
-        newGame(el.dataset.novo, { diff, raids: $('ngRaids').checked, disasters: $('ngDis').checked, politics: $('ngPol').checked, seed: $('ngSeed').value ? +$('ngSeed').value : undefined, autoSaveDays: +$('ngAuto').value, amp: +$('ngAmp').value, dep: +$('ngDep').value });
+        newGame(el.dataset.novo, { diff, raids: $('ngRaids').checked, disasters: $('ngDis').checked, politics: $('ngPol').checked, seed: $('ngSeed').value ? +$('ngSeed').value : undefined, autoSaveDays: +$('ngAuto').value, amp: +$('ngAmp').value, dep: +$('ngDep').value, city: +$('ngCity').value, owners: $('ngOwners').value });
         closeModal(); renderBuildList();
       });
       const ngEd = $('ngEditor'); if (ngEd) ngEd.onclick = () => openModal('editor');
       break;
-    case 'editor': body.innerHTML = editorHTML(); bindEditor(); break;
+    case 'editor': body.innerHTML = editor2HTML(); bindEditor2(); break;
     case 'moradores': body.innerHTML = moradoresHTML(); bindMoradores(); break;
     case 'seguranca': body.innerHTML = segurancaHTML() + warHTML(); bindSeguranca(); bindWar(); break;
     case 'economia': body.innerHTML = economiaHTML(); bindEconomia(); break;
@@ -486,7 +486,59 @@ function bindEditor() {
   $('edSave').onclick = () => { let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { } ov[$('edMode').value] = { bonus: { money: +$('edMoney').value || 0, food: +$('edFood').value || 0, diesel: +$('edDiesel').value || 0 }, extraBuildings: $('edExtra').value.split(',').map(s => s.trim()).filter(Boolean) }; try { localStorage.setItem('sdf_scen_editor', JSON.stringify(ov)); } catch (e) { } $('edMsg').textContent = 'Ajustes salvos — valem no próximo jogo novo neste modo.'; };
   $('edReset').onclick = () => { try { localStorage.removeItem('sdf_scen_editor'); } catch (e) { } $('edMsg').textContent = 'Ajustes apagados.'; load(); };
 }
+let ED2 = null;
+function editor2HTML() {
+  ED2 = { seed: 4242, amp: 1, dep: 1, edits: {}, buildings: [], tool: '3', bld: 'bloco' };
+  return `<h2>Editor de Cenários — pintura no mapa</h2><p class="small dim">Gere o mapa pela seed, pinte terreno (floresta/água/jazidas/116 lavoura), carimbe prédios iniciais e exporte o cenário em JSON. Aplicar salva os ajustes deste navegador; o próximo jogo novo já nasce editado.</p>
+  <div class="row">Seed <input id="edSeed" type="number" value="4242" style="width:90px">
+  Relevo <select id="edAmp"><option value="0.6">Plano</option><option value="1" selected>Normal</option><option value="1.4">Áspero</option></select>
+  Jazidas <select id="edDep"><option value="0.7">Poucas</option><option value="1" selected>Normal</option><option value="1.3">Ricas</option></select>
+  <button id="edGen">Gerar prévia</button></div>
+  <div class="row">Ferramenta <select id="edTool"><option value="1">Floresta</option><option value="2">Água</option><option value="3">Carvão</option><option value="4">Ferro</option><option value="5">Petróleo</option><option value="6">Escombros</option><option value="7">Lavoura</option><option value="0">Limpar (campo)</option><option value="bld">Prédio</option></select>
+  <span id="edBldWrap" style="display:none">Tipo <input id="edBld" value="bloco" style="width:120px" list="edBldList"><datalist id="edBldList">${Object.keys(B).map(k => `<option value="${k}">`).join('')}</datalist></span></div>
+  <canvas id="edCv" width="500" height="500" style="border:1px solid #4a5056;image-rendering:pixelated;width:500px;height:500px;cursor:crosshair"></canvas>
+  <div class="row"><button id="edApply" class="big">Aplicar e jogar com este mapa</button><button id="edExport">Baixar cenário (.json)</button><label class="chk" style="display:inline-block">Importar <input type="file" id="edImport" accept=".json"></label></div><div id="edMsg" class="small good"></div>`;
+}
+function edDraw() {
+  const cv = $('edCv'); if (!cv) return;
+  const g = cv.getContext('2d');
+  const m = genMap(ED2.seed, { amp: ED2.amp, dep: ED2.dep });
+  const cols = ['#5a6a3e', '#2d4a2d', '#2f5a78', '#1c1c1c', '#6a4a2a', '#4a3a32', '#8a7a5a', '#7a8a3a'];
+  const img = g.createImageData(500, 500);
+  for (let i = 0; i < 500 * 500; i++) {
+    const t = ED2.edits[i] !== undefined ? ED2.edits[i] : m.terr[i];
+    const c = cols[t] || cols[0];
+    img.data[i * 4] = parseInt(c.slice(1, 3), 16); img.data[i * 4 + 1] = parseInt(c.slice(3, 5), 16); img.data[i * 4 + 2] = parseInt(c.slice(5, 7), 16); img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = '#ffd27a';
+  for (const b of ED2.buildings) g.fillRect(b.x - 2, b.y - 2, 4, 4);
+  g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.fillText(`seed ${ED2.seed} · ${Object.keys(ED2.edits).length} tiles pintados · ${ED2.buildings.length} prédios`, 8, 492);
+}
+function bindEditor2() {
+  const b = $('modalBody');
+  const redraw = () => { ED2.seed = +$('edSeed').value || 4242; ED2.amp = +$('edAmp').value; ED2.dep = +$('edDep').value; edDraw(); };
+  $('edGen').onclick = redraw;
+  $('edTool').onchange = e => { ED2.tool = e.target.value; $('edBldWrap').style.display = ED2.tool === 'bld' ? '' : 'none'; };
+  const cv = $('edCv'); let painting = false;
+  const paint = e => {
+    const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 500), y = Math.floor((e.clientY - r.top) / r.height * 500);
+    if (x < 0 || y < 0 || x >= 500 || y >= 500) return;
+    if (ED2.tool === 'bld') { const t = $('edBld').value.trim(); if (B[t]) { ED2.buildings.push({ type: t, x, y }); edDraw(); } return; }
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (inb(xx, yy)) ED2.edits[idx(xx, yy)] = +ED2.tool; }
+    edDraw();
+  };
+  cv.onmousedown = e => { painting = true; paint(e); };
+  cv.onmousemove = e => { if (painting) paint(e); };
+  window.addEventListener('mouseup', () => painting = false);
+  const payload = () => ({ seed: ED2.seed, amp: ED2.amp, dep: ED2.dep, terrainEdits: ED2.edits, extraBuildings: ED2.buildings });
+  $('edApply').onclick = () => { try { localStorage.setItem('sdf_scen_file', JSON.stringify(payload())); } catch (e) { } $('edMsg').textContent = 'Cenário aplicado — próxima partida nova já nasce com este mapa.'; };
+  $('edExport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload())], { type: 'application/json' })); a.download = 'cenario-seed' + ED2.seed + '.json'; a.click(); };
+  $('edImport').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); ED2 = { seed: o.seed || 4242, amp: o.amp || 1, dep: o.dep || 1, edits: o.terrainEdits || {}, buildings: o.extraBuildings || [], tool: ED2.tool, bld: ED2.bld }; $('edSeed').value = ED2.seed; edDraw(); $('edMsg').textContent = 'Cenário importado.'; } catch (err) { $('edMsg').textContent = 'Arquivo inválido: ' + err.message; } }); };
+  edDraw();
+}
 function govHTML() {
+  const LW = (G.mp && G.mp.active && G.mp.side === 1 && G.p1) ? G.p1.laws : G.laws;
   const pth = statePathology();
   let h = `<h2>Palácio do Governo — Constituição e Decretos</h2><p>Patologia de Estado emergente: <b style="color:${pth.color}">${pth.name}</b></p><div class="laws">`;
   let _axI = 0;
@@ -494,7 +546,7 @@ function govHTML() {
     const L = LAWS[ax];
     const cd = (G.lawCd[ax] || 0) > G.time;
     h += `<details class="lawax" ${_axI++ === 0 ? 'open' : ''}><summary><b>${L.name}</b>${cd ? ` <span class="dim">(estável por ${(G.lawCd[ax] - G.time).toFixed(1)} d)</span>` : ''}</summary>` +
-      Object.keys(L.opts).map(o => `<div class="law ${G.laws[ax] === o ? 'on' : ''}" data-ax="${ax}" data-o="${o}"><b>${L.opts[o].name}</b><small>${L.opts[o].desc}</small></div>`).join('') + '</details>';
+      Object.keys(L.opts).map(o => `<div class="law ${LW[ax] === o ? 'on' : ''}" data-ax="${ax}" data-o="${o}"><b>${L.opts[o].name}</b><small>${L.opts[o].desc}</small></div>`).join('') + '</details>';
   }
   h += `</div><h4>Gerentes automáticos (opcionais)</h4><div class="row">
     <label class="chk" style="display:inline-block;margin-right:14px"><input type="checkbox" id="mgrServ"> Serviços: ajusta Saúde/Educação/Segurança pela cobertura</label>
@@ -505,7 +557,7 @@ function govHTML() {
     <label>Ração diária: <select id="ration"><option value="0.7">Reduzida (70%)</option><option value="1">Normal</option><option value="1.3">Farta (130%)</option></select></label>
     <label class="chk"><input type="checkbox" id="pensions" ${G.pensions ? 'checked' : ''}> Pensões para mutilados de guerra (${fmt(G.pop.veterans * 0.6, 1)}₴/dia)</label>
     <label class="chk"><input type="checkbox" id="resCut" ${G.resCut ? 'checked' : ''}> Racionamento elétrico: cortar luz residencial durante o dia</label>
-    ${G.laws.moeda === 'fiduciaria' ? '<button id="print">Imprimir 1.500₴ sem lastro</button>' : ''}
+    ${LW.moeda === 'fiduciaria' ? '<button id="print">Imprimir 1.500₴ sem lastro</button>' : ''}
   </div>`;
   return h;
 }

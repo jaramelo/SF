@@ -62,12 +62,12 @@ function valueNoise(seed) {
 // Mapa de 8 × 8 km (500 × 500 tiles de 16 m). Centro urbano em (250,250).
 const CITY_C = [250, 250];
 function genMap(seed, genOpts) {
-  const gAmp = (genOpts && genOpts.amp) || 1, gDep = (genOpts && genOpts.dep) || 1;
+  const gAmp = (genOpts && genOpts.amp) || 1, gDep = (genOpts && genOpts.dep) || 1, rPhase = ((seed % 97) / 97) * 6.28, rOff = ((seed % 5) - 2) * 6;
   const terr = new Uint8Array(MAP_W * MAP_H), road = new Uint8Array(MAP_W * MAP_H), height = new Uint8Array(MAP_W * MAP_H), decor = [];
   const n1 = valueNoise(seed), n2 = valueNoise(seed + 7), n3 = valueNoise(seed + 13), n4 = valueNoise(seed + 29);
   const [cx0, cy0] = CITY_C;
-  // rio largo e meandrante a leste (~150 m), com lago ao norte
-  const riverX = y => 362 + 34 * Math.sin(y / 62) + 11 * Math.sin(y / 21 + 1.3);
+  // rio largo e meandrante a leste (~150 m), com lago ao norte; posição varia com a seed
+  const riverX = y => 362 + rOff + 34 * Math.sin(y / 62) + 11 * Math.sin(y / 21 + 1.3 + rPhase);
   const lake = (x, y) => ((x - 392) / 30) ** 2 + ((y - 118) / 17) ** 2;
   for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
     const k = idx(x, y);
@@ -124,13 +124,16 @@ function initGame(seed, mode, genOpts) {
   mode = mode || 'campanha';
   seed = seed || (Date.now() & 0xffffff);
   rng = mulberry32(seed);
-  const m = genMap(seed, genOpts);
+  let EDG = genOpts, edFile = null;
+  try { const ef = JSON.parse(localStorage.getItem('sdf_scen_file') || 'null'); if (ef && !EDG) EDG = { amp: ef.amp, dep: ef.dep }; } catch (e) { }
+  const m = genMap(seed, EDG);
+  try { const ef = JSON.parse(localStorage.getItem('sdf_scen_file') || 'null'); if (ef && ef.terrainEdits) for (const k in ef.terrainEdits) { const v = +ef.terrainEdits[k]; if (v >= 0 && v <= 7) m.terr[+k] = v; } if (ef) edFile = ef; } catch (e) { }
   G = {
-    seed, genAmp: (genOpts && genOpts.amp) || 1, genDep: (genOpts && genOpts.dep) || 1, time: 8 / 24, hourAcc: 0, lastDay: 0, speed: 1, paused: false,
+    seed, genAmp: (genOpts && genOpts.amp) || 1, genDep: (genOpts && genOpts.dep) || 1, genOpts: genOpts || {}, time: 8 / 24, hourAcc: 0, lastDay: 0, speed: 1, paused: false,
     terrain: m.terr, road: m.road, height: m.height, decor: m.decor, bgrid: new Int32Array(MAP_W * MAP_H),
     explored: new Uint8Array(MAP_W * MAP_H), visible: new Uint8Array(MAP_W * MAP_H),
     buildings: [], nextId: 1, dirtyB: true, terrainDirty: true,
-    pop: { commoners: 1300, engineers: 30, scientists: 0, prisoners: 0, veterans: 0, traumatized: 0, wounded: 0 },
+    pop: { commoners: Math.round(1300 * ((genOpts && genOpts.city) || 1)), engineers: 30, scientists: 0, prisoners: 0, veterans: 0, traumatized: 0, wounded: 0 },
     soc: { morale: 52, health: 70, corruption: 12, blackMarket: 10, addiction: 4, radical: 10, approval: 55, loyalty: 62, cohesion: 50, despair: 35, inflation: 0 },
     laws: Object.assign({}, LAW_DEFAULT), lawCd: {},
     ration: 1, pensions: true, resCut: false,
@@ -172,6 +175,7 @@ function initGame(seed, mode, genOpts) {
   const SC = DATA.scenarios && DATA.scenarios[mode]; // scenario definitions (data/scenarios.json, moddable)
   if (SC && SC.bonus) for (const k in SC.bonus) { if (k === 'money') G.res.money += SC.bonus[k]; else addRes(k, SC.bonus[k]); }
   try { const ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}')[mode]; if (ov) { if (ov.bonus) for (const k in ov.bonus) { if (k === 'money') G.res.money += +ov.bonus[k] || 0; else if (+ov.bonus[k] > 0) addRes(k, +ov.bonus[k]); } for (const t of ov.extraBuildings || []) { if (!B[t]) continue; for (let r = 4; r <= 18 && !placeBuilding(t, CITY_C[0] + r, CITY_C[1] + r, false, true); r += 3) { } } } } catch (e) { /* editor override is best-effort */ }
+  try { if (edFile && edFile.extraBuildings) for (const eb of edFile.extraBuildings) { if (B[eb.type]) placeBuilding(eb.type, eb.x, eb.y, false, true); } } catch (e) { }
   for (const b of G.buildings) { const d = B[b.type]; for (const k in (d.in || {})) b.store[k] = bufCap(b, k) * 0.6; }
   syncRes();
   const off = G.buildings.find(b => b.type === 'distribuicao');
@@ -188,7 +192,9 @@ function initGame(seed, mode, genOpts) {
     syncRes(); G.nextRaidDay = 35;
   }
   if (mode === 'pvp') { // second human city-state: lite parallel economy (own treasury, population, morale)
-    G.p1 = { pop: { commoners: 320, engineers: 20, scientists: 0, prisoners: 0, veterans: 0, wounded: 0, traumatized: 0 }, soc: { morale: 52, health: 70 }, res: { money: 6000 } };
+    G.p1 = { pop: { commoners: 320, engineers: 20, scientists: 0, prisoners: 0, veterans: 0, wounded: 0, traumatized: 0 }, soc: { morale: 52, health: 70 }, res: { money: 6000 }, laws: Object.assign({}, LAW_DEFAULT), budget: { classTax: { 0: 15, 1: 15, 2: 15 }, sectorTax: { ind: 12, com: 12, agr: 12 }, dept: {}, district: {} }, research: { done: {}, current: null, progress: {}, points: 0 } };
+    G.pvpDiplo = { napUntil: 35, trade: false, tribRate: 0 };
+    if (typeof ECO === 'function') for (const k in ECO().depts) G.p1.budget.dept[k] = 100;
     for (const b of G.buildings) if (b.owner === 1 && B[b.type].storage) { b.store.food = 200; b.store.diesel = 100; b.store.concrete = 300; b.store.steel = 150; b.store.goods = 30; }
   }
 
@@ -808,9 +814,9 @@ function dailyUpdate() {
   const housingVac = Math.max(0, (G.cov.housingCap || 0) - pop);
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
-  if (fr >= 0.9 && housingR > 0.8) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed
-  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3)); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
-  else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
+  if (fr >= 0.9 && housingR > 0.8 && !(G.mode === 'pvp' && pop >= 50000)) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed (PvP cap 50k/side)
+  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
+  else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
     if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); P.commoners += n; G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
     else G.waveCd = G.time + 10;
@@ -948,6 +954,7 @@ function tradePrice(fid, res, buying) {
   if (buying) p *= m.trade * (1 + G.soc.inflation / 100) * (1.15 - rel / 400);
   else p *= 0.8 * (1 + rel / 500) * (G.laws.regime === 'corporativo' ? 1.15 : 1);
   p *= regionPriceMult(fid, res, buying);
+  if (G.pvpDiplo && G.pvpDiplo.trade) p *= 0.9; // inter-player trade pact discount
   const cityStock = G.res[res] || 0; // dynamic city-side scarcity: empty stock raises price, surplus lowers it
   p *= buying ? clamp(1.3 - cityStock / 600, 0.75, 1.6) : clamp(1.25 - cityStock / 600, 0.65, 1.35);
   return p;

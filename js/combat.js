@@ -950,6 +950,7 @@ function think(u) {
   const maxR = unitMaxRange(u);
   for (const e of foes) {
     if (!e.alive || !seenBySide(e, u.side)) continue;
+    if (G.mode === 'pvp' && G.pvpDiplo && G.time < (G.pvpDiplo.napUntil || 0) && !e.raid && !e.faction) continue; // human-vs-human truce
     const d = dist(u.x, u.y, e.x, e.y);
     if (d > Math.max(maxR, 3) * 1.05) continue;
     if (d > sight * detectMult(e, isThermal(u)) && !(u.kind === 'inf' && d < 3)) continue;

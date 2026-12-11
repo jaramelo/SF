@@ -78,7 +78,7 @@ function captureParts(u) {
 
 // ---------- Interface ----------
 function researchHTML() {
-  const R = G.research, D = DATA.research;
+  const R = (G.mp && G.mp.active && G.mp.side === 1 && G.p1) ? G.p1.research : G.research, D = DATA.research;
   let h = `<h2>Instituto de Pesquisa e Reengenharia</h2><div class="small">Pontos por dia: <b>${R.points.toFixed(1)}</b> (Institutos × engenheiros e cientistas) · Pesquisando: <b>${R.current ? TECHS()[R.current].name + ` (${Math.round(R.progress[R.current] || 0)}/${techCost(R.current)})` : '— nada —'}</b>${researchRate() <= 0 ? ' · <span class="bad">Construa um Instituto de Pesquisa</span>' : ''}</div><div class="research">`;
   for (const br in D.branches) {
     h += `<div class="rbranch"><h4>${({ metal: '⛏️', armas: '🎯', eletro: '⚡', quimica: '🧪', civil: '🏗️' })[br] || ''} ${D.branches[br]}</h4>`;
@@ -95,7 +95,7 @@ function researchHTML() {
   return h + '</div>';
 }
 function bindResearch() {
-  document.getElementById('modalBody').querySelectorAll('[data-tech]').forEach(x => x.onclick = () => { G.research.current = x.dataset.tech; renderModal(); });
+  document.getElementById('modalBody').querySelectorAll('[data-tech]').forEach(x => x.onclick = () => { if (G.mp && G.mp.active && !G.mp.replaying) { if (typeof mpRecord === 'function') mpRecord({ k: 'research', tech: x.dataset.tech }); return; } (G.mp && G.mp.side === 1 && G.p1 ? G.p1.research : G.research).current = x.dataset.tech; renderModal(); });
 }
 
 registerSystem({ name: 'pesquisa', phase: 'day', order: 25, fn: researchDay });
