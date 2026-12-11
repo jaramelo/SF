@@ -1,3 +1,15 @@
+# Update 0.6 — Guerra Total (bloco único, congelado para estabilizar)
+
+- **Força aérea completa:** hangares somam aviões à força; aeródromo ganha patrulha aérea ligável no painel, com estoque de base (diesel/munição) reabastecido da cidade.
+- **Transporte fluvial armado:** botão no cais embarca o esquadrão próximo para o cais mais distante — com risco de emboscada no rio.
+- **Água como recurso (40 no total):** poço e reservatório produzem/estocam água; plantação intensiva e lavanderia consomem; seca de verão evapora estoque. Sal, ferramentas, baterias, fibra e explosivo plástico fecham as cadeias novas.
+- **Empréstimos reais:** crédito no Orçamento (0,8%/dia, metade capitaliza), pagar dívida pelo modal; calote alimenta a falência existente.
+- **PMC:** contrato de 180 dias no Comércio — 2 esquadrões mercenários por 800₴ + 20 t de munição; ao expirar, partem.
+- **Facções dinâmicas:** agressão entre facções cresce com a sua hegemonia.
+- **Criação:** gerador com relevo/jazidas por seed no Novo Jogo; editor de cenários em dados (bônus + prédios extras por modo, salvo no navegador); 4º cenário **Deserto e seca**.
+- **Apresentação:** retratos procedurais dos líderes no mapa regional; inglês nas menus/topbar via `js/i18n.js` (prosa longa segue PT — ver `MULTIPLAYER.md`).
+- **Escala:** caminho para 200 mil+ só agregado (amostra de agentes já limitada); multiplayer fica como auditoria de determinismo em `MULTIPLAYER.md`, sem modo jogável neste ciclo.
+
 # Update 0.59 — correções dos 50 cenários (frio, zonas, epidemias, defesa)
 
 - **Frio justo:** kit de fundação no modo zero (caldeira + ETA), previsão “inverno em Xd” no topo, abrigo/refeitório reduzem mortes por frio; moral recupera mais rápido (30%/dia).

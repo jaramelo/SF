@@ -168,5 +168,35 @@
     "name": "Isolante Térmico (t)",
     "short": "Isolante",
     "price": 24
+  },
+  "agua": {
+    "name": "Água Potável (m³×10)",
+    "short": "Água",
+    "price": 4
+  },
+  "sal": {
+    "name": "Sal (t)",
+    "short": "Sal",
+    "price": 10
+  },
+  "ferramentas": {
+    "name": "Ferramentas (un×10)",
+    "short": "Ferram.",
+    "price": 30
+  },
+  "bateria": {
+    "name": "Baterias (un×10)",
+    "short": "Bateria",
+    "price": 45
+  },
+  "fibra": {
+    "name": "Fibra Óptica (km)",
+    "short": "Fibra",
+    "price": 38
+  },
+  "c4": {
+    "name": "Explosivo Plástico (kg×10)",
+    "short": "C-4",
+    "price": 60
   }
 }

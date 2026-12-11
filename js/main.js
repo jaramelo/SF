@@ -7,7 +7,7 @@ const KEYS = {};
 const mouse = { x: 0, y: 0, down: false, btn: -1, wx: 0, wy: 0, mid: false, lastX: 0, lastY: 0 };
 
 function newGame(mode, rules) {
-  initGame(rules && rules.seed ? rules.seed : undefined, mode);
+  initGame(rules && rules.seed ? rules.seed : undefined, mode, rules);
   if (typeof applyRules === 'function') applyRules(rules);
   G.sel = []; G.selB = null; G.aimX = 0; G.aimY = 0;
   rebuildUID();
@@ -63,7 +63,7 @@ function loadFromString(s) {
     ensureNets(); G.netVer = (G.netVer || 1) + 1;
     if (G.rail) G.rail = unpackTA(G.rail, Uint8Array); ensureRail(); G.railVer = (G.railVer || 1) + 1;
     ensureStreets(); ensureZoning(); ensureAgents(); ensureWar(); ensureBudget(); ensureMetro();
-    if (!G.height) { const m = genMap(G.seed); G.height = m.height; G.decor = m.decor; }
+    if (!G.height) { const m = genMap(G.seed, { amp: G.genAmp, dep: G.genDep }); G.height = m.height; G.decor = m.decor; }
     if (!G.region || G.needsRegionInit) { initRegion(); G.needsRegionInit = false; }
     if (!G.politics || G.needsPoliticsInit) { initPolitics(); G.needsPoliticsInit = false; }
     if (!G.research || G.needsResearchInit) { initResearch(true); G.needsResearchInit = false; }

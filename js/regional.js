@@ -25,7 +25,7 @@ function initRegion() {
   const fac = {};
   for (const f of FAC_IDS) {
     let mil = 0; for (const id in nodes) if (nodes[id].owner === f) mil += nodes[id].mil;
-    fac[f] = { stocks: { food: 300, steel: 200, ammo: 120, diesel: 150, electronics: 10, ligas: 5, medicine: 20, explosives: 20, rha: 30, goods: 40, concrete: 80, plastico: 20, vidro: 20, papel: 20, racao: 30, borracha: 15, solvente: 15, defensivo: 15, farmaco: 8, couro: 15, ceramica: 15, briquete: 20, tecido: 15, oleo: 12, conserva: 12, papelao: 12, isolante: 12 }, mil0: Math.max(1, mil), collapsed: false, hungry: false };
+    fac[f] = { stocks: { food: 300, steel: 200, ammo: 120, diesel: 150, electronics: 10, ligas: 5, medicine: 20, explosives: 20, rha: 30, goods: 40, concrete: 80, plastico: 20, vidro: 20, papel: 20, racao: 30, borracha: 15, solvente: 15, defensivo: 15, farmaco: 8, couro: 15, ceramica: 15, briquete: 20, tecido: 15, oleo: 12, conserva: 12, papelao: 12, isolante: 12, agua: 30, sal: 10, ferramentas: 10, bateria: 8, fibra: 8, c4: 6 }, mil0: Math.max(1, mil), collapsed: false, hungry: false };
   }
   const diplo = {}; for (const f of FAC_IDS) diplo[f] = { nap: -1, trade: false, alliance: false, embargo: false, war: false };
   G.region = { nodes, fac, diplo, spies: { agents: 0, missions: [] }, exped: [], news: [], sel: null, wonHegemony: false };
@@ -147,7 +147,7 @@ function deliverRegional(id, k, q) {
 function aiAggression() {
   const R = G.region;
   for (const f of FAC_IDS) {
-    const F = R.fac[f]; if (F.collapsed || rng() > (F.hungry ? 0.07 : 0.03)) continue;
+    const F = R.fac[f]; if (F.collapsed || rng() > (F.hungry ? 0.07 : 0.03) + (playerNodes().length / Math.max(1, Object.keys(R.nodes).length)) * 0.04) continue; // pressure grows with your hegemony
     const own = Object.keys(R.nodes).filter(id => R.nodes[id].owner === f);
     const cands = [];
     for (const id of own) for (const [v] of neighbors(id)) {
@@ -190,7 +190,7 @@ function regionBlocksRaid(f) {
 }
 
 // ---------- Comércio regional ----------
-const TRADE_KEYS = { food: 'food', steel: 'steel', ammo: 'ammo', diesel: 'diesel', electronics: 'electronics', ligas: 'ligas', medicine: 'medicine', explosives: 'explosives', rha: 'rha', narcotics: 'narcotics', fertilizer: 'fertilizer', coal: 'coal', nafta: 'nafta', goods: 'goods', concrete: 'concrete', plastico: 'plastico', vidro: 'vidro', papel: 'papel', racao: 'racao', borracha: 'borracha', solvente: 'solvente', defensivo: 'defensivo', farmaco: 'farmaco', couro: 'couro', ceramica: 'ceramica', briquete: 'briquete', tecido: 'tecido', oleo: 'oleo', conserva: 'conserva', papelao: 'papelao', isolante: 'isolante' };
+const TRADE_KEYS = { food: 'food', steel: 'steel', ammo: 'ammo', diesel: 'diesel', electronics: 'electronics', ligas: 'ligas', medicine: 'medicine', explosives: 'explosives', rha: 'rha', narcotics: 'narcotics', fertilizer: 'fertilizer', coal: 'coal', nafta: 'nafta', goods: 'goods', concrete: 'concrete', plastico: 'plastico', vidro: 'vidro', papel: 'papel', racao: 'racao', borracha: 'borracha', solvente: 'solvente', defensivo: 'defensivo', farmaco: 'farmaco', couro: 'couro', ceramica: 'ceramica', briquete: 'briquete', tecido: 'tecido', oleo: 'oleo', conserva: 'conserva', papelao: 'papelao', isolante: 'isolante', agua: 'agua', sal: 'sal', ferramentas: 'ferramentas', bateria: 'bateria', fibra: 'fibra', c4: 'c4' };
 function regionPriceMult(fid, res, buying) {
   if (!G.region || !G.region.fac[fid]) return 1;
   const s = G.region.fac[fid].stocks[res] || 0;
@@ -375,7 +375,7 @@ function regionHTML() {
     const D = R.diplo[f], F = R.fac[f];
     if (F.collapsed) return `<div class="fac"><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> — <span class="dim">colapsou</span></div>`;
     const st = [D.war ? '<span class="bad">GUERRA</span>' : '', D.alliance ? 'aliança' : '', D.trade ? 'acordo comercial' : '', D.nap > G.time ? `não agressão (${Math.ceil(D.nap - G.time)}d)` : '', D.embargo ? 'embargo' : '', F.hungry ? '<span class="warn">com fome</span>' : ''].filter(Boolean).join(' · ');
-    return `<div class="fac"><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> rel ${Math.round(G.factions[f].rel)} · força ${Math.round(G.factions[f].strength * 100)}%<div class="small">${st || '—'}</div>
+    return `<div class="fac"><canvas class="leaderCv" data-f="${f}" width="56" height="70" style="float:left;margin-right:8px;border:1px solid #111"></canvas><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> rel ${Math.round(G.factions[f].rel)} · força ${Math.round(G.factions[f].strength * 100)}%<div class="small">${st || '—'}</div>
       <div>${D.war ? `<button data-rdip="${f}:peace">Propor paz</button>` : `<button data-rdip="${f}:nap">Não agressão</button><button data-rdip="${f}:trade">Acordo comercial</button><button data-rdip="${f}:alliance">Aliança</button><button data-rwar="${f}">Declarar guerra</button>`}<button data-remb="${f}">${D.embargo ? 'Suspender embargo' : 'Embargo'}</button></div></div>`;
   }).join('');
   side += `<h4>Inteligência</h4><button data-ragent="1">Recrutar agente (300₴)</button><div class="small dim">${R.spies.missions.map(m => `${SPY_MISSIONS[m.type].name} → ${RN()[m.node].name} (${Math.max(0, m.done - G.time).toFixed(1)}d)`).join('<br>') || 'Nenhuma missão em curso.'}</div>`;
@@ -413,6 +413,16 @@ function drawRegion() {
     const x = A.x + (T.x - A.x) * f, y = A.y + (T.y - A.y) * f;
     g.fillStyle = '#d99b26'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 8, y + 6); g.lineTo(x - 8, y + 6); g.fill(); g.strokeStyle = '#111'; g.stroke();
   }
+  document.querySelectorAll('.leaderCv').forEach(cv => { // procedural leader portrait: faction colour bust, seeded variation
+    const f = cv.dataset.f, g = cv.getContext('2d'), seed = f.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const rnd = n => { const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    g.fillStyle = FACTIONS[f].color; g.globalAlpha = 0.35; g.fillRect(0, 0, 56, 70); g.globalAlpha = 1;
+    g.fillStyle = '#111'; g.fillRect(0, 58, 56, 12);
+    g.fillStyle = '#c8a88a'; g.beginPath(); g.arc(28, 26 + rnd(1) * 4, 11 + rnd(2) * 3, 0, 7); g.fill();
+    g.fillStyle = ['#2b2b2b', '#5a3a22', '#7a7268', '#3a3f4a'][Math.floor(rnd(3) * 4)]; g.fillRect(16, 14 + rnd(4) * 4, 24, 5 + rnd(5) * 4); // hair/cap band
+    g.fillStyle = '#23272c'; g.beginPath(); g.moveTo(10, 70); g.lineTo(18 + rnd(6) * 4, 42); g.lineTo(38 - rnd(6) * 4, 42); g.lineTo(46, 70); g.closePath(); g.fill();
+    g.fillStyle = FACTIONS[f].color; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText(FAC_SYMBOL[f] || '?', 28, 66);
+  });
   c.onclick = ev => {
     const rc = c.getBoundingClientRect(), mx = (ev.clientX - rc.left) * c.width / rc.width, my = (ev.clientY - rc.top) * c.height / rc.height;
     let best = null, bd = 40; for (const [id, s] of Object.entries(RN())) { const d = Math.hypot(s.x - mx, s.y - my); if (d < bd) { bd = d; best = id; } }

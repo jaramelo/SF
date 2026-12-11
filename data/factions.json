@@ -20,6 +20,7 @@
       "electronics": 1.2,
       "plastico": 1.4,
       "borracha": 1.4,
+      "agua": 1.5,
       "tecido": 1.3
     },
     "desc": "Siderúrgicas e tanques pesados antigos. Fome crônica (importa 80% da comida). Respeitam força."
@@ -36,7 +37,8 @@
       "ammo": 1.2,
       "plastico": 1.1,
       "borracha": 1.1,
-      "tecido": 1.1
+      "tecido": 1.1,
+      "sal": 0.9
     },
     "buys": {
       "narcotics": 1,
@@ -66,7 +68,8 @@
       "solvente": 1,
       "ceramica": 1,
       "oleo": 1.1,
-      "conserva": 1.1
+      "conserva": 1.1,
+      "fibra": 1.2
     },
     "buys": {
       "steel": 1.2,
@@ -89,7 +92,8 @@
       "diesel": 1.1,
       "racao": 0.9,
       "couro": 0.9,
-      "oleo": 0.9
+      "oleo": 0.9,
+      "agua": 1
     },
     "buys": {
       "medicine": 1.4,

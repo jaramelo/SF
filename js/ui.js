@@ -243,6 +243,8 @@ function buildingPanel(b) {
   if (d.barracks) h += `<h4>Recrutar</h4>` + recruitButtons();
   if (d.workshop) h += `<button data-act="shop" class="big">Abrir mesa CAD da Oficina</button>`;
   if (d.supply) h += `<p class="small dim">Reabastece diesel/munição e repara unidades num raio de ${d.supply} tiles.</p>`;
+  if (d.airfield) { const as = (typeof airStatus === 'function') ? airStatus() : null; h += `<div class="kv"><span>Força aérea</span><b>${as ? as.free + '/' + as.planes + ' aviões (' + as.hangars + ' hangares)' : '—'}</b></div><button data-act="patrol">${b.patrol ? '✔ Patrulha aérea: ligada' : 'Patrulha aérea: desligada'}</button><div class="small dim">Patrulha ligada ataca invasões sozinha a cada 4 dias, consumindo diesel/explosivos da cidade.</div>`; }
+  if (b.type === 'cais') h += `<button data-act="boatTroops">⛵ Embarcar esquadrão próximo para outro cais</button><div class="small dim">Transporte fluvial armado: leva o esquadrão de infantaria mais perto até o cais mais distante (risco de emboscada no rio).</div>`;
   h += queuesHTML() + '</div>';
   if (b.type !== 'prefeitura') h += `<button data-act="demolish" class="danger">Demolir</button>`;
   return h;
@@ -400,6 +402,8 @@ function sideAction(a) {
     case 'shop': openModal('shop'); break;
     case 'connect': if (G.selB) { const r = autoConnect(G.selB, true); if (r === -1) log('Não há caminho livre até a malha viária (raio 45).', 'bad'); else if (r === -2) log('Concreto insuficiente para a estrada.', 'bad'); else if (r > 0) log(`${r} tiles de estrada de terra construídos.`, 'good'); } break;
     case 'direct': if (sel[0]) enterDirect(sel[0]); break;
+    case 'patrol': if (G.selB) { G.selB.patrol = !G.selB.patrol; log(`Patrulha aérea ${G.selB.patrol ? 'ligada' : 'desligada'} neste aeródromo.`, 'event'); updateSide(); } break;
+    case 'boatTroops': if (G.selB && typeof boatTransfer === 'function') boatTransfer(G.selB); break;
     case 'smoke': for (const u of sel) if (u.kind === 'veh') popSmoke(u); break;
     case 'silent': for (const u of sel) if (u.kind === 'veh' && ENGINES[u.bp.engine].silent) { u.silent = !u.silent; if (u.silent && u.battery < 3) { u.silent = false; log('Baterias insuficientes para o modo silencioso.', 'bad'); } } break;
     case 'jam': for (const u of sel) if (u.kind === 'veh' && u.bp.mods.jammer) u.jamOn = !u.jamOn; break;
@@ -444,13 +448,16 @@ function renderModal(full) {
       <div class="row">${Object.keys(DIFFICULTY).map(k => `<label class="chk" style="display:inline-block;margin-right:14px" title="${esc(DIFFICULTY[k].desc)}"><input type="radio" name="ngDiff" value="${k}" ${k === 'normal' ? 'checked' : ''}> ${DIFFICULTY[k].name} <span class="dim small">— ${esc(DIFFICULTY[k].desc)}</span></label>`).join('')}</div>
       <div class="row"><label class="chk" style="display:inline-block;margin-right:14px"><input type="checkbox" id="ngRaids" checked> Ataques inimigos</label><label class="chk" style="display:inline-block;margin-right:14px"><input type="checkbox" id="ngDis" checked> Desastres</label><label class="chk" style="display:inline-block"><input type="checkbox" id="ngPol" checked> Crises políticas (golpes, revoluções, dramas)</label></div>
       <div class="row"><label class="chk">Mapa (seed): <input id="ngSeed" type="number" min="1" placeholder="aleatória" style="width:110px"> <span class="dim small">mesma seed = mesmo terreno e clima</span></label> <label class="chk">Salvamento automático: <select id="ngAuto"><option value="0">Desligado</option><option value="5">a cada 5 dias</option><option value="10" selected>a cada 10 dias</option><option value="20">a cada 20 dias</option></select></label></div>
+      <div class="row"><label class="chk">Relevo: <select id="ngAmp"><option value="0.6">Plano</option><option value="1" selected>Normal</option><option value="1.4">Áspero</option></select></label> <label class="chk">Jazidas: <select id="ngDep"><option value="0.7">Poucas</option><option value="1" selected>Normal</option><option value="1.3">Ricas</option></select></label> <button id="ngEditor">Editor de cenários (dados)</button></div>
       <div class="small dim">Ajuda e atalhos: tecla F1 ou botão Ajuda.</div>`;
       body.querySelectorAll('[data-novo]').forEach(el => el.onclick = () => {
         const diff = (body.querySelector('input[name=ngDiff]:checked') || {}).value || 'normal';
-        newGame(el.dataset.novo, { diff, raids: $('ngRaids').checked, disasters: $('ngDis').checked, politics: $('ngPol').checked, seed: $('ngSeed').value ? +$('ngSeed').value : undefined, autoSaveDays: +$('ngAuto').value });
+        newGame(el.dataset.novo, { diff, raids: $('ngRaids').checked, disasters: $('ngDis').checked, politics: $('ngPol').checked, seed: $('ngSeed').value ? +$('ngSeed').value : undefined, autoSaveDays: +$('ngAuto').value, amp: +$('ngAmp').value, dep: +$('ngDep').value });
         closeModal(); renderBuildList();
       });
+      const ngEd = $('ngEditor'); if (ngEd) ngEd.onclick = () => openModal('editor');
       break;
+    case 'editor': body.innerHTML = editorHTML(); bindEditor(); break;
     case 'moradores': body.innerHTML = moradoresHTML(); bindMoradores(); break;
     case 'seguranca': body.innerHTML = segurancaHTML() + warHTML(); bindSeguranca(); bindWar(); break;
     case 'economia': body.innerHTML = economiaHTML(); bindEconomia(); break;
@@ -459,6 +466,25 @@ function renderModal(full) {
   }
 }
 
+function editorHTML() {
+  let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { }
+  const cur = ov.porto || {};
+  const num = (id, v) => `<input id="${id}" type="number" value="${v === undefined ? 0 : v}" style="width:100px">`;
+  return `<h2>Editor de Cenários (dados)</h2><p class="small dim">Ajusta bônus de fundação e prédios extras por modo. Valores ficam neste navegador e valem no próximo jogo novo. Para distribuir, copie para <b>data/scenarios.json</b> no repositório.</p>
+  <div class="kv"><span>Modo</span><select id="edMode"><option value="porto">Portuária</option><option value="deserto">Deserto</option><option value="zero">Cidade do zero</option><option value="campanha">Campanha</option></select></div>
+  <div class="kv"><span>Bônus: moeda (₴)</span>${num('edMoney', cur.bonus && cur.bonus.money)}</div>
+  <div class="kv"><span>Bônus: comida (t)</span>${num('edFood', cur.bonus && cur.bonus.food)}</div>
+  <div class="kv"><span>Bônus: diesel (t)</span>${num('edDiesel', cur.bonus && cur.bonus.diesel)}</div>
+  <div class="kv"><span>Prédios extras (tipos, separados por vírgula)</span><input id="edExtra" value="${esc((cur.extraBuildings || []).join(', '))}" style="width:260px" placeholder="cais, armazem"></div>
+  <div class="row"><button id="edSave" class="big">Salvar ajustes</button> <button id="edReset">Limpar ajustes</button></div><div id="edMsg" class="small good"></div>`;
+}
+function bindEditor() {
+  const b = $('modalBody');
+  const load = () => { let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { } const cur = ov[$('edMode').value] || {}; $('edMoney').value = (cur.bonus && cur.bonus.money) || 0; $('edFood').value = (cur.bonus && cur.bonus.food) || 0; $('edDiesel').value = (cur.bonus && cur.bonus.diesel) || 0; $('edExtra').value = (cur.extraBuildings || []).join(', '); };
+  $('edMode').onchange = load;
+  $('edSave').onclick = () => { let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { } ov[$('edMode').value] = { bonus: { money: +$('edMoney').value || 0, food: +$('edFood').value || 0, diesel: +$('edDiesel').value || 0 }, extraBuildings: $('edExtra').value.split(',').map(s => s.trim()).filter(Boolean) }; try { localStorage.setItem('sdf_scen_editor', JSON.stringify(ov)); } catch (e) { } $('edMsg').textContent = 'Ajustes salvos — valem no próximo jogo novo neste modo.'; };
+  $('edReset').onclick = () => { try { localStorage.removeItem('sdf_scen_editor'); } catch (e) { } $('edMsg').textContent = 'Ajustes apagados.'; load(); };
+}
 function govHTML() {
   const pth = statePathology();
   let h = `<h2>Palácio do Governo — Constituição e Decretos</h2><p>Patologia de Estado emergente: <b style="color:${pth.color}">${pth.name}</b></p><div class="laws">`;
@@ -587,13 +613,14 @@ function tradeHTML() {
     else h += `<div class="row">${['krivoy', 'rionegro', 'comuna', 'hanse'].map(t => `<button data-hire="${t}">Contratar contra ${FACTIONS[t].short} (600₴)</button>`).join('')}</div>`;
     h += '</div>';
   }
-  return h + '</div>';
+  return h + `</div><div class="fac"><h4 style="color:#c8a24a">Companhia Militar Privada</h4><p class="small">Contrato de 180 dias: 2 esquadrões mercenários (800₴ + 20 t de munição), prontos perto do Palácio. Ao expirar, vão embora.</p><div class="row"><button data-pmc="1" ${G.pmc ? 'disabled' : ''}>${G.pmc ? `Em contrato até o dia ${Math.floor(G.pmc.until) + 1}` : 'Assinar contrato PMC (800₴ + 20 t munição)'}</button></div></div>`;
 }
 function bindTrade() {
   const b = $('modalBody');
   b.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { doTrade(el.dataset.f, el.dataset.r, el.dataset.b === '1'); renderModal(); });
   b.querySelectorAll('[data-trib]').forEach(el => el.onclick = () => { payTribute(el.dataset.trib); renderModal(); });
   b.querySelectorAll('[data-hire]').forEach(el => el.onclick = () => { hireBandos(el.dataset.hire); renderModal(); });
+  b.querySelectorAll('[data-pmc]').forEach(el => el.onclick = () => { if (typeof hirePMC === 'function') hirePMC(); renderModal(); });
 }
 
 function helpHTML() {

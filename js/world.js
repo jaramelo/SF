@@ -60,7 +60,8 @@ function valueNoise(seed) {
 
 // Mapa de 8 × 8 km (500 × 500 tiles de 16 m). Centro urbano em (250,250).
 const CITY_C = [250, 250];
-function genMap(seed) {
+function genMap(seed, genOpts) {
+  const gAmp = (genOpts && genOpts.amp) || 1, gDep = (genOpts && genOpts.dep) || 1;
   const terr = new Uint8Array(MAP_W * MAP_H), road = new Uint8Array(MAP_W * MAP_H), height = new Uint8Array(MAP_W * MAP_H), decor = [];
   const n1 = valueNoise(seed), n2 = valueNoise(seed + 7), n3 = valueNoise(seed + 13), n4 = valueNoise(seed + 29);
   const [cx0, cy0] = CITY_C;
@@ -71,7 +72,7 @@ function genMap(seed) {
     const k = idx(x, y);
     // relevo: colinas suaves + vale do rio
     const rd = Math.abs(x - riverX(y));
-    let h = n3(x / 55, y / 55) * 0.65 + n4(x / 18, y / 18) * 0.25 + 0.1;
+    let h = (n3(x / 55, y / 55) * 0.65 + n4(x / 18, y / 18) * 0.25 + 0.1) * gAmp;
     h -= Math.max(0, 1 - rd / 40) * 0.35;
     height[k] = clamp(Math.round(h * 255), 0, 255);
     const v = n1(x / 22, y / 22) * 0.7 + n2(x / 7, y / 7) * 0.3;
@@ -93,9 +94,9 @@ function genMap(seed) {
     for (let y = gy + 1; y < gy + 9; y++) for (let x = gx + 1; x < gx + 13; x++) if (inb(x, y) && terr[idx(x, y)] === T.GRASS) terr[idx(x, y)] = T.FIELD;
   }
   // jazidas: carvão junto à zona industrial (oeste), ferro e petróleo mais longe
-  blob(150, 272, 7, T.COAL, 1); blob(70, 410, 8, T.COAL, 1); blob(300, 60, 6, T.COAL, 1);
-  blob(320, 330, 6, T.IRON, 1); blob(90, 110, 7, T.IRON, 1); blob(430, 440, 6, T.IRON, 1);
-  blob(440, 300, 6, T.OIL, 1); blob(170, 440, 5, T.OIL, 1); blob(60, 250, 6, T.OIL, 1);
+  blob(150, 272, 7 * gDep, T.COAL, 1); blob(70, 410, 8 * gDep, T.COAL, 1); blob(300, 60, 6 * gDep, T.COAL, 1);
+  blob(320, 330, 6 * gDep, T.IRON, 1); blob(90, 110, 7 * gDep, T.IRON, 1); blob(430, 440, 6 * gDep, T.IRON, 1);
+  blob(440, 300, 6 * gDep, T.OIL, 1); blob(170, 440, 5 * gDep, T.OIL, 1); blob(60, 250, 6 * gDep, T.OIL, 1);
   // ruínas antigas
   blob(212, 205, 9, T.RUBBLE, 0.6); blob(290, 290, 6, T.RUBBLE, 0.55); blob(130, 170, 8, T.RUBBLE, 0.55); blob(330, 200, 7, T.RUBBLE, 0.5); blob(200, 360, 7, T.RUBBLE, 0.5);
   // clareira urbana
@@ -118,13 +119,13 @@ function genMap(seed) {
 }
 
 // ---------- Estado inicial ----------
-function initGame(seed, mode) {
+function initGame(seed, mode, genOpts) {
   mode = mode || 'campanha';
   seed = seed || (Date.now() & 0xffffff);
   rng = mulberry32(seed);
-  const m = genMap(seed);
+  const m = genMap(seed, genOpts);
   G = {
-    seed, time: 8 / 24, hourAcc: 0, lastDay: 0, speed: 1, paused: false,
+    seed, genAmp: (genOpts && genOpts.amp) || 1, genDep: (genOpts && genOpts.dep) || 1, time: 8 / 24, hourAcc: 0, lastDay: 0, speed: 1, paused: false,
     terrain: m.terr, road: m.road, height: m.height, decor: m.decor, bgrid: new Int32Array(MAP_W * MAP_H),
     explored: new Uint8Array(MAP_W * MAP_H), visible: new Uint8Array(MAP_W * MAP_H),
     buildings: [], nextId: 1, dirtyB: true, terrainDirty: true,
@@ -169,6 +170,7 @@ function initGame(seed, mode) {
   for (const k in start) addRes(k, start[k]);
   const SC = DATA.scenarios && DATA.scenarios[mode]; // scenario definitions (data/scenarios.json, moddable)
   if (SC && SC.bonus) for (const k in SC.bonus) { if (k === 'money') G.res.money += SC.bonus[k]; else addRes(k, SC.bonus[k]); }
+  try { const ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}')[mode]; if (ov) { if (ov.bonus) for (const k in ov.bonus) { if (k === 'money') G.res.money += +ov.bonus[k] || 0; else if (+ov.bonus[k] > 0) addRes(k, +ov.bonus[k]); } for (const t of ov.extraBuildings || []) { if (!B[t]) continue; for (let r = 4; r <= 18 && !placeBuilding(t, CITY_C[0] + r, CITY_C[1] + r, false, true); r += 3) { } } } } catch (e) { /* editor override is best-effort */ }
   for (const b of G.buildings) { const d = B[b.type]; for (const k in (d.in || {})) b.store[k] = bufCap(b, k) * 0.6; }
   syncRes();
   const off = G.buildings.find(b => b.type === 'distribuicao');

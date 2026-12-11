@@ -156,14 +156,20 @@ function drawBoats04(g) {
 }
 
 // ---------- permanent air wing, utility helis, civilian drones ----------
-function airWingDay() {
-  if (!s04on() || (G.rules && G.rules.raids === false) || G.time < (G.airWingAt || 0)) return;
+function airWingDay() { // per-base patrols: only aerodromes with patrol on strike on their own
+  if (!s04on() || (G.rules && G.rules.raids === false)) return;
   if (typeof airStatus !== 'function' || typeof playerAirStrike !== 'function') return;
   const st = airStatus(); if (!st.fields.length || st.free <= 0 || !st.ready) return;
+  for (const f of st.fields) { // base stock top-up from city reserves
+    f.airFuel = Math.min(12, (f.airFuel || 0) + ((G.res.diesel || 0) > 5 ? 1 : 0));
+    f.airAmmo = Math.min(8, (f.airAmmo || 0) + ((G.res.explosives || 0) > 2 ? 0.5 : 0));
+  }
+  const base = st.fields.find(f => f.patrol && G.time >= (f.patrolAt || 0));
+  if (!base) return;
   const foes = G.units.filter(u => u.alive && u.side === 1);
   if (!foes.length) return;
   const x = foes.reduce((a, u) => a + u.x, 0) / foes.length, y = foes.reduce((a, u) => a + u.y, 0) / foes.length;
-  if (!playerAirStrike(x, y)) { G.airWingAt = G.time + 4; log('Asa permanente: Su-25 em patrulha sobre o invasor.', 'event'); }
+  if (!playerAirStrike(x, y)) { base.patrolAt = G.time + 4; base.airFuel = Math.max(0, (base.airFuel || 0) - 1.5); base.airAmmo = Math.max(0, (base.airAmmo || 0) - 1.2); log(`Patrulha de ${B[base.type].name}: Su-25 sobre o invasor.`, 'event'); }
 }
 function heliDroneDay() {
   if (!s04on()) return;
@@ -227,6 +233,81 @@ registerSystem({ name: 'tutorial04', phase: 'day', order: 68, fn: tutorialDay })
 registerSystem({ name: 'barcos04', phase: 'day', order: 69, fn: boatsDay });
 registerSystem({ name: 'heli_drone04', phase: 'day', order: 70, fn: heliDroneDay });
 registerSystem({ name: 'asa04', phase: 'day', order: 71, fn: airWingDay });
+
+// ---------- river troop transport (armed barges between wharves) ----------
+function boatTransfer(fromB) {
+  const cais = G.buildings.filter(b => b.built && b.type === 'cais');
+  if (cais.length < 2) { log('Transporte fluvial: precisa de pelo menos 2 cais construídos.', 'bad'); return; }
+  const dst = cais.filter(c => c !== fromB).sort((a, b) => dist(bcx(b), bcy(b), bcx(fromB), bcy(fromB)) - dist(bcx(a), bcy(a), bcx(fromB), bcy(fromB)))[0];
+  const u = G.units.filter(x => x.alive && x.side === 0 && x.kind === 'inf' && !x.path).sort((a, b) => dist(a.x, a.y, bcx(fromB), bcy(fromB)) - dist(b.x, b.y, bcx(fromB), bcy(fromB)))[0];
+  if (!u || dist(u.x, u.y, bcx(fromB), bcy(fromB)) > 6) { log('Nenhum esquadrão de infantaria parado junto a este cais.', 'bad'); return; }
+  G.boatTransits = G.boatTransits || [];
+  G.boatTransits.push({ type: u.type, men: u.men, name: u.name, arrive: G.time + 2, x: bcx(dst), y: bcy(dst) });
+  u.alive = false; u.gone = true; G.units = G.units.filter(x => x !== u); rebuildUID();
+  log(`Barcaça armada: ${u.name} embarcando rumo a ${B[dst.type].name}.`, 'event');
+}
+function boatTransitDay() {
+  if (!G.boatTransits || !G.boatTransits.length) return;
+  for (let i = G.boatTransits.length - 1; i >= 0; i--) {
+    const t = G.boatTransits[i]; if (G.time < t.arrive) continue;
+    G.boatTransits.splice(i, 1);
+    if (!s04on() || rng() < 0.15) { log(`Embosca no rio: a barcaça de ${t.name} foi atingida a caminho — sobreviventes desembarcaram feridos.`, 'bad'); const u = spawnInf(t.type, 0, t.x, t.y); if (u) u.men = Math.max(1, Math.floor(t.men / 2)); continue; }
+    const u = spawnInf(t.type, 0, t.x, t.y); if (u) { u.men = t.men; log(`${t.name} desembarcou no destino fluvial.`, 'good'); }
+  }
+}
+registerSystem({ name: 'barco_transito', phase: 'day', order: 72, fn: boatTransitDay });
+
+// ---------- drought: summer dry spells burn stored water ----------
+function droughtDay() {
+  if (!s04on() || (G.rules && G.rules.disasters === false)) return;
+  if (!(G.droughtDays > 0) && seasonIdx() === 1 && rng() < 0.02) { G.droughtDays = 8; log('SECA: o calor rachou a terra — poços rendem menos e reservatórios evaporam.', 'bad'); }
+  if (G.droughtDays > 0) {
+    G.droughtDays--;
+    const take = Math.min(3, G.res.agua || 0);
+    if (take > 0) G.res.agua -= take;
+  }
+}
+registerSystem({ name: 'seca04', phase: 'day', order: 62, fn: droughtDay });
+
+// ---------- loans: credit with daily interest ----------
+function borrowMoney(amt) {
+  G.loan = (G.loan || 0) + amt; G.res.money += amt;
+  log(`Empréstimo de ${amt}₴ tomado (juros de 0,8%/dia sobre ${Math.round(G.loan)}₴).`, 'warn');
+}
+function repayLoan() {
+  const payAmt = Math.min(Math.max(0, G.res.money), G.loan || 0);
+  if (payAmt <= 0) { log('Sem caixa para pagar o empréstimo.', 'bad'); return; }
+  G.res.money -= payAmt; G.loan -= payAmt;
+  log(`Pagamento de ${Math.round(payAmt)}₴ ao credor. Saldo devedor: ${Math.round(G.loan)}₴.`, 'good');
+}
+function loanDay() {
+  if (!G.loan || G.loan <= 0) return;
+  const interest = G.loan * 0.008;
+  G.res.money -= interest; G.loan += interest * 0.5; // half the interest is charged now, half capitalizes
+  if (Math.floor(G.time) % 10 === 0) log(`Juros do empréstimo: −${Math.round(interest)}₴ hoje; dívida de ${Math.round(G.loan)}₴.`, 'warn');
+}
+registerSystem({ name: 'emprestimo04', phase: 'day', order: 61, fn: loanDay });
+
+// ---------- PMC mercenary contracts ----------
+function hirePMC() {
+  if (!canAfford({ money: 800, ammo: 20 })) { log('Contrato PMC: faltam 800₴ e 20 t de munição.', 'bad'); return; }
+  pay({ money: 800, ammo: 20 });
+  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const ids = [];
+  for (let i = 0; i < 2; i++) { const u = spawnInf('merc', 0, bcx(pref) + i * 3 - 2, bcy(pref) + 4); if (u) ids.push(u.id); }
+  G.pmc = { until: G.time + 180, ids };
+  log('PMC contratada: 2 esquadrões mercenários por 180 dias. Ao fim do contrato, vão embora — ou renegociam.', 'event');
+}
+function pmcDay() {
+  if (!G.pmc) return;
+  if (G.time >= G.pmc.until) {
+    for (const u of G.units) if (G.pmc.ids.includes(u.id) && u.alive) { u.alive = false; u.gone = true; }
+    G.units = G.units.filter(u => u.alive); rebuildUID();
+    log('Contrato PMC expirado: os mercenários partiram com o pagamento. O quartel ficou vazio.', 'warn');
+    G.pmc = null;
+  }
+}
+registerSystem({ name: 'pmc04', phase: 'day', order: 69, fn: pmcDay });
 
 // boat visuals hook (same pattern as cidade_ui)
 if (typeof window !== 'undefined' && typeof window.render === 'function') {

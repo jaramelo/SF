@@ -900,9 +900,10 @@ function antiAir(dt) {
 // ataque aéreo do jogador (aeródromo): devolve mensagem de erro ou null
 function airStatus() {
   const fields = G.buildings.filter(b => b.built && B[b.type].airfield);
+  const hangars = G.buildings.filter(b => b.built && b.type === 'hangar').length;
   G.air = G.air || { lost: 0, out: 0, readyAt: 0 };
-  const planes = Math.max(0, fields.length * 2 - (G.air.lost || 0));
-  return { fields, planes, free: Math.max(0, planes - (G.air.out || 0)), ready: G.time >= (G.air.readyAt || 0) };
+  const planes = Math.max(0, fields.length * 2 + hangars - (G.air.lost || 0));
+  return { fields, planes, hangars, free: Math.max(0, planes - (G.air.out || 0)), ready: G.time >= (G.air.readyAt || 0) };
 }
 const AIRSTRIKE_COST = { diesel: 1.5, explosives: 1.2 };
 function playerAirStrike(x, y) {
