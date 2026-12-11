@@ -116,7 +116,7 @@ function updateTop() {
   const pth = statePathology();
   const temp = getTemp();
   const tac = tacticalActive() ? ` · <span title="Tempo tático ×${TACTICAL_DILATION} (combate/movimento)">⏱</span>` : '';
-  $('date').innerHTML = `${dateStr()}<br><span class="dim">${season().name} · ${temp.toFixed(0)} °C${G.rain ? (seasonIdx() === 3 ? ' · nevasca' : ' · chuva/lama') : ''}${isNight() ? ' · noite' : ''}${tac}</span>`;
+  $('date').innerHTML = `${dateStr()}<br><span class="dim">${season().name} · ${temp.toFixed(0)} °C${G.rain ? (seasonIdx() === 3 ? ' · nevasca' : ' · chuva/lama') : ''}${isNight() ? ' · noite' : ''}${(() => { const si = seasonIdx(); if (si === 3) return ''; const dw = (3 - si) * 20 - (Math.floor(G.time) % 20); return dw <= 20 ? ` · ❄ inverno em ${dw}d` : ''; })()}${tac}</span>`;
   const st2 = (lab, v, bad, tip) => `<span class="${bad ? 'bad' : ''}" title="${esc(tip)}">${lab} <b>${v}</b></span>`;
   $('state').innerHTML = st2('Moral', G.soc.morale.toFixed(0), G.soc.morale < 35, 'Moral da população') + st2('Lealdade', G.soc.loyalty.toFixed(0), G.soc.loyalty < 40, 'Lealdade ao regime') + st2('Corrupção', G.soc.corruption.toFixed(0) + '%', G.soc.corruption > 45, 'Corrupção do aparato estatal')
     + st2('Soldados', `${soldierCount()}/${soldierCap()}`, false, 'Soldados / capacidade dos quartéis') + `<span title="Patologia de Estado / regime"><span style="color:${pth.color}">■</span> <b>${pth.name}</b></span>`;
@@ -162,8 +162,8 @@ function updateSide() {
   const sel = (G.sel || []).map(uById).filter(Boolean);
   if (sel.length) { el.innerHTML = sel.length === 1 ? unitPanel(sel[0]) : multiPanel(sel); bindSide(); return; }
   if (G.selB && G.buildings.includes(G.selB)) { el.innerHTML = buildingPanel(G.selB); bindSide(); return; }
-  el.innerHTML = (G.mode === 'zero' ? `<h3>Marcos — Cidade do zero</h3>` : G.mode === 'porto' ? `<h3>Objetivos — Cidade-Estado Portuária</h3>` : `<h3>Objetivos — “O Inverno de Karaganda”</h3>`) + objectivesFor().map(o => `<div class="obj ${G.objectivesDone[o.id] ? 'done' : ''}">${G.objectivesDone[o.id] ? '✔' : '○'} ${o.text}</div>`).join('') +
-    (typeof TUT04 !== 'undefined' ? `<h4>📘 Tutorial guiado</h4>` + TUT04.map((t, i) => `<div class="obj ${(G.tutStep || 0) > i ? 'done' : ''}">${(G.tutStep || 0) > i ? '✔' : (G.tutStep || 0) === i ? '▶' : '○'} ${esc(t[1])}</div>`).join('') : '') +
+  el.innerHTML = (G.mode === 'zero' || G.mode === 'deserto' ? `<h3>Marcos — Cidade do zero</h3>` : G.mode === 'porto' ? `<h3>Objetivos — Cidade-Estado Portuária</h3>` : `<h3>Objetivos — “O Inverno de Karaganda”</h3>`) + objectivesFor().map(o => `<div class="obj ${G.objectivesDone[o.id] ? 'done' : ''}">${G.objectivesDone[o.id] ? '✔' : '○'} ${o.text}</div>`).join('') +
+    (typeof TUT04 !== 'undefined' ? `<h4>📘 Tutorial guiado</h4>` + TUT04.map((t, i) => `<div class="obj ${(G.tutStep || 0) > i ? 'done' : ''}">${(G.tutStep || 0) > i ? '✔' : (G.tutStep || 0) === i ? '▶' : '○'} ${esc(t[1])}${(G.tutStep || 0) === i ? ` <button data-tutgo="${i}">Fazer agora ▸</button>` : ''}</div>`).join('') : '') +
     `<button data-goto="incident" style="margin:4px 0">⌖ Ir ao incidente</button>` +
     `<p class="dim small">Selecione edifícios ou unidades. Botão direito move; Ctrl+direito = avançar atacando; clique direito num inimigo = atacar. C = comando direto.</p>` + queuesHTML();
   bindSide();
@@ -366,6 +366,7 @@ function multiPanel(sel) {
 
 function bindSide() {
   const el = $('side');
+  el.querySelectorAll('[data-tutgo]').forEach(b => b.onclick = () => { const i = +b.dataset.tutgo; const cat = ['zona', 'redes', 'redes', 'agro'][i]; if (cat) setBuildOpen(true, cat); else if (i === 4) openModal('pesquisa'); else if (i === 5) openModal('trade'); else if (i === 6) openModal('seguranca'); });
   el.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { UI.bTab = b.dataset.btab; updateSide(); });
   el.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => {
     const inc = (G.incidents || [])[0], ib = inc && bById(inc.bid);
@@ -437,6 +438,7 @@ function renderModal(full) {
         <div class="fac"><h3>Campanha — O Inverno de Karaganda</h3><div class="small">Você herda um complexo siderúrgico semi-abandonado, um microrrayon, fazendas e uma milícia. 60 dias até o inverno de −30 °C, saqueadores desde o dia 10.</div><button class="big" data-novo="campanha">Começar campanha</button></div>
         <div class="fac"><h3>Cidade do zero (modo livre)</h3><div class="small">Terreno aberto de 8 × 8 km com o Palácio, escritórios de obra e logística, geradores a diesel e 320 colonos acampados. Trace ruas, pinte zonas e planeje tudo. Trégua de 35 dias.</div><button class="big" data-novo="zero">Começar do zero</button></div>
         <div class="fac"><h3>Cidade-Estado Portuária</h3><div class="small">O mesmo complexo siderúrgico, refeito para o rio: dois cais de margem, pesca, barcaças de carga e passageiros. Bônus de fundação em data/scenarios.json.</div><button class="big" data-novo="porto">Começar no porto</button></div>
+        <div class="fac"><h3>Deserto e Seca</h3><div class="small">Fundar no calor permanente: 320 colonos, trégua de 35 dias, mas água e sombra valem ouro. Marcos do modo livre.</div><button class="big" data-novo="deserto">Começar no deserto</button></div>
       </div>
       <h4>Dificuldade e regras</h4>
       <div class="row">${Object.keys(DIFFICULTY).map(k => `<label class="chk" style="display:inline-block;margin-right:14px" title="${esc(DIFFICULTY[k].desc)}"><input type="radio" name="ngDiff" value="${k}" ${k === 'normal' ? 'checked' : ''}> ${DIFFICULTY[k].name} <span class="dim small">— ${esc(DIFFICULTY[k].desc)}</span></label>`).join('')}</div>

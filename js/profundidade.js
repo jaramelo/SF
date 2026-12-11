@@ -133,7 +133,7 @@ function demoDay() {
 // ---------- mais derrotas ----------
 function defeatsDay() {
   const pop = totalPop(); G.hist.peakPop = Math.max(G.hist.peakPop || 0, pop);
-  if (G.time > 10 && pop < Math.max(60, G.hist.peakPop * 0.2)) return gameOver(`Êxodo: a cidade se esvaziou (${Math.round(pop)} moradores de um pico de ${Math.round(G.hist.peakPop)}). Os últimos partiram levando o que podiam carregar.`);
+  if (G.time > 10 && pop < Math.max(60, G.hist.peakPop * 0.1)) return gameOver(`Êxodo: a cidade se esvaziou (${Math.round(pop)} moradores de um pico de ${Math.round(G.hist.peakPop)}). Os últimos partiram levando o que podiam carregar.`);
   if ((G.lastFoodRatio === undefined ? 1 : G.lastFoodRatio) < 0.3) { G.famineDays = (G.famineDays || 0) + 1; if (G.famineDays === 5) log('FOME GENERALIZADA: em 12 dias de fome a cidade entra em colapso.', 'bad'); if (G.famineDays >= 12) return gameOver('Colapso pela fome: depois de doze dias sem comida, o povo saqueou os armazéns e o Estado deixou de existir.'); }
   else G.famineDays = 0;
   if (!G.buildings.some(b => b.type === 'prefeitura')) return gameOver('O Palácio caiu: sem sede de governo, a Cidade-Estado se desfez.');

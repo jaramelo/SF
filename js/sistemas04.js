@@ -14,18 +14,20 @@ function epidemicRisk() {
   const cov = G.cov || {};
   const crowd = cov.housingCap ? clamp(pop / Math.max(1, cov.housingCap) - 1, 0, 1.5) : 0.5;
   const water = cov.waterCap ? clamp(cov.waterCap / pop, 0, 1) : 0.4;
-  return clamp(crowd * 0.5 + (G.pollExpo || 0) * 0.4 + (1 - water) * 0.5, 0, 1.2);
+  const backlog = clamp(((G.burial && G.burial.backlog) || 0) / 200, 0, 0.5); // unburied dead feed outbreaks (crematoriums clear it)
+  return clamp(crowd * 0.5 + (G.pollExpo || 0) * 0.4 + (1 - water) * 0.5 + backlog, 0, 1.2);
 }
 function epidemicDay() {
   if (!s04on() || (G.rules && G.rules.disasters === false)) return;
   if (G.epidemic) {
     const e = G.epidemic; e.days--;
-    const deaths = Math.max(0, Math.round(totalPop() * 0.002 * e.sev));
+    const san = clamp(((G.cov.waterCap || 0) / Math.max(1, totalPop())) * 0.5 + ((G.cov.healthCap || 0) / Math.max(1, totalPop())) * 0.5, 0, 1); // sanitation cuts lethality
+    const deaths = Math.max(0, Math.round(totalPop() * 0.002 * e.sev * (1.3 - san * 0.8)));
     if (deaths) G.pop.commoners = Math.max(0, G.pop.commoners - deaths);
     G.soc.health = clamp(G.soc.health - 2 * e.sev, 0, 100);
     G.soc.morale = clamp(G.soc.morale - 1.5 * e.sev, 0, 100);
     const vax = G.buildings.some(b => b.built && b.type === 'vacinas');
-    if (vax && (G.res.medicine || 0) > 4) { G.res.medicine -= 4; e.days -= 2; }
+    if (vax && (G.res.medicine || 0) > 4) { G.res.medicine -= 4; e.days = Math.min(e.days, 2); } // vaccine plant ends outbreaks fast
     if (rng() < 0.15) log(`Epidemia: ${deaths} mortes hoje; hospitais no limite.`, 'bad');
     if (e.days < 0) { G.epidemic = null; log('A epidemia arrefeceu. Os bairros voltam ao normal.', 'good'); }
     return;
@@ -94,6 +96,7 @@ function ruinsDay() {
 const TUT04 = [
   [0, 'trace uma avenida e pinte zona residencial (construção → Vias/Zonas); casas nascem sozinhas onde há rua e demanda.'],
   [1, 'ligue energia: geradores bastam no começo; prédios longe da subestação precisam de Linha de Transmissão.'],
+  [2, 'complete as redes: tubulação de calor (caldeira) e adutora de água (ETA) — casa sem rede não tem satisfação no inverno.'],
   [3, 'comida primeiro: fazendas e silo antes do inverno; os números de fome aparecem no painel de moradores (Y).'],
   [6, 'pesquisa (U) libera prédios e blindados; o Instituto precisa de cientistas empregados.'],
   [10, 'comércio (T) e Mapa Regional (R): facções vendem o que falta — preço sobe quando seu estoque acaba.'],
@@ -118,11 +121,11 @@ function boatsDay() {
   G.res.money += 12 * cais; // freight and passenger tolls on the river
   if (cais >= 2) { // barge shuttle: move food/diesel from the fuller wharf store to the emptier one
     const [A, B] = caisB;
-    for (const k of ['food', 'diesel']) {
+    for (const k of ['food', 'diesel', 'steel', 'concrete']) {
       const qa = A.store[k] || 0, qb = B.store[k] || 0, diff = qa - qb;
       if (Math.abs(diff) < 4) continue;
       const src = diff > 0 ? A : B, dst = diff > 0 ? B : A;
-      const q = Math.min(Math.abs(diff) / 2, 8, B[dst.type].storage.cap - storeUsed(dst));
+      const q = Math.min(Math.abs(diff) / 2, (k === 'steel' || k === 'concrete') ? 12 : 8, B[dst.type].storage.cap - storeUsed(dst));
       if (q <= 0.01) continue;
       takeLocal(src, k, q); dst.store[k] = (dst.store[k] || 0) + q; RESRAW[k] = (RESRAW[k] || 0) + q;
     }

@@ -25,7 +25,7 @@ function initRegion() {
   const fac = {};
   for (const f of FAC_IDS) {
     let mil = 0; for (const id in nodes) if (nodes[id].owner === f) mil += nodes[id].mil;
-    fac[f] = { stocks: { food: 300, steel: 200, ammo: 120, diesel: 150, electronics: 10, ligas: 5, medicine: 20, explosives: 20, rha: 30, goods: 40, concrete: 80, plastico: 20, vidro: 20, papel: 20, racao: 30, borracha: 15, solvente: 15, defensivo: 15, farmaco: 8, couro: 15, ceramica: 15, briquete: 20, tecido: 15 }, mil0: Math.max(1, mil), collapsed: false, hungry: false };
+    fac[f] = { stocks: { food: 300, steel: 200, ammo: 120, diesel: 150, electronics: 10, ligas: 5, medicine: 20, explosives: 20, rha: 30, goods: 40, concrete: 80, plastico: 20, vidro: 20, papel: 20, racao: 30, borracha: 15, solvente: 15, defensivo: 15, farmaco: 8, couro: 15, ceramica: 15, briquete: 20, tecido: 15, oleo: 12, conserva: 12, papelao: 12, isolante: 12 }, mil0: Math.max(1, mil), collapsed: false, hungry: false };
   }
   const diplo = {}; for (const f of FAC_IDS) diplo[f] = { nap: -1, trade: false, alliance: false, embargo: false, war: false };
   G.region = { nodes, fac, diplo, spies: { agents: 0, missions: [] }, exped: [], news: [], sel: null, wonHegemony: false };
@@ -190,7 +190,7 @@ function regionBlocksRaid(f) {
 }
 
 // ---------- Comércio regional ----------
-const TRADE_KEYS = { food: 'food', steel: 'steel', ammo: 'ammo', diesel: 'diesel', electronics: 'electronics', ligas: 'ligas', medicine: 'medicine', explosives: 'explosives', rha: 'rha', narcotics: 'narcotics', fertilizer: 'fertilizer', coal: 'coal', nafta: 'nafta', goods: 'goods', concrete: 'concrete', plastico: 'plastico', vidro: 'vidro', papel: 'papel', racao: 'racao', borracha: 'borracha', solvente: 'solvente', defensivo: 'defensivo', farmaco: 'farmaco', couro: 'couro', ceramica: 'ceramica', briquete: 'briquete', tecido: 'tecido' };
+const TRADE_KEYS = { food: 'food', steel: 'steel', ammo: 'ammo', diesel: 'diesel', electronics: 'electronics', ligas: 'ligas', medicine: 'medicine', explosives: 'explosives', rha: 'rha', narcotics: 'narcotics', fertilizer: 'fertilizer', coal: 'coal', nafta: 'nafta', goods: 'goods', concrete: 'concrete', plastico: 'plastico', vidro: 'vidro', papel: 'papel', racao: 'racao', borracha: 'borracha', solvente: 'solvente', defensivo: 'defensivo', farmaco: 'farmaco', couro: 'couro', ceramica: 'ceramica', briquete: 'briquete', tecido: 'tecido', oleo: 'oleo', conserva: 'conserva', papelao: 'papelao', isolante: 'isolante' };
 function regionPriceMult(fid, res, buying) {
   if (!G.region || !G.region.fac[fid]) return 1;
   const s = G.region.fac[fid].stocks[res] || 0;

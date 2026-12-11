@@ -145,7 +145,7 @@ function setupInput() {
         }
         if (UI.placing === 'metrolinha') {
           const b = buildingAt(tx, ty);
-          if (!b || !b.built || b.type !== 'estacaoMetro') { log('Clique numa Estação de Metrô construída.', 'bad'); return; }
+          if (!b || !b.built || !B[b.type].passenger) { log('Clique numa Estação de Metrô ou de Passageiros construída.', 'bad'); return; }
           if (UI.lineDraft.length >= 2 && b.id === UI.lineDraft[0]) { const err = createMetroLine(UI.lineDraft); if (err) log(err, 'bad'); UI.lineDraft = null; UI.placing = null; renderBuildList(); return; }
           if (!UI.lineDraft.includes(b.id)) UI.lineDraft.push(b.id);
           return;

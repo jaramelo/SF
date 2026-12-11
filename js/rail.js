@@ -83,7 +83,7 @@ function createRailLine(stationIds) {
 function createMetroLine(stationIds) { // underground passenger line between metro stations (tunnelled, no rails needed)
   const st = stationIds.map(bById).filter(Boolean);
   if (st.length < 2) return 'Uma linha de metrô precisa de pelo menos 2 estações de metrô.';
-  if (st.some(s => s.type !== 'estacaoMetro')) return 'O metrô só para em Estações de Metrô.';
+  if (st.some(s => !B[s.type].passenger)) return 'O metrô só para em estações de metrô ou de passageiros.';
   const l = { id: (G.nextLine = (G.nextLine || 0) + 1), name: 'Metrô ' + G.nextLine, color: LINE_COLORS[(G.nextLine + 5) % LINE_COLORS.length], stops: stationIds.slice(), rail: true, kind: 'metro', load: {}, load2: null, load3: null };
   G.lines.push(l); l._geo = null;
   if (!addTrain(l)) { G.lines = G.lines.filter(x => x !== l); return 'Sem recursos para o primeiro trem do metrô (30 t aço, 600₴).'; }

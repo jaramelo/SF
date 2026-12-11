@@ -1,3 +1,14 @@
+# Update 0.59 — correções dos 50 cenários (frio, zonas, epidemias, defesa)
+
+- **Frio justo:** kit de fundação no modo zero (caldeira + ETA), previsão “inverno em Xd” no topo, abrigo/refeitório reduzem mortes por frio; moral recupera mais rápido (30%/dia).
+- **Zona que evolui e decai:** evolução exige satisfação+riqueza e demanda ativa; decadência segue condição física + 20 dias desocupado; prédio zonado **auto-conecta** às redes próximas; materiais 50/50 com as obras do jogador.
+- **Epidemias por saneamento:** água/saúde cortam letalidade, corpos sem sepultura alimentam o risco (crematório resolve), vacina encurta o surto para 2 dias.
+- **Desastres:** enchente todo degelo (chance de primavera ×5, nível de subida maior); terremoto segue raro; aviso no dia.
+- **Defesa:** rampa de raid inicial 0,4× até o dia 30, guarnição inicial reforçada (+1 esquadrão regular, +1 exo), batalha em massa +30% de dano da infantaria.
+- **População:** teto de entrada maior (moradia +20% da população), êxodo só abaixo de 10% do pico.
+- **Conteúdo:** óleo, conserva, papelão e isolante (34 recursos, 137 prédios) com comércio próprio; **cenário Deserto e seca**; barcaças movem aço/concreto entre cais; metrô aceita estações de passageiros como paradas.
+- **Tutorial:** lição de redes no dia 2 com botão “Fazer agora” no painel lateral.
+
 # Update 0.58 — correções de fluxo (religião, calor, zoneamento, população, importação)
 
 - **Conflito religioso desinchou:** tensão agora exige revolta alta (escala a partir de grievance 55), tem intervalo mínimo de 7 dias por distrito, chance reduzida à metade e **não briga se as duas fés têm templo** na cidade. Nome religioso só quando a diversidade religiosa supera a ideológica.

@@ -148,5 +148,25 @@
     "name": "Tecido (t)",
     "short": "Tecido",
     "price": 24
+  },
+  "oleo": {
+    "name": "Óleo Vegetal (t)",
+    "short": "Óleo",
+    "price": 18
+  },
+  "conserva": {
+    "name": "Conservas (t)",
+    "short": "Conserva",
+    "price": 26
+  },
+  "papelao": {
+    "name": "Papelão (t)",
+    "short": "Papelão",
+    "price": 14
+  },
+  "isolante": {
+    "name": "Isolante Térmico (t)",
+    "short": "Isolante",
+    "price": 24
   }
 }

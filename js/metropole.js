@@ -102,7 +102,7 @@ function disasterDay() {
   if (G.testFast && !G.allowDisasters) return; // os testes antigos não contam com eventos aleatórios
   if (G.rules && G.rules.disasters === false) return; // regra da partida: sem desastres
   const si = seasonIdx();
-  if (G.rain && rng() < (si === 0 ? 0.05 : 0.008)) floodDisaster();
+  if (G.rain && rng() < (si === 0 ? 0.25 : 0.008)) floodDisaster(); // thaw floods: spring rain almost guarantees one per season
   if (rng() < 0.0025) earthquake();
   for (const b of G.buildings) {
     const h = HAZARD[b.type] || (B[b.type].explosive && B[b.type].workers ? 1 : 0);
@@ -125,7 +125,7 @@ function isLevee(k) { const id = G.bgrid[k]; if (!id) return false; const b = BI
 function floodDisaster(force) {
   const U = urbanBox(), x0 = clamp(Math.floor(U.x0) - 20, 0, MAP_W - 1), y0 = clamp(Math.floor(U.y0) - 20, 0, MAP_H - 1), x1 = clamp(Math.ceil(U.x1) + 20, 0, MAP_W - 1), y1 = clamp(Math.ceil(U.y1) + 20, 0, MAP_H - 1);
   const H = G.height; if (!H) return 0;
-  const rise = 4 + Math.floor(rng() * 10), days = 2 + Math.floor(rng() * 3), maxD = 22;
+  const rise = 10 + Math.floor(rng() * 22), days = 2 + Math.floor(rng() * 3), maxD = 22;
   // sementes: tiles secos encostados na água; a água avança enquanto o terreno estiver abaixo do nível da cheia
   const seen = new Map(), q = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {

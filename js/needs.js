@@ -60,6 +60,7 @@ function needsHour(h) {
     n.water = (b.type === 'favela' || b.type === 'z_barraco') ? 0.3 : (b.watered || 0);
     let sat = 0; for (const k in NEED_W) sat += NEED_W[k] * (n[k] || 0);
     if (b.type === 'favela') sat *= 0.7;
+    if (leis) sat = Math.max(sat, 38); // neighborhood bonus: leisure nearby floors satisfaction
     if (housingMult() > 1 && b.type !== 'favela') sat -= 8; // kommunalka: cozinha e banheiro divididos
     if (b.condition !== undefined && b.condition < 50) sat -= (50 - b.condition) * 0.4; // infiltração, mofo, elevador parado
     if (B[b.type].housing >= 200 && !leis) sat -= 5; // blocos densos sem praça: claustrofobia

@@ -607,7 +607,7 @@ function scheduleRaids() {
   G.forceRaid = null;
   if (!fid) { let tot = 0; for (const f in w) tot += w[f]; let r = rng() * tot; for (const f in w) { r -= w[f]; if (r <= 0) { fid = f; break; } } }
   if (!fid) fid = 'bandos';
-  const s = (0.7 + G.time / 24) * facState(fid).strength * (G.time < 25 ? clamp(0.55 + G.time / 50, 0.55, 1) : 1); // early raids start weaker, full strength from day 25
+  const s = (0.7 + G.time / 24) * facState(fid).strength * (G.time < 30 ? clamp(0.4 + G.time / 75, 0.4, 1) : 1); // early raids start weaker, full strength from day 30
   const edge = FACTIONS[fid].edge === '?' ? pick(['N', 'S', 'W']) : FACTIONS[fid].edge;
   const comp = raidComposition(fid, s);
   const lead = G.cov.sigint > 0 ? rnd(2.2, 3) : rnd(0.3, 1);
@@ -1286,7 +1286,7 @@ function infCombat(u, dt, tgt) {
     if (vis && d <= RIFLE_RANGE) {
       u.flashT = 1.2;
       if (t.kind === 'inf') {
-        const k = u.men * acc * (1 - d / RIFLE_RANGE * 0.6) * (inCover(t) ? 0.5 * fortMul(t) : 1) * (t.exo ? 0.4 : 1) * 0.18;
+        const k = u.men * acc * (1 - d / RIFLE_RANGE * 0.6) * (inCover(t) ? 0.5 * fortMul(t) : 1) * (t.exo ? 0.4 : 1) * 0.18 * (G.units.length > 150 ? 1.3 : 1); // mass battles hit harder
         infCasualties(t, Math.floor(k + rng()), u);
         t.supp = Math.min(100, t.supp + u.men * 3);
         fxTracer(u.x, u.y, t.x + rnd(-0.4, 0.4), t.y + rnd(-0.4, 0.4), '#ffe9a0', 0.06);

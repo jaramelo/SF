@@ -159,7 +159,7 @@ function initGame(seed, mode) {
     return b;
   };
   G.mode = mode;
-  if (mode === 'zero') buildEmptyStart(P); else buildStartCity(P);
+  if (mode === 'zero') buildEmptyStart(P); else if (mode === 'deserto') { buildEmptyStart(P); G.weatherOffset = 18; } else buildStartCity(P);
   if (mode === 'porto') buildPortExtras(P);
   for (const b of G.buildings) { b.built = true; b.progress = 1; }
   for (const b of G.buildings) autoConnect(b, false);
@@ -178,7 +178,7 @@ function initGame(seed, mode) {
   const stopsIni = G.buildings.filter(b => b.type === 'ponto').map(b => b.id);
   if (stopsIni.length >= 2) { const errL = createLine(stopsIni); if (errL) console.warn('linha inicial:', errL); }
   if (G.lines[0]) G.lines[0].name = 'Linha 1 — Mina';
-  if (mode === 'zero') { // colonos, estoques de fundação e trégua inicial
+  if (mode === 'zero' || mode === 'deserto') { // colonos, estoques de fundação e trégua inicial
     G.pop.commoners = 300; G.pop.engineers = 20;
     const extra = { money: 5000, concrete: 520, steel: 300, diesel: 320, food: 460, goods: 60 }; // cabe no pátio + armazém iniciais
     for (const k in extra) { if (k === 'money') G.res.money += extra[k]; else addRes(k, extra[k]); }
@@ -189,14 +189,15 @@ function initGame(seed, mode) {
   const pf = G.buildings.find(b => b.type === 'prefeitura'), qt = G.buildings.find(b => b.type === 'quartel') || pf;
   spawnInf('milicia', 0, bcx(pf) + 4, bcy(pf) + 3.5);
   spawnInf('milicia', 0, bcx(qt) + 2, bcy(qt) + 4);
-  if (mode !== 'zero') { spawnInf('regulares', 0, bcx(pf) - 3, bcy(pf) + 3.5); spawnVehicle(G.blueprints[0], 0, bcx(qt) - 2, bcy(qt) + 4); }
-  revealAround(CITY_C[0] - 10, CITY_C[1], mode === 'zero' ? 140 : 115);
+  if (mode !== 'zero' && mode !== 'deserto') { spawnInf('regulares', 0, bcx(pf) - 3, bcy(pf) + 3.5); spawnInf('regulares', 0, bcx(pf) - 5, bcy(pf) + 5.5); spawnInf('exo', 0, bcx(qt) + 2, bcy(qt) + 2); spawnVehicle(G.blueprints[0], 0, bcx(qt) - 2, bcy(qt) + 4); }
+  revealAround(CITY_C[0] - 10, CITY_C[1], (mode === 'zero' || mode === 'deserto') ? 140 : 115);
   initRegion();
   initPolitics();
   initResearch(false);
-  if (mode === 'zero') {
+  if (mode === 'zero' || mode === 'deserto') {
     log('CIDADE DO ZERO: 320 colonos acampados junto ao Palácio. Trace ruas, pinte zonas e construa moradia antes do inverno.', 'event');
     log('Dica: geradores a diesel bastam no começo; a mina de carvão fica a ~1,6 km a oeste (jazida escura). Saqueadores só devem aparecer depois do dia 35.', 'info');
+    if (mode === 'deserto') log('DESERTO: calor permanente castiga lavouras e gargantas — ETA, sombra e água valem ouro aqui.', 'event');
   } else {
     log('Você herdou o complexo siderúrgico semi-abandonado. 60 dias até o inverno de −30 °C.', 'event');
     log('Reative a termelétrica, alimente o alto-forno e levante uma milícia contra os saqueadores.', 'info');
@@ -279,6 +280,7 @@ function buildEmptyStart(P) {
   place('tanque', CX - 12, CY + 3);
   place('patio', CX - 14, CY - 10); place('silo', CX - 8, CY - 12); // granel (concreto, carvão) e grãos: sem eles o estoque inicial se perde
   place('gerador', CX - 2, CY - 9); place('gerador', CX, CY - 9);
+  place('caldeira', CX - 10, CY + 6); place('eta', CX + 8, CY + 8); // starter heat/water kit so founders don't freeze or thirst
   place('subestacao', CX - 3, CY + 4);
   place('favela', CX + 10, CY - 6); place('favela', CX + 14, CY - 6);
 }
@@ -776,8 +778,10 @@ function dailyUpdate() {
   let deaths = 0;
   if (fr < 0.75) { const d = Math.floor(pop * (0.75 - fr) * 0.03 * (G.laws.regime === 'comuna' ? 0.7 : 1)); deaths += d; if (d) log(`Fome: ${d} mortos. Rações calóricas insuficientes.`, 'bad'); }
   if (temp < -8) {
+    const shelterCap = G.buildings.reduce((a, b) => a + (b.built && b.type === 'abrigo' ? 150 : 0) + (b.built && b.type === 'refeitorio' ? 300 : 0), 0);
+    const shelterF = clamp(1 - shelterCap / Math.max(1, pop) * 0.6, 0.35, 1); // shelters/refectories blanket the cold
     const unheated = (1 - G.heatCov) * pop + Math.max(0, pop - G.cov.housingCap);
-    const d = Math.floor(unheated * 0.035 * Math.min(2, (-8 - temp) / 10));
+    const d = Math.floor(unheated * 0.035 * Math.min(2, (-8 - temp) / 10) * shelterF);
     if (d) { deaths += d; G.dayStats.coldDeaths += d; G.hist.coldDeaths = (G.hist.coldDeaths || 0) + d; log(`Frio de ${temp.toFixed(0)} °C: ${d} pessoas morreram congeladas em casas sem aquecimento.`, 'bad'); }
   }
   const disease = (1 - waterR) * 0.004 + (1 - healthR) * 0.0015 + (s.health < 40 ? 0.002 : 0);
@@ -792,7 +796,7 @@ function dailyUpdate() {
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
   if (fr >= 0.9 && housingR > 0.8) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed
-  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.08); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3)); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
+  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3)); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
   else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
     if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); P.commoners += n; G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
@@ -820,7 +824,7 @@ function dailyUpdate() {
   if (G.resCut) mt -= 6;
   if (G.res.money < 0) mt -= 10;
   if (G.laws.regime === 'corporativo') mt -= favShare * 10;
-  s.morale += (clamp(mt, 0, 100) - s.morale) * 0.18;
+  s.morale += (clamp(mt, 0, 100) - s.morale) * 0.3;
 
   s.despair += ((1 - fr) * 30 + (cold ? (1 - G.heatCov) * 20 * coldK : 0) + (1 - leisureR) * 15 + G.hist.deaths7 / Math.max(1, pop) * 300 + P.traumatized / Math.max(1, pop) * 200 - s.despair * 0.12 - 3);
   s.despair = clamp(s.despair, 0, 100);
@@ -993,11 +997,11 @@ const MILESTONES = [
   { id: 'm_20k', text: 'Centro regional: 20.000 habitantes', check: () => totalPop() >= 20000 },
   { id: 'm_50k', text: 'Metrópole operária: 50.000 habitantes', check: () => totalPop() >= 50000 },
 ];
-function objectivesFor() { return G && G.mode === 'zero' ? MILESTONES : OBJECTIVES; }
+function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto') ? MILESTONES : OBJECTIVES; }
 function checkObjectives() {
   const OBJ = objectivesFor();
   for (const o of OBJ) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log((G.mode === 'zero' ? 'MARCO ALCANÇADO: ' : 'OBJETIVO CUMPRIDO: ') + o.text, 'good'); }
-  if (G.mode === 'zero') return;
+  if (G.mode === 'zero' || G.mode === 'deserto') return;
   if (!G.scenarioWon && OBJECTIVES.every(o => G.objectivesDone[o.id])) {
     G.scenarioWon = true;
     showEvent({ title: 'Cenário concluído: O Inverno de Karaganda', text: `A Cidade-Estado sobreviveu ao inverno, reacendeu o aço e provou que pode se defender — em ${Math.floor(G.time)} dias, com ${Math.round(totalPop())} habitantes, ${fmt(G.hist.steelMade)} t de aço e ${G.hist.raidsRepelled} ataques repelidos. O jogo continua em modo Sandbox: expanda sua hegemonia — ou degenere tentando.`, options: [{ label: 'Continuar governando (sandbox)', fx: () => { } }] });

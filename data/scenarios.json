@@ -12,5 +12,15 @@
       "cais",
       "cais"
     ]
+  },
+  "deserto": {
+    "name": "Deserto e Seca",
+    "desc": "Fundação no calor permanente: água tratada, irrigação e sombra decidem quem fica.",
+    "bonus": {
+      "money": 1500,
+      "food": 250,
+      "diesel": 100
+    },
+    "extraBuildings": []
   }
 }

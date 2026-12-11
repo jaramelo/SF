@@ -30,7 +30,7 @@ function zoneDemand() {
   const idle = G.labor ? G.labor.idle : 0;
   const hungry = G.lastFoodRatio !== undefined && G.lastFoodRatio < 0.95 ? 60 : 0;
   G.zdem = {
-    res: clamp((homeless + (G.cov.favelaCap || 0) * 0.5) / 3 + attract + vacancy * 0.03, 0, 100), // shack dwellers and upgraders also demand housing
+    res: clamp((homeless + (G.cov.favelaCap || 0) * 0.5) / 3 + attract + vacancy * 0.004, 0, 100), // shack dwellers and upgraders also demand housing
     com: clamp(unserved / 12, 0, 100),
     ind: clamp(idle / 4, 0, 100),
     agr: clamp(hungry + idle / 12, 0, 100),
@@ -112,7 +112,12 @@ function slideToFront(code, type, sfx, sfy, fw, fh, rot) {
   }
   return [x / FINE, y / FINE];
 }
-function affordable(type) { return isPhysical(type, false) || canAfford(scaledCost(type, false)); }
+function autoNet(b) { const d = B[b.type]; if (d.power) netConnect(b, 'power', false); if (d.heat || d.heatOut) netConnect(b, 'heat', false); if (d.housing || d.water) netConnect(b, 'water', false); } // zoned buildings connect themselves to nearby networks
+function affordable(type) {
+  if (!isPhysical(type, false) && !canAfford(scaledCost(type, false))) return false;
+  if (G.buildings.some(b => !b.built && !b.zone)) { const c = scaledCost(type, false); for (const k in c) if ((G.res[k] || 0) < c[k] * 2) return false; } // 50/50 with the player's own works
+  return true;
+}
 function spawnZoned(code) {
   code = +code;
   const type = ladder(code)[0]; if (!type) return null;
@@ -120,6 +125,7 @@ function spawnZoned(code) {
   const s = findSite(code, type); if (!s) return null;
   const b = placeBuilding(type, s.px, s.py, false, false, s.rot);
   if (!b) return null;
+  if (typeof netConnect === 'function') autoNet(b);
   Object.assign(b, { zone: code, level: 0, var: (rng() * 4) | 0, selfBuild: true, up: 0, down: 0 });
   return b;
 }
@@ -146,6 +152,7 @@ function replaceZoned(b, type, anchor, built) {
   if (!nb) return null;
   Object.assign(nb, keep);
   if (built) { nb.built = true; nb.progress = 1; nb.need = null; }
+  if (typeof netConnect === 'function' && nb.built) autoNet(nb);
   return nb;
 }
 function upgradeZoned(b) {
@@ -191,12 +198,14 @@ function zoningDay() {
   for (const b of G.buildings.slice()) {
     if (!b.zone || !b.built) continue;
     const q = zoneQuality(b); b.zq = q;
-    const thr = g.upSat + b.level * g.upSatPerLevel - W * 10;
+    if (q < 35) b.condition = Math.max(0, (b.condition === undefined ? 100 : b.condition) - 0.5); else if (q > 60) b.condition = Math.min(100, (b.condition === undefined ? 100 : b.condition) + 0.2); // neglect wears the building down
+    b.emptyDays = (b.residents || 0) > 0 ? 0 : (b.emptyDays || 0) + 1;
+    const thr = g.upSat + b.level * g.upSatPerLevel - W * 18;
     if (q >= thr && !b.blocked) b.up = (b.up || 0) + 1; else b.up = Math.max(0, (b.up || 0) - 2);
-    if (q < g.decaySat) b.down = (b.down || 0) + 1; else b.down = Math.max(0, (b.down || 0) - 2);
+    if (q < g.decaySat || b.condition < 30) b.down = (b.down || 0) + 1; else b.down = Math.max(0, (b.down || 0) - 2);
     const kind = ZONES()[b.zone].demand;
-    if (!upgraded && b.up >= g.upDaysBase + b.level * g.upDaysPerLevel && ladder(b.zone)[b.level + 1] && (dem[kind] > 5 || W > 0.6)) { if (upgradeZoned(b)) upgraded++; else b.up = 0; continue; }
-    if (b.down >= (b.level > 0 ? g.decayDays : g.abandonDays)) decayZoned(b);
+    if (!upgraded && b.up >= g.upDaysBase + b.level * g.upDaysPerLevel && ladder(b.zone)[b.level + 1] && dem[kind] > 20) { if (upgradeZoned(b)) upgraded++; else b.up = 0; continue; }
+    if (b.down >= (b.level > 0 ? g.decayDays : g.abandonDays) || ((b.emptyDays || 0) >= 20 && b.condition < 40)) decayZoned(b);
   }
   // nascimento de novas obras
   indexZoneCells();
@@ -208,6 +217,7 @@ function zoningDay() {
     const ws = codes.map(c => dem[ZONES()[c].demand] || 0), tot = ws.reduce((a, b) => a + b, 0);
     if (tot <= 0) break;
     let r = rng() * tot, code = codes[0]; for (let i = 0; i < codes.length; i++) { r -= ws[i]; if (r <= 0) { code = codes[i]; break; } }
+    if (rng() > clamp(0.1 + dem[ZONES()[code].demand] / 60, 0, 1)) { codes.splice(codes.indexOf(code), 1); continue; } // low demand: slow birth rhythm
     const b = spawnZoned(code);
     if (b) slots--; else codes.splice(codes.indexOf(code), 1);
   }
