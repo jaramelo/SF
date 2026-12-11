@@ -616,14 +616,14 @@ function econHour() {
   const crews = [];
   for (const b of G.buildings) if (b.built && b.type === 'escritorio' && b.priority > 0) crews.push({ b, f: b.eff, r: B.escritorio.radius });
   const pref = G.buildings.find(b => b.type === 'prefeitura');
-  if (pref) crews.push({ b: pref, f: 0.25, r: 12 });
+  if (pref) crews.push({ b: pref, f: 0.25, r: 45 }); // founding crew at the palace covers the first works nearby
   let idleF = 0;
   for (const b of G.buildings) {
     if (b.built) continue;
     const d = B[b.type];
     b.noCrew = false; b.waitMat = false;
     if (b.contractor) b.progress += h / (d.days * 0.5);
-    else if (b.selfBuild) { // autoconstrução dos moradores: sem escritório, limitada pelos materiais
+    else if (b.selfBuild || b.type === 'escritorio') { // construction offices self-build: no crew needed for the first office
       const mf = siteMatFrac(b);
       if (b.progress >= mf - 1e-4 && mf < 1) { b.waitMat = true; continue; }
       b.progress = Math.min(mf, b.progress + h / d.days);
@@ -786,9 +786,18 @@ function dailyUpdate() {
   const kill = Math.min(deaths, P.commoners);
   P.commoners -= kill; G.dayStats.deaths += kill; G.hist.deaths7 += kill;
 
-  // --- Crescimento, migração, fuga de cérebros
-  if (s.morale > 55 && fr >= 1 && pop < G.cov.housingCap) P.commoners += Math.floor(pop * 0.0015 + rng() * 3);
-  if (s.morale > 60 && pop < G.cov.housingCap * 1.05 && rng() < 0.5) { const n = rndi(4, 16); P.commoners += n; log(`${n} sobreviventes das terras devastadas foram aceitos nos portões.`); }
+  // --- Crescimento, migração, fuga de cérebros (fluxo normal: vagas+moradia puxam, miséria empurra)
+  const jobsVac = G.buildings.reduce((a, b) => { const d = B[b.type]; return a + (b.built && b.priority > 0 && d.workers ? Math.round(d.workers * (1 - (b.staff || 0))) : 0); }, 0);
+  const housingVac = Math.max(0, (G.cov.housingCap || 0) - pop);
+  const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
+  const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
+  if (fr >= 0.9 && housingR > 0.8) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed
+  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.08); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3)); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
+  else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
+  if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
+    if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); P.commoners += n; G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
+    else G.waveCd = G.time + 10;
+  }
   const engCap = G.cov.engHousingCap + 20;
   if (P.engineers < engCap && s.morale > 50 && rng() < 0.25 * m.eng) { P.engineers++; log('Um engenheiro qualificado imigrou para a cidade.', 'good'); }
   if ((s.morale < 35 || P.engineers > engCap) && P.engineers > 5 && rng() < 0.5) { const n = Math.max(1, Math.floor(P.engineers * 0.02)); P.engineers -= n; log(`Fuga de cérebros: ${n} engenheiro(s) fugiram para cidades rivais mais confortáveis.`, 'bad'); }

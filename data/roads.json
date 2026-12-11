@@ -190,8 +190,8 @@
     ]
   ],
   "growth": {
-    "maxSitesBase": 2,
-    "sitesPerPop": 2500,
+    "maxSitesBase": 6,
+    "sitesPerPop": 700,
     "upDaysBase": 25,
     "upDaysPerLevel": 15,
     "upSat": 58,

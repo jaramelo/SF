@@ -197,6 +197,25 @@ function eventsJsonDay() {
   showEvent({ title: e.title, text: e.text, options: (e.options || []).map(o => ({ label: o.label, desc: o.desc, fx: () => applyEvFx(o.fx) })) });
 }
 
+// ---------- automatic imports: the state buys critical/starved inputs abroad ----------
+function autoImportDay() {
+  if (!s04on()) return;
+  const crit = new Set(['food', 'diesel', 'medicine']);
+  for (const b of G.buildings) if (b.built && b.starved && b.lack) crit.add(b.lack);
+  G.autoImpCd = G.autoImpCd || {};
+  for (const k of crit) {
+    if (!RES[k] || (G.res[k] || 0) > (k === 'medicine' ? 2 : 5)) continue;
+    if (G.time < (G.autoImpCd[k] || 0)) continue;
+    const fid = Object.keys(FACTIONS).find(f => FACTIONS[f].sells && FACTIONS[f].sells[k] && G.factions[f] && G.factions[f].rel >= -30 && !(G.region && G.region.diplo[f] && (G.region.diplo[f].embargo || G.region.diplo[f].war)));
+    if (!fid) continue;
+    const before = G.res[k] || 0;
+    doTrade(fid, k, true);
+    G.autoImpCd[k] = G.time + 1;
+    if ((G.res[k] || 0) > before) log(`Importação automática: ${RES[k].name} comprado de ${FACTIONS[fid].short}.`, 'event');
+  }
+}
+
+registerSystem({ name: 'importacao04', phase: 'day', order: 63, fn: autoImportDay });
 registerSystem({ name: 'eventos_json04', phase: 'day', order: 64, fn: eventsJsonDay });
 registerSystem({ name: 'epidemia04', phase: 'day', order: 65, fn: epidemicDay });
 registerSystem({ name: 'gerentes04', phase: 'day', order: 66, fn: managersDay });

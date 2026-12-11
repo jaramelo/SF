@@ -440,6 +440,7 @@ function render(dt) {
     if (!UI.placing && UI.mouseTile && !UI.modal) { const hb = buildingAt(UI.mouseTile[0], UI.mouseTile[1]); if (hb && hb.id !== (G.selB && G.selB.id)) { const [hx, hy] = w2s(hb.x, hb.y); ctx.strokeStyle = 'rgba(255,210,122,0.65)'; ctx.lineWidth = 1.5; ctx.strokeRect(hx - 2, hy - 2, hb.w * z + 4, hb.h * z + 4); ctx.lineWidth = 1; } }
     drawPlacementGhost();
     drawSelectionBox();
+    if (G.selB && B[G.selB.type].radius) { const sb = G.selB, [sx2, sy2] = w2s(bcx(sb), bcy(sb)); ctx.strokeStyle = 'rgba(255,210,122,0.8)'; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(sx2, sy2, B[sb.type].radius * z, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ffd27a'; ctx.font = '11px sans-serif'; ctx.fillText(`${B[sb.type].radius * TILE_M} m`, sx2 + 6, sy2 - B[sb.type].radius * z - 6); }
     if (G.direct) drawDirectHUD();
     drawOrdersPreview();
     if (GLR && hudCtx && typeof drawPost === 'function') drawPost(W, H);

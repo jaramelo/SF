@@ -1,3 +1,13 @@
+# Update 0.58 — correções de fluxo (religião, calor, zoneamento, população, importação)
+
+- **Conflito religioso desinchou:** tensão agora exige revolta alta (escala a partir de grievance 55), tem intervalo mínimo de 7 dias por distrito, chance reduzida à metade e **não briga se as duas fés têm templo** na cidade. Nome religioso só quando a diversidade religiosa supera a ideológica.
+- **Calor só no frio:** painel do prédio mostra “sem calor (não precisa agora)” fora do frio, o indicador do topo não amareja no verão e os distritos omitem calor fora do frio.
+- **Zoneamento é a 2ª aba** da barra de obras (logo após Vias) em vez da última.
+- **Zoneamento nasce de verdade:** obras simultâneas 6 + 1 a cada 700 hab. (antes 2 + 1/2500), sem a rolagem que abortava nascimentos, demanda residencial contando moradores de favela e quem quer subir de casa, e lote pode ficar 60% dentro da zona pintada (faixas finas pintadas funcionam).
+- **Fluxo de população normal:** nascimentos com comida e teto; entrada/saída diária por vagas de emprego, moradia vagas e moral (miséria faz partir); ondas de imigração periódicas quando há vagas, moradia e moral boa. Antes: só crescimento com moral >55 e ondas com moral >60.
+- **Importação automática:** comida/diesel/remédio zerados — e qualquer insumo que trave uma fábrica — são comprados do exterior pelo Estado (respeita embargo/guerra e o caixa), para o setor público e para os produtores zonados privados.
+- **Fundação sem paradoxo:** o primeiro Escritório de Construção se autoconstói (sem equipe) e a equipe do Palácio cobre 720 m nas primeiras obras. Clicar num escritório/mercado mostra o raio no mapa e o alcance em metros no painel.
+
 # Update 0.57 — conteúdo que faltava (cadeias, eventos JSON, metrô, rio, instalador)
 
 - **4 cadeias novas (30 recursos, 129 prédios):** couro (Curtume → Artefatos de Couro), cerâmica (Olaria → Utilidades), briquete (Briquetagem → Caldeira a Briquete, calor distrital) e tecido (Tecelagem → Confecção). Todas com comércio regional e estoques próprios nas facções.

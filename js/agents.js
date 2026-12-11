@@ -257,7 +257,7 @@ function socialDay() {
   for (const g in groups) {
     const X = groups[g], gr = X.adults ? X.griev / X.adults : 0;
     const temples = G.buildings.filter(b => b.built && B[b.type].faith && districtOf(b) === +g).length;
-    const tension = (diversity(X.rel, X.n) + diversity(X.ideo, X.n) * 0.7) * gr / 100 * (temples ? 0.6 : 1);
+    const tension = (diversity(X.rel, X.n) + diversity(X.ideo, X.n) * 0.7) * clamp((gr - 55) / 45, 0, 1) * (temples ? 0.6 : 1); // only real grievance turns diversity into brawls
     G.groupStats[g] = { n: X.n, people: Math.round(X.n * W), griev: gr, crime: C.by[g] || 0, tension };
     if (X.adults >= 8 && gr > S.protestGrievance + secretFx().protest && G.time >= (G.protestCd || 0) && sq) {
       const who = X.list.filter(a => isAdult(a) && a.griev > 60);
@@ -270,11 +270,13 @@ function socialDay() {
         log(`MOTIM: cerca de ${Math.round(who.length * W)} pessoas ${groupName(+g)} quebram vitrines e incendeiam prédios perto do Palácio!`, 'bad');
       } else log(`Protesto: cerca de ${Math.round(who.length * W)} moradores ${groupName(+g)} marcham ao Palácio (revolta média ${Math.round(gr)}).`, 'bad');
     }
-    if (tension > S.brawlTension && rng() < (tension - 0.2) * (typeof relConflictMult === 'function' ? relConflictMult() : 1)) {
+    if (tension > S.brawlTension && G.time >= ((G.brawlCd || (G.brawlCd = {}))[g] || 0) && rng() < (tension - 0.2) * 0.5 * (typeof relConflictMult === 'function' ? relConflictMult() : 1)) {
       const byRel = Object.entries(X.rel).filter(e => e[0] !== 'ate').sort((a, b) => b[1] - a[1]);
       const byIdeo = Object.entries(X.ideo).filter(e => e[0] !== 'apo').sort((a, b) => b[1] - a[1]);
-      const relFight = byRel.length >= 2 && diversity(X.rel, X.n) >= diversity(X.ideo, X.n) * 0.7;
+      const relFight = byRel.length >= 2 && diversity(X.rel, X.n) >= diversity(X.ideo, X.n);
       const pair = relFight ? byRel : byIdeo; if (pair.length < 2) continue;
+      if (relFight && G.buildings.some(b => b.built && B[b.type].faith === pair[0][0]) && G.buildings.some(b => b.built && B[b.type].faith === pair[1][0])) continue; // both faiths have temples: no fight
+      G.brawlCd[g] = G.time + 7;
       const names = relFight ? SOC().religions : SOC().ideologies;
       const hurt = 1 + ((rng() * 6) | 0); const hb = X.list.map(a => bById(a.home)).filter(Boolean); addIncident(hb.length ? pickA(hb) : sq, hurt, 'briga');
       for (const a of X.list) if (a.rel === pair[0][0] || a.rel === pair[1][0] || a.ideo === pair[0][0] || a.ideo === pair[1][0]) a.health -= 1.5;

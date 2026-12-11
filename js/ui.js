@@ -61,7 +61,7 @@ const CAT_HINT = {
   serv: 'Saúde, educação e fé aumentam a satisfação.', seg: 'Polícia, bombeiros e prisões.', mil: 'Quartéis e oficinas de guerra.', def: 'Muralhas, bunkers e defesas.',
   zona: 'Pinte zonas junto às ruas; a cidade cresce sozinha conforme a demanda.', tools: 'Demolir, linhas de ônibus/trem, esteiras e minas.',
 };
-function catList() { return BUILD_CATS.map(c => ({ id: c.id, name: c.name, short: CAT_SHORT[c.id] })).concat([{ id: 'zona', name: 'Zoneamento', short: 'Zonas' }, { id: 'tools', name: 'Ferramentas', short: 'Ferram.' }]); }
+function catList() { const l = BUILD_CATS.map(c => ({ id: c.id, name: c.name, short: CAT_SHORT[c.id] })); l.splice(1, 0, { id: 'zona', name: 'Zoneamento', short: 'Zonas' }); l.push({ id: 'tools', name: 'Ferramentas', short: 'Ferram.' }); return l; }
 function setBuildOpen(open, cat) {
   if (cat) UI.cat = cat; UI.buildOpen = open;
   $('buildbar').classList.toggle('open', !!open);
@@ -134,7 +134,7 @@ function updateTop() {
     pill('👥', fmt(Math.round(UI._dp)), 'População', `População total, ${fmt(p.engineers)} engenheiros. Clique: moradores (Y).`, '', undefined, 'moradores'),
     pill('⚒', `${fmt(G.labor.used)}/${fmt(G.labor.total)}`, 'Empregos', `Trabalhadores empregados / disponíveis. Ociosos: ${fmt(G.labor.idle)} · de ônibus: ${fmt(G.labor.bus || 0)}.`, G.labor.idle > G.labor.total * 0.5 ? 'warn' : '', jobs),
     pill('⚡', `${pw.gen.toFixed(0)}/${pw.demand.toFixed(0)}`, 'Energia MW', `Geração / consumo em MW.${pw.ratio < 0.98 ? ` Causa: ${pw.gen < pw.demand ? 'geração menor que o consumo' : 'rede sobrecarregada'} (${Math.round(pw.ratio * 100)}% atendido).` : ' Rede equilibrada.'}${pw.grids > 1 ? ` ${pw.grids} redes separadas.` : ''}${pw.unconnected ? ` ${pw.unconnected} prédios sem rede!` : ''}`, pw.ratio < 0.98 || pw.unconnected ? 'bad' : '', pw.demand ? pw.gen / pw.demand : 1),
-    pill('🔥', `${(G.heatCov * 100).toFixed(0)}%`, 'Aquecimento', 'Moradias com aquecimento. Abaixo de 90% no frio as pessoas adoecem e morrem.', G.heatCov < 0.9 && temp < 5 ? 'bad' : G.heatCov < 0.9 ? 'warn' : '', G.heatCov),
+    pill('🔥', `${(G.heatCov * 100).toFixed(0)}%`, 'Aquecimento', 'Moradias com aquecimento. Abaixo de 90% no frio as pessoas adoecem e morrem.', G.heatCov < 0.9 && temp < 5 ? 'bad' : G.heatCov < 0.9 && temp < 10 ? 'warn' : '', G.heatCov),
     pill('🍞', `${fmt(G.res.food)} t`, `Comida · ${foodDays.toFixed(0)} d`, `Estoque de comida e quantos dias dura no consumo atual.`, fr < 1 || foodDays < 5 ? 'bad' : foodDays < 15 ? 'warn' : '', clamp(foodDays / 30, 0, 1)),
     pill('🙂', G.satAvg === undefined ? '—' : sat.toFixed(0), 'Satisfação', `Satisfação média das moradias (calculada a cada dia). Moral do povo: ${s.morale.toFixed(0)}. Clique: sociologia (P).`, G.satAvg === undefined ? '' : lv(Math.min(sat, s.morale + 5), 35, 50), G.satAvg === undefined ? undefined : sat / 100, 'soc'),
   ].join('');
@@ -194,6 +194,8 @@ function buildingPanel(b) {
     return h;
   }
   h += `<div class="kv"><span>Integridade</span><b>${fmt(b.hp)}/${fmt(b.maxHp)}</b></div>`;
+  if (d.radius) h += `<div class="kv"><span>Raio de ação</span><b>${d.radius * TILE_M} m</b></div>`;
+  if (d.shop) h += `<div class="kv"><span>Alcance de atendimento</span><b>~${Math.round(SHOP_R * TILE_M)} m</b></div>`;
   if (d.workers || d.gen || d.out || d.modes) {
     h += `<div class="kv"><span>Eficiência</span><b>${(b.eff * 100).toFixed(0)}%</b></div>`;
     if (d.workers) h += `<div class="kv"><span>Operários</span><b>${Math.round(b.staff * d.workers)}/${d.workers}</b></div>`;
@@ -235,7 +237,7 @@ function buildingPanel(b) {
     h += `<div class="kv"><span>Empregados (est.)</span><b>${Math.round(b.employed || 0)} / ${Math.round(b.workersHome || 0)} em idade ativa</b></div>`;
     const occ = Math.min(1, totalPop() / Math.max(1, G.cov.housingCap));
     h += `<div class="kv"><span>Moradores (est.)</span><b>${Math.round(d.housing * occ)}/${d.housing}</b></div>`;
-    h += `<div class="kv"><span>Aquecimento</span><b class="${b.heated ? '' : 'bad'}">${b.heated ? 'ligado' : 'SEM CALOR'}</b></div>`;
+    h += `<div class="kv"><span>Aquecimento</span><b class="${b.heated || getTemp() >= 5 ? '' : 'bad'}">${b.heated ? 'ligado' : getTemp() < 5 ? 'SEM CALOR' : 'sem calor (não precisa agora)'}</b></div>`;
   }
   h += `</div><div data-pane="acoes"${pane('acoes')}>`;
   if (d.barracks) h += `<h4>Recrutar</h4>` + recruitButtons();

@@ -24,13 +24,13 @@ function ladder(code) { return (ZONES()[code] && ZONES()[code].ladder) || []; }
 function zoneDemand() {
   const pop = totalPop(), cap = G.cov && G.cov.housingCap || 0;
   const homeless = Math.max(0, pop - cap), vacancy = Math.max(0, cap - pop);
-  const attract = (G.satAvg || 50) > 55 && vacancy < 80 ? ((G.satAvg || 50) - 55) * 3 : 0;
+  const attract = (G.satAvg || 50) > 55 ? ((G.satAvg || 50) - 55) * 3 : 0;
   let unserved = 0;
   for (const b of G.buildings) if (b.built && B[b.type].housing && (b.residents || 0) > 0 && !svcNear(b, s => B[s.type].shop, SHOP_R)) unserved += b.residents;
   const idle = G.labor ? G.labor.idle : 0;
   const hungry = G.lastFoodRatio !== undefined && G.lastFoodRatio < 0.95 ? 60 : 0;
   G.zdem = {
-    res: clamp(homeless / 3 + attract, 0, 100),
+    res: clamp((homeless + (G.cov.favelaCap || 0) * 0.5) / 3 + attract + vacancy * 0.03, 0, 100), // shack dwellers and upgraders also demand housing
     com: clamp(unserved / 12, 0, 100),
     ind: clamp(idle / 4, 0, 100),
     agr: clamp(hungry + idle / 12, 0, 100),
@@ -47,12 +47,14 @@ function indexZoneCells() {
 }
 function zoneFits(code, sfx, sfy, fw, fh, ignoreId) {
   code = +code;
+  let ok = 0, tot = 0;
   for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
     const x = sfx + i, y = sfy + j; if (!finb(x, y)) return false;
-    const f = fidx(x, y);
-    if (G.zone[f] !== code || FG.road[f] || (FG.bld[f] && FG.bld[f] !== ignoreId)) return false;
+    const f = fidx(x, y); tot++;
+    if (G.zone[f] === code && !FG.road[f] && (!FG.bld[f] || FG.bld[f] === ignoreId)) ok++;
   }
-  return true;
+  const cf = fidx(sfx + (fw >> 1), sfy + (fh >> 1));
+  return G.zone[cf] === code && ok / tot >= 0.6; // mostly inside the zone is enough (painted strips are thin)
 }
 function yardFree(sfx, sfy, fw, fh, m, ignoreId) {
   for (let j = -m; j < fh + m; j++) for (let i = -m; i < fw + m; i++) {
@@ -206,7 +208,6 @@ function zoningDay() {
     const ws = codes.map(c => dem[ZONES()[c].demand] || 0), tot = ws.reduce((a, b) => a + b, 0);
     if (tot <= 0) break;
     let r = rng() * tot, code = codes[0]; for (let i = 0; i < codes.length; i++) { r -= ws[i]; if (r <= 0) { code = codes[i]; break; } }
-    if (rng() * 100 > dem[ZONES()[code].demand]) break; // ritmo lento: demanda baixa = poucas obras
     const b = spawnZoned(code);
     if (b) slots--; else codes.splice(codes.indexOf(code), 1);
   }
@@ -257,7 +258,7 @@ function districtListHTML() {
   const S = districtStats();
   return `<h4 style="margin:10px 0 4px">Distritos</h4>` + (G.districts || []).map(d => `<div class="bitem ${UI.placing === 'dist:' + d.id ? 'on' : ''}" data-dpaint="${d.id}">
     <b><span style="display:inline-block;width:12px;height:12px;background:${d.color};vertical-align:middle"></span> <input data-dname="${d.id}" value="${esc(d.name)}" style="width:130px;font-size:11px;background:#1d2125;color:#ddd;border:1px solid #444"></b>
-    <small>${fmt(S[d.id].pop)} moradores · satisfação ${Math.round(S[d.id].sat)} · calor ${S[d.id].heat}% · ${S[d.id].jobs} vagas · ${S[d.id].zoned} prédios de zona</small></div>`).join('')
+    <small>${fmt(S[d.id].pop)} moradores · satisfação ${Math.round(S[d.id].sat)} · ${getTemp() < 5 ? 'calor ' + S[d.id].heat + '% · ' : ''}${S[d.id].jobs} vagas · ${S[d.id].zoned} prédios de zona</small></div>`).join('')
     + `<div class="bitem" id="btnNewDist"><b>+ Novo distrito</b><small>Depois clique nele e pinte no mapa</small></div>
     <div class="bitem ${UI.placing === 'dist:0' ? 'on' : ''}" data-dpaint="0"><b>Apagar distrito (pincel)</b></div>`;
 }
