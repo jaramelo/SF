@@ -6,7 +6,7 @@
 let G = null;
 
 // ---------- RNG determinístico ----------
-function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mulberry32(a) { const f = function () { a |= 0; a = a + 0x6D2B79F5 | 0; f.s = a; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.s = a | 0; return f; }
 let rng = Math.random;
 function rnd(a, b) { return a + rng() * (b - a); }
 function vrnd(a, b) { return a === undefined ? Math.random() : a + Math.random() * (b - a); } // visual-only randomness (never touches the sim PRNG)
@@ -200,7 +200,7 @@ function initGame(seed, mode, genOpts) {
   }
 
   // forças iniciais
-  const pf = G.buildings.find(b => b.type === 'prefeitura'), qt = G.buildings.find(b => b.type === 'quartel') || pf;
+  const pf = G.buildings.find(b => b.type === 'prefeitura' && !b.owner), qt = G.buildings.find(b => b.type === 'quartel') || pf;
   spawnInf('milicia', 0, bcx(pf) + 4, bcy(pf) + 3.5);
   spawnInf('milicia', 0, bcx(qt) + 2, bcy(qt) + 4);
   if (mode === 'pvp') { const pf1 = G.buildings.find(b => b.type === 'prefeitura' && b.owner === 1); if (pf1) { spawnInf('milicia', 1, bcx(pf1) - 4, bcy(pf1) + 3.5); spawnInf('milicia', 1, bcx(pf1) - 2, bcy(pf1) + 6); } }
@@ -448,7 +448,7 @@ function damageBuilding(b, dmg, attackerSide) {
       G.soc.morale = clamp(G.soc.morale - Math.min(12, 4 + dead * 0.15), 0, 100); // collapsed homes crush civilian morale
     } else { log(`${d.name} foi destruído!`, 'bad'); if (b.built && (d.shop || d.school || d.hospital)) G.soc.morale = clamp(G.soc.morale - 3, 0, 100); }
     if (b.type === 'prefeitura') {
-      if (G.mode === 'pvp') { const mine = (b.owner || 0) === 0; showEvent({ title: mine ? 'O Palácio caiu' : 'Vitória sobre o rival', text: mine ? 'Seu Palácio foi destruído pelo adversário. A Cidade-Estado rival hasteia a bandeira nas ruínas.' : 'O Palácio rival caiu. A cidade inteira é sua — por enquanto.', options: [{ label: 'Encerrar a partida', fx: () => gameOver(mine ? 'O Palácio foi destruído pelo rival.' : 'Você destruiu o Palácio rival.') }] }); }
+      if (G.mode === 'pvp') { const mine = (b.owner || 0) === (typeof mySide === 'function' ? mySide() : 0); showEvent({ title: mine ? 'O Palácio caiu' : 'Vitória sobre o rival', text: mine ? 'Seu Palácio foi destruído pelo adversário. A Cidade-Estado rival hasteia a bandeira nas ruínas.' : 'O Palácio rival caiu. A cidade inteira é sua — por enquanto.', options: [{ label: 'Encerrar a partida', fx: () => gameOver(mine ? 'O Palácio foi destruído pelo rival.' : 'Você destruiu o Palácio rival.') }] }); }
       else gameOver('A Prefeitura caiu. A Cidade-Estado deixou de existir.');
     }
     removeBuilding(b, true);
@@ -639,7 +639,7 @@ function econHour() {
   // --- Construção física: equipes com raio + materiais entregues
   const crews = [];
   for (const b of G.buildings) if (b.built && b.type === 'escritorio' && b.priority > 0) crews.push({ b, f: b.eff, r: B.escritorio.radius });
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   if (pref) crews.push({ b: pref, f: 0.25, r: 45 }); // founding crew at the palace covers the first works nearby
   let idleF = 0;
   for (const b of G.buildings) {
@@ -934,7 +934,7 @@ function dailyUpdate() {
 }
 
 function spawnFavela() {
-  const pref = G.buildings.find(b => b.type === 'prefeitura'); if (!pref) return;
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); if (!pref) return;
   for (let tries = 0; tries < 60; tries++) {
     const a = rng() * Math.PI * 2, r = rnd(10, 24);
     const x = Math.floor(pref.x + Math.cos(a) * r), y = Math.floor(pref.y + Math.sin(a) * r);
@@ -1235,7 +1235,7 @@ function mutinyLosses() {
   log('Tanques contra tanques nas ruas da capital. Veteranos mortos por veteranos.', 'bad');
 }
 function internalCartelRaid(rebels) {
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const raid = { faction: rebels ? 'bandos' : 'rionegro', spawned: true, internal: true, units: [], startCount: 0, value0: 0, lost: 0, objective: pref ? pref.id : null };
   for (let i = 0; i < (rebels ? 5 : 4); i++) {
     const a = rng() * Math.PI * 2;

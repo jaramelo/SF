@@ -292,7 +292,7 @@ registerSystem({ name: 'emprestimo04', phase: 'day', order: 61, fn: loanDay });
 function hirePMC() {
   if (!canAfford({ money: 800, ammo: 20 })) { log('Contrato PMC: faltam 800₴ e 20 t de munição.', 'bad'); return; }
   pay({ money: 800, ammo: 20 });
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const ids = [];
   for (let i = 0; i < 2; i++) { const u = spawnInf('merc', 0, bcx(pref) + i * 3 - 2, bcy(pref) + 4); if (u) ids.push(u.id); }
   G.pmc = { until: G.time + 180, ids };

@@ -140,3 +140,6 @@ function migrateSave(d) {
   d.saveVersion = SAVE_VERSION;
   return d;
 }
+// side controlled by the local player (1 only for the joining player of a PvP duel)
+function mySide() { return G && G.mp && G.mp.active ? G.mp.side : 0; }
+function seenByMe(u) { return mySide() === 0 ? u.seen0 : u.seen1; }

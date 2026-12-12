@@ -42,7 +42,7 @@ function storages() { // cached while CITY isn't dirty: addRes/takeRes call this
   _storCache = G.buildings.filter(isStorage); _storCacheArr = G.buildings;
   return _storCache;
 }
-function homePoint() { const p = G.buildings.find(b => b.type === 'prefeitura'); return p ? [p.x + 1.5, p.y + 1.5] : [MAP_W / 2, MAP_H / 2]; }
+function homePoint() { const p = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); return p ? [p.x + 1.5, p.y + 1.5] : [MAP_W / 2, MAP_H / 2]; }
 function bcx(b) { return b.x + b.w / 2; } function bcy(b) { return b.y + b.h / 2; }
 
 let overflowLogT = -99;

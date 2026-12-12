@@ -346,7 +346,7 @@ function returnExpedition(e) {
   const n = RN()[e.target], c = RN().capital;
   const dx = n.x - c.x, dy = n.y - c.y;
   const edge = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   for (const u of e.units) {
     const [x, y] = edgePoint(edge, MAP_W / 2);
     u.x = x; u.y = y; u.alive = true; u.path = null; u.order = null; u.target = null; u.tgtB = null; delete u._dead;

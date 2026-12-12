@@ -1,3 +1,11 @@
+# Update 0.11.1 — Multiplayer funcionando e caça a erros
+
+- **Multiplayer consertado**: travava no tick 0, cada jogador recebia um mapa diferente e o jogador 2 não comandava as próprias tropas. Agora: botão único **Conectar e jogar**, semente do anfitrião, ressincronização por save completo, salas pelo caminho da URL, terceiro jogador recusado. Como jogar pelo GitHub Pages (wss://) em `MULTIPLAYER.md`.
+- **Golpe/revolução sem Palácio nem quartel** derrubava o sistema político todo dia — agora não começa.
+- **PvP**: ~20 pontos procuravam "o Palácio" sem olhar o dono; com o Palácio do jogador 1 destruído, caminhões, ataques, golpe e câmera iam para a cidade rival. Corrigido. A tela "O Palácio caiu" mostrava derrota ao vencedor — corrigido.
+- `nukeTake` declarada duas vezes; erro de carregamento em `feedback.js` (clique no minimapa).
+- Novas ferramentas de teste: `_tests/fuzz_all.js` (ações aleatórias em todos os modos, caça exceções, NaN, estoque negativo, IDs duplicados), `lint_globals.js` (nomes globais repetidos), `lint_calls.js` (chamadas a funções inexistentes), `test_mp_e2e.js`.
+
 # Update 0.11 — Terreno & Valor: lotes, declividade e valor da terra
 
 Desenho definido em entrevista de 30 perguntas sobre o problema "cidades aglutinadas e artificiais" (grade de zona sem lotes, terreno que não impede nada, espaço grátis). Esta leva é a fundação:

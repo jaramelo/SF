@@ -291,7 +291,7 @@ function fbDraw(c, dt) {
   };
   // minimap navigation: click or drag flies the camera
   const gotoMini = e => { const r = miniCv.getBoundingClientRect(); const wx = (e.clientX - r.left) / r.width * MAP_W, wy = (e.clientY - r.top) / r.height * MAP_H; if (typeof fbFlyTo === 'function') fbFlyTo(wx, wy); else { cam.x = wx - cv.width / cam.z / 2; cam.y = wy - cv.height / cam.z / 2; } };
-  miniCv.addEventListener('mousedown', e => { gotoMini(e); const mv = ev => gotoMini(ev); const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up); });
+  window.addEventListener('load', () => miniCv && miniCv.addEventListener('mousedown', e => { gotoMini(e); const mv = ev => gotoMini(ev); const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up); }));
 })();
 
 // ---------- opções no painel de som/visual ----------

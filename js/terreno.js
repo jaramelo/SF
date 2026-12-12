@@ -78,7 +78,7 @@ function splatVal(cx, cy, rTiles, amt) {
 const SVC_TYPES = ['escolaPrimaria', 'hospital', 'mercado', 'parque', 'clube', 'creche', 'postoSaude'];
 function landValueDay() {
   ensureLandVal();
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const pcx = pref ? bcx(pref) : CITY_C[0], pcy = pref ? bcy(pref) : CITY_C[1];
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
     const wx = x * PC + PC / 2, wy = y * PC + PC / 2;

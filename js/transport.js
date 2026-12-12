@@ -60,7 +60,7 @@ function commuteAllocate(m) {
     b.residents = res; b.workersHome = res * share; b.employed = 0;
     homes.push({ b, x: bcx(b), y: bcy(b), avail: res * share, carAvail: res * share * (typeof carRateNow === 'function' ? carRateNow() : 0) });
   }
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const homeless = Math.max(0, pop - placed);
   if (homeless > 1 && pref) homes.push({ b: pref, x: bcx(pref), y: bcy(pref), avail: homeless * share, squat: true });
 

@@ -703,7 +703,7 @@ function spawnRaid(r) {
 function pickRaidObjective(r, from) {
   const built = G.buildings.filter(b => b.built && !B[b.type].road && !B[b.type].wall && !B[b.type].teeth);
   if (!built.length) return null;
-  const pref = built.find(b => b.type === 'prefeitura');
+  const pref = built.find(b => b.type === 'prefeitura' && !b.owner);
   let cands;
   switch (r.faction) {
     case 'bandos': cands = built.filter(b => ['minaCarvao', 'minaFerro', 'fazenda', 'deposito', 'poco', 'gerador', 'eta'].includes(b.type)); break;
@@ -811,7 +811,7 @@ function spawnAircraft(type, side, edge, opts) {
 function airTargetPoint(a) {
   if (a.tx !== undefined) return [a.tx, a.ty];
   const ob = a.raid && bById(a.raid.objective);
-  const b = ob || G.buildings.find(b => b.type === 'prefeitura');
+  const b = ob || G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   return b ? [bcx(b), bcy(b)] : [MAP_W / 2, MAP_H / 2];
 }
 function airHit(a, dmg, by) {
@@ -945,11 +945,6 @@ const NUKE_TYPES = {
   bombaEstrategica: { r: 90, falloutDays: 9999, emp: true, label: 'Estratégica (15 kt)' },
 };
 function nukeStock(type) { let n = Math.floor(G.res[type] || 0); for (const b of G.buildings) if (b.type === 'plantaNuclear') n += Math.floor(b.store[type] || 0); return n; }
-function nukeTake(type) { // consume from plant stores first, then the city stockpile
-  let need = 1;
-  for (const b of G.buildings) { if (!need) break; if (b.type !== 'plantaNuclear') continue; const t = Math.min(need, Math.floor(b.store[type] || 0)); b.store[type] -= t; need -= t; }
-  if (need > 0) G.res[type] -= need;
-}
 function nukeTake(type) { // consume from plant stores first, then the city stockpile
   let need = 1;
   for (const b of G.buildings) { if (!need) break; if (b.type !== 'plantaNuclear') continue; const t = Math.min(need, Math.floor(b.store[type] || 0)); b.store[type] -= t; need -= t; }
@@ -1271,7 +1266,7 @@ function updateUnit(u, dt) {
     if (u.plantNuke) { const pn = u.plantNuke; if (dist(u.x, u.y, pn.x, pn.y) < 1.5) { pn.t -= dt; if (pn.t <= 0) { u.plantNuke = null; nukeDetonate(pn.x, pn.y, pn.kind, u.side); infCasualties(u, u.men, null); } } }
     u.supp = Math.max(0, u.supp - 14 * dt);
     if (u.morale < 100) u.morale = Math.min(INF[u.type].morale + (u.fanatic ? 40 : 0) + (u.side === 0 && typeof UI !== 'undefined' && UI.formation === 'cunha' ? 8 : 0), u.morale + 0.6 * dt);
-    if (u.side === 0 && u.morale < 25 && !u.routed) { u.routed = true; log(`${u.name} entrou em pânico e correu para cobertura!`, 'bad'); let covB = null, covD = 45; for (const b of G.buildings) { if (!b.built || B[b.type].road) continue; const dd = dist(u.x, u.y, bcx(b), bcy(b)); if (dd < covD) { covD = dd; covB = b; } } const pref = G.buildings.find(b => b.type === 'prefeitura'); const dst = covB || pref; if (dst) { u.path = findPath(u, bcx(dst), bcy(dst)); u.pathI = 0; u.order = { type: 'move' }; } }
+    if (u.side === 0 && u.morale < 25 && !u.routed) { u.routed = true; log(`${u.name} entrou em pânico e correu para cobertura!`, 'bad'); let covB = null, covD = 45; for (const b of G.buildings) { if (!b.built || B[b.type].road) continue; const dd = dist(u.x, u.y, bcx(b), bcy(b)); if (dd < covD) { covD = dd; covB = b; } } const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); const dst = covB || pref; if (dst) { u.path = findPath(u, bcx(dst), bcy(dst)); u.pathI = 0; u.order = { type: 'move' }; } }
     if (u.routed && u.morale > 35) u.routed = false;
     if (u.penal && u.morale < 18 && rng() < 0.02 * dt) { log('O Batalhão Penal desertou para os ermos.', 'bad'); u.alive = false; u.gone = true; return; }
     if (u.merc && u.side === 0 && u.men < u.maxMen * 0.5 && rng() < 0.03 * dt) { log('Os mercenários consideraram a batalha sangrenta demais e foram embora.', 'bad'); u.alive = false; u.gone = true; return; }

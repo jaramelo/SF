@@ -361,7 +361,7 @@ function render(dt) {
   // unidades
   for (const u of G.units) {
     if (!u.alive) continue;
-    if (u.side === 1 && !u.seen0) continue;
+    if (u.side !== mySide() && !seenByMe(u)) continue;
     if (u.kind === 'veh') drawVehicle(u); else if (u.kind === 'inf') drawInfantry(u);
   }
   drawAgents();
@@ -654,7 +654,7 @@ function renderMini(dt) {
   for (const b of G.buses) { c.fillStyle = '#9fd3ff'; c.fillRect(b.x * sx - 0.5, b.y * sy - 0.5, 1.5, 1.5); }
   for (const t of G.trucks) { c.fillStyle = '#ffd27a'; c.fillRect(t.x * sx - 0.5, t.y * sy - 0.5, 1.5, 1.5); }
   for (const b of G.buildings) { if (B[b.type].road) continue; c.fillStyle = b.type === 'prefeitura' ? '#d99b26' : '#b8b3a6'; c.fillRect(b.x * sx, b.y * sy, Math.max(1.5, b.w * sx), Math.max(1.5, b.h * sy)); }
-  for (const u of G.units) { if (!u.alive || (u.side === 1 && !u.seen0)) continue; c.fillStyle = u.side === 0 ? '#9fe07a' : '#ff4a3a'; c.fillRect(u.x * sx - 1, u.y * sy - 1, 3, 3); }
+  for (const u of G.units) { if (!u.alive || (u.side !== mySide() && !seenByMe(u))) continue; c.fillStyle = u.side === mySide() ? '#9fe07a' : '#ff4a3a'; c.fillRect(u.x * sx - 1, u.y * sy - 1, 3, 3); }
   for (const inc of G.incidents || []) { const b = bById(inc.bid); if (!b) continue; c.fillStyle = '#ff8c1a'; c.beginPath(); c.arc(bcx(b) * sx, bcy(b) * sy, 3, 0, 7); c.fill(); }
   c.globalAlpha = 0.85; c.drawImage(fogCv, 0, 0, w, h); c.globalAlpha = 1;
   c.strokeStyle = '#ffd27a'; c.strokeRect(cam.x * sx, cam.y * sy, cv.width / cam.z * sx, cv.height / cam.z * sy);

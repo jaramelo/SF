@@ -375,7 +375,7 @@ function bindSide() {
     const inc = (G.incidents || [])[0], ib = inc && bById(inc.bid);
     const foe = G.units.find(u => u.alive && u.side === 1);
     const burn = G.buildings.find(x => x.onFire);
-    const tgt = ib || foe || burn || G.buildings.find(x => x.type === 'prefeitura');
+    const tgt = ib || foe || burn || G.buildings.find(x => x.type === 'prefeitura' && (x.owner || 0) === mySide());
     if (!tgt) return;
     const tx = tgt.x !== undefined && tgt.w ? bcx(tgt) : tgt.x, ty = tgt.y !== undefined && tgt.h ? bcy(tgt) : tgt.y;
     if (typeof fbFlyTo === 'function') fbFlyTo(tx, ty, 24); else if (typeof centerOnPalace === 'function') { cam.x = tx - cv.width / cam.z / 2; cam.y = ty - cv.height / cam.z / 2; }
@@ -632,7 +632,7 @@ function socHTML() {
 }
 
 function milHTML() {
-  const mine = G.units.filter(u => u.side === 0 && u.alive);
+  const mine = G.units.filter(u => u.side === mySide() && u.alive);
   return `<h2>Estado-Maior</h2><div class="cols"><div>
     <h4>Recrutamento (Quartel)</h4>${recruitButtons()}
     <label class="chk"><input type="checkbox" id="fiber" ${G.fiberDrones ? 'checked' : ''} ${isUnlocked('features', 'fiberDrones') ? '' : 'disabled'}> Drones de fibra óptica (imunes a jamming)</label>

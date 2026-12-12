@@ -1,11 +1,11 @@
 // Minimal zero-dependency WebSocket relay for PvP lockstep duels.
 // Usage: node tools/mp-server.js [port]   (default 7777)
-// One room, two players: first connection is the host (side 0), second joins (side 1).
+// Rooms by URL path (ws://host:7777/sala1), two players each: first is the host (side 0), second joins (side 1).
 // Messages are relayed verbatim to the other peer; when both are in, server sends {type:'start'} to both.
 const http = require('http'), crypto = require('crypto');
 const PORT = +(process.argv[2] || 7777);
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
-const clients = [];
+const rooms = new Map(); // path → [client, client]
 
 function sendFrame(sock, str) {
   const payload = Buffer.from(str, 'utf8');
@@ -51,11 +51,14 @@ server.on('upgrade', (req, socket) => {
   if (!key) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + GUID).digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
-  const side = clients.length;
+  const room = (req.url || '/').split('?')[0] || '/';
+  const clients = rooms.get(room) || []; rooms.set(room, clients);
+  if (clients.length >= 2) { sendFrame(socket, JSON.stringify({ type: 'full' })); socket.end(); return; }
+  const side = clients.some(c => c.side === 0) ? 1 : 0;
   const client = { sock: socket, side, state: { buf: Buffer.alloc(0), frag: '' } };
   clients.push(client);
   sendFrame(socket, JSON.stringify({ type: 'side', side }));
-  console.log(`jogador ${side + 1} conectado (${clients.length}/2)`);
+  console.log(`[${room}] jogador ${side + 1} conectado (${clients.length}/2)`);
   if (clients.length === 2) for (const c of clients) sendFrame(c.sock, JSON.stringify({ type: 'start' }));
   socket.on('data', chunk => {
     let msgs;
@@ -66,11 +69,14 @@ server.on('upgrade', (req, socket) => {
       for (const other of clients) if (other !== client) sendFrame(other.sock, m.data);
     }
   });
+  let gone = false;
   const drop = () => {
+    if (gone) return; gone = true;
     const i = clients.indexOf(client);
     if (i >= 0) clients.splice(i, 1);
+    if (!clients.length) rooms.delete(room);
     for (const other of clients) sendFrame(other.sock, JSON.stringify({ type: 'peer-off' }));
-    console.log(`jogador ${side + 1} desconectou (${clients.length}/2)`);
+    console.log(`[${room}] jogador ${side + 1} desconectou (${clients.length}/2)`);
   };
   socket.on('close', drop);
   socket.on('error', drop);

@@ -51,7 +51,7 @@ function minesFrame() {
 
 // ---------- alerta, sirenes, abrigos, blecaute ----------
 function enemyNear() {
-  const p = G.buildings.find(b => b.type === 'prefeitura'); if (!p) return false;
+  const p = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); if (!p) return false;
   return G.units.some(u => u.alive && u.side === 1 && u.kind !== 'drone' && dist(u.x, u.y, bcx(p), bcy(p)) < 35) || G.shells.some(s => s.side === 1);
 }
 function alertFrame() {

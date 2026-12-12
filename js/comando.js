@@ -10,7 +10,7 @@
 
 const STANCE_UI = [['defensiva', '🛡', 'Defensiva', 'Atira no que estiver ao alcance, sem sair do lugar.'], ['agressiva', '⚔', 'Agressiva', 'Persegue inimigos avistados até ~400 m do ponto de origem.'], ['segurar', '✋', 'Segurar fogo', 'Não atira (emboscada, infiltração). Só com ordem de ataque.']];
 const FORM_UI = [['bloco', '▦', 'Bloco'], ['linha', '═', 'Linha'], ['coluna', '║', 'Coluna'], ['cunha', '⋀', 'Cunha']];
-function selUnits() { return (G.sel || []).map(uById).filter(u => u && u.alive && u.side === 0); }
+function selUnits() { return (G.sel || []).map(uById).filter(u => u && u.alive && u.side === mySide()); }
 function orderLabel(u) {
   if (u.retreating || u.routed) return ['RECUANDO', 'bad'];
   const o = u.order;
@@ -69,7 +69,7 @@ function bindCmd(el) {
     else if (c === 'direct') sideAction('direct');
     else if (c === 'smoke' || c === 'silent') sideAction(c);
     else if (c === 'jam') sideAction('jam');
-    else if (c === 'army') { G.sel = G.units.filter(u => u.alive && u.side === 0 && u.kind !== 'drone').map(u => u.id); updateSide(); }
+    else if (c === 'army') { G.sel = G.units.filter(u => u.alive && u.side === mySide() && u.kind !== 'drone').map(u => u.id); updateSide(); }
     else if (c === 'air') { UI.airTarget = !UI.airTarget; if (UI.airTarget) log('Ataque aéreo: clique no alvo (botão direito cancela).', 'event'); }
     else if (c.startsWith('st:')) setStance(sel, c.slice(3));
     else if (c.startsWith('fm:')) UI.formation = c.slice(3);
@@ -133,7 +133,7 @@ function drawCommandOverlay() {
     const [x, y] = w2s(mouse.wx, mouse.wy), r = 2.6 * z;
     c.strokeStyle = '#ff7a2f'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.moveTo(x - r - 6, y); c.lineTo(x + r + 6, y); c.moveTo(x, y - r - 6); c.lineTo(x, y + r + 6); c.stroke();
     // fogo amigo: as bombas caem num raio de ~2 tiles e ferem qualquer um
-    const friends = G.units.filter(u => u.alive && u.side === 0 && dist(u.x, u.y, mouse.wx, mouse.wy) < 4.5).length;
+    const friends = G.units.filter(u => u.alive && u.side === mySide() && dist(u.x, u.y, mouse.wx, mouse.wy) < 4.5).length;
     c.fillStyle = '#ff7a2f'; c.font = '12px sans-serif'; c.textAlign = 'left'; c.fillText('✈ ATAQUE AÉREO — clique no alvo', x + r + 8, y - 6);
     if (friends) { c.fillStyle = '#ff3b2a'; c.font = 'bold 12px sans-serif'; c.fillText(`⚠ ${friends} unidade(s) amiga(s) no raio das bombas!`, x + r + 8, y + 10); }
   }

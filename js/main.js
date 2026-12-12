@@ -20,17 +20,20 @@ function newGame(mode, rules) {
 // ---------- Salvar / carregar ----------
 // vários espaços de salvamento: 'principal', 'slot1'…'slot5' e 'auto0'/'auto1' (automático)
 function saveMeta() { try { return JSON.parse(localStorage.getItem('sdf_saves_meta') || '{}'); } catch (e) { return {}; } }
-function saveGame(slot, quiet) {
-  slot = slot || 'principal';
-  try {
+function serializeGame() {
     const raids = G.raids.map(r => Object.assign({}, r, { units: r.units.map(u => u.id) }));
     const units = G.units.map(u => Object.assign({}, u, { raid: u.raid ? G.raids.indexOf(u.raid) : -1 }));
     const data = Object.assign({}, G, {
       saveVersion: SAVE_VERSION, raids, units, activeEvent: null, selB: null, direct: null, res: Object.assign({}, G.res),
       rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, landVal: G.landVal ? packTA(G.landVal) : null, flatEdits: G.flatEdits || [], _od: null, _tPaths: null,
-      fx: [], missiles: [], shells: [], drones: [], aircraft: [],
+      fx: [], missiles: [], shells: [], drones: [], aircraft: [], mp: null, rngS: rng.s,
     });
-    const txt = JSON.stringify(data);
+    return JSON.stringify(data);
+}
+function saveGame(slot, quiet) {
+  slot = slot || 'principal';
+  try {
+    const txt = serializeGame();
     const meta = saveMeta(); meta[slot] = { day: Math.floor(G.time) + 1, mode: G.mode, pop: Math.round(totalPop()), regime: G.laws.regime, at: Date.now(), diff: G.rules ? G.rules.diff : 'normal' };
     try { if (typeof miniCv !== 'undefined' && miniCv) meta[slot].thumb = miniCv.toDataURL('image/jpeg', 0.55); } catch (e) { /* thumbnail is best-effort */ }
     try { localStorage.setItem('sdf_saves_meta', JSON.stringify(meta)); } catch (e) { /* sem armazenamento */ }
@@ -51,6 +54,7 @@ function loadFromString(s) {
     d.explored = unpackTA(d.explored, Uint8Array); d.visible = new Uint8Array(MAP_W * MAP_H);
     d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array); if (d.landVal) d.landVal = unpackTA(d.landVal, Uint8Array);
     G = d;
+    if (d.rngS !== undefined) rng = mulberry32(d.rngS); // keep the sim stream (MP resync needs it)
     for (const k in RES) if (!(k in d.res)) d.res[k] = 0; // resources added by newer versions start at zero
     G.res = makeResProxy(d.res); G.trucks = G.trucks || []; G.links = G.links || []; G.lines = G.lines || []; G.buses = G.buses || [];
     for (const u of G.units) u.raid = null;
@@ -82,7 +86,7 @@ function zoomAt(sx, sy, f) {
   cam.x = wx - sx / cam.z; cam.y = wy - sy / cam.z;
 }
 function centerOnPalace(z) {
-  const p = G && G.buildings.find(b => b.type === 'prefeitura');
+  const p = G && G.buildings.find(b => b.type === 'prefeitura' && (b.owner || 0) === mySide());
   const [x, y] = p ? [bcx(p), bcy(p)] : CITY_C;
   if (z) cam.z = z; cam.x = x - cv.width / cam.z / 2; cam.y = y - cv.height / cam.z / 2;
 }
@@ -92,7 +96,7 @@ function unitAt(wx, wy, side) {
   for (const u of G.units) {
     if (!u.alive || u.kind === 'drone') continue;
     if (side !== undefined && u.side !== side) continue;
-    if (u.side === 1 && !u.seen0) continue;
+    if (u.side !== mySide() && !seenByMe(u)) continue;
     const d = dist(u.x, u.y, wx, wy);
     const r = u.kind === 'veh' ? 0.8 : 0.6;
     if (d < r && d < bd) { bd = d; best = u; }
@@ -181,7 +185,7 @@ function setupInput() {
     } else if (e.button === 2) {
       if (UI.airTarget) { UI.airTarget = false; return; }
       if (UI.placing) { UI.placing = null; UI.dragLine = null; UI.st0 = null; renderBuildList(); return; }
-      const sel = (G.sel || []).map(uById).filter(u => u && u.alive && u.side === 0);
+      const sel = (G.sel || []).map(uById).filter(u => u && u.alive && u.side === mySide());
       if (!sel.length) return;
       const enemy = unitAt(wx, wy, 1);
       if (enemy) { orderAttack(sel, enemy); fxText(enemy.x, enemy.y - 0.8, 'ATACAR', '#ff7a2f'); return; }
@@ -208,13 +212,13 @@ function setupInput() {
         const u = unitAt(wx, wy);
         const now = performance.now(), dbl = u && UI.lastClickU === u.id && now - (UI.lastClickT || 0) < 350;
         UI.lastClickU = u ? u.id : null; UI.lastClickT = now;
-        if (u && u.side === 0 && dbl) { const [vx0, vy0] = s2w(0, 0), [vx1, vy1] = s2w(cv.width, cv.height), kind = unitKindKey(u); G.sel = G.units.filter(o => o.alive && o.side === 0 && unitKindKey(o) === kind && o.x >= vx0 && o.x <= vx1 && o.y >= vy0 && o.y <= vy1).map(o => o.id); G.selB = null; }
-        else if (u && u.side === 0) { G.sel = e.shiftKey ? Array.from(new Set([...(G.sel || []), u.id])) : [u.id]; G.selB = null; }
+        if (u && u.side === mySide() && dbl) { const [vx0, vy0] = s2w(0, 0), [vx1, vy1] = s2w(cv.width, cv.height), kind = unitKindKey(u); G.sel = G.units.filter(o => o.alive && o.side === mySide() && unitKindKey(o) === kind && o.x >= vx0 && o.x <= vx1 && o.y >= vy0 && o.y <= vy1).map(o => o.id); G.selB = null; }
+        else if (u && u.side === mySide()) { G.sel = e.shiftKey ? Array.from(new Set([...(G.sel || []), u.id])) : [u.id]; G.selB = null; }
         else if (u) { G.sel = [u.id]; G.selB = null; }
         else { G.sel = []; G.selB = buildingAt(Math.floor(wx), Math.floor(wy)); }
       } else {
         const [x0, y0] = s2w(Math.min(a, c2), Math.min(b, d2)), [x1, y1] = s2w(Math.max(a, c2), Math.max(b, d2));
-        const ids = G.units.filter(u => u.alive && u.side === 0 && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1).map(u => u.id);
+        const ids = G.units.filter(u => u.alive && u.side === mySide() && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1).map(u => u.id);
         G.sel = e.shiftKey ? Array.from(new Set([...(G.sel || []), ...ids])) : ids; G.selB = null;
       }
       UI.boxStart = UI.boxEnd = null;
@@ -235,7 +239,7 @@ function setupInput() {
     if (k === '-' || k === '_') { zoomAt(cv.width / 2, cv.height / 2, 1 / 1.25); return; }
     if (k === ' ') { G.paused = !G.paused; e.preventDefault(); }
     if (k === 'escape') { if (G.direct) exitDirect(); else if (UI.modal && UI.modal !== 'event') closeModal(); else { if (!UI.placing && UI.buildOpen) setBuildOpen(false); UI.placing = null; UI.lineDraft = null; UI.st0 = null; UI.area0 = null; G.sel = []; G.selB = null; renderBuildList(); } }
-    const sel = (G.sel || []).map(uById).filter(u => u && u.side === 0);
+    const sel = (G.sel || []).map(uById).filter(u => u && u.side === mySide());
     // números: grupos de controle (Ctrl+N cria, N seleciona, N duas vezes centraliza); sem grupo, 1/2/3 = velocidade
     const dg = /^Digit[1-9]$/.test(e.code || '') ? e.code.slice(5) : (/^[1-9]$/.test(k) ? k : null);
     if (dg && !G.direct) {

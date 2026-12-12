@@ -84,7 +84,7 @@
     const out = r0.apply(this, arguments);
     try {
       if (G && G.coup) {
-        const pref = G.buildings.find(b => b.type === 'prefeitura'); if (!pref) return out;
+        const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); if (!pref) return out;
         const g = (typeof hudCtx !== 'undefined' && hudCtx && GLR) ? hudCtx : ctx, [x, y] = w2s(bcx(pref), bcy(pref)), p = clamp(G.coup.hold / 30, 0, 1);
         g.save(); g.strokeStyle = 'rgba(224,100,77,0.8)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.arc(x, y, 5 * cam.z, 0, 7); g.stroke(); g.setLineDash([]);
         if (p > 0) { g.strokeStyle = '#ff3b2a'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 5 * cam.z + 6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }

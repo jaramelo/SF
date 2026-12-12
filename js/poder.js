@@ -101,7 +101,7 @@ function debateEvent() {
 // ---------- GOLPE E REVOLUÇÃO (combate no mapa) ----------
 // Rebeldes marcham para o Palácio; se o cercarem sem tropas leais por perto por ~30 s, o governo cai.
 function rebelRaid(faction, n, from, extra) {
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const raid = { faction, spawned: true, internal: true, units: [], value0: 0, lost: 0, objective: pref ? pref.id : null, rebels: true };
   for (let i = 0; i < n; i++) {
     const [x, y] = from(i);
@@ -115,8 +115,9 @@ function startCoup(reason) {
   if (G.coup || G.gameOver) return;
   const PL = G.politics, mil = PL ? PL.blocs.militares : { power: 30 };
   const bar = G.buildings.filter(b => b.built && B[b.type].barracks);
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
-  const base = bar.length ? bar[0] : pref, n = clamp(Math.round(3 + mil.power / 12), 3, 10);
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
+  const base = bar.length ? bar[0] : pref; if (!base) return; // no palace and no barracks: nothing to seize
+  const n = clamp(Math.round(3 + mil.power / 12), 3, 10);
   // parte dos blindados do jogador passa para o lado golpista
   const defect = []; for (const u of G.units) if (u.alive && u.side === 0 && u.kind === 'veh' && rng() < clamp(0.15 + mil.power / 200, 0, 0.5)) { u.side = 1; u.faction = 'golpistas'; u.order = null; u.path = null; defect.push(u); }
   const raid = rebelRaid('golpistas', n, i => [bcx(base) + rnd(-4, 4), base.y + base.h + 1 + rnd(0, 3)], { veh: Math.min(2, Math.floor(mil.power / 30)) });
@@ -127,7 +128,8 @@ function startCoup(reason) {
 }
 function startRevolution() {
   if (G.coup || G.gameOver) return;
-  const homes = G.buildings.filter(b => b.built && (B[b.type].housing || b.type === 'favela'));
+  const homes = G.buildings.filter(b => b.built && !b.owner && (B[b.type].housing || b.type === 'favela'));
+  if (!homes.length && !G.buildings.length) return;
   const n = clamp(Math.round(4 + totalPop() / 600), 4, 14);
   const raid = rebelRaid('revolucionarios', n, () => { const h = homes.length ? pick(homes) : G.buildings[0]; return [bcx(h) + rnd(-3, 3), h.y + h.h + rnd(0.5, 2)]; }, { fanatic: G.soc.radical > 70 });
   G.coup = { kind: 'revolucao', raid, hold: 0, t0: G.time };
@@ -137,7 +139,7 @@ function startRevolution() {
 // verificação contínua do cerco ao Palácio
 function coupFrame(dt) {
   const C = G.coup; if (!C) return;
-  const pref = G.buildings.find(b => b.type === 'prefeitura'); if (!pref) return;
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); if (!pref) return;
   const px = bcx(pref), py = bcy(pref);
   const rebels = C.raid.units.filter(u => u.alive && !u.gone);
   if (!rebels.length) return endCoup(true);
@@ -195,7 +197,7 @@ const NEW_EVENTS = [
   { id: 'desertor', cd: 45, check: () => G.time > 20 && rng() < 0.025 && ['krivoy', 'hanse'].some(f => G.factions[f] && G.factions[f].rel < 0), make: () => {
     const f = G.factions.krivoy.rel < 0 ? 'krivoy' : 'hanse', bp = f === 'krivoy' ? 'krivoyTank' : 'hanseWalker';
     return { title: 'Um General Desertor', text: `Um coronel de ${FACTIONS[f].short} cruzou a fronteira à noite com seu ${ENEMY_BP[bp].name} e pede asilo. Ele conhece os planos de ataque de sua antiga junta.`, options: [
-      { label: 'Conceder asilo e incorporar o blindado', desc: `Ganha o veículo; ${FACTIONS[f].short} −20 relação.`, fx: () => { const pref = G.buildings.find(b => b.type === 'prefeitura'); const u = spawnVehicle(ENEMY_BP[bp], 0, pref.x + 4, pref.y + pref.h + 3); u.name = ENEMY_BP[bp].name + ' (desertor)'; G.factions[f].rel -= 20; G.cov.sigint = Math.max(G.cov.sigint || 0, 1); } },
+      { label: 'Conceder asilo e incorporar o blindado', desc: `Ganha o veículo; ${FACTIONS[f].short} −20 relação.`, fx: () => { const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner); const u = spawnVehicle(ENEMY_BP[bp], 0, pref.x + 4, pref.y + pref.h + 3); u.name = ENEMY_BP[bp].name + ' (desertor)'; G.factions[f].rel -= 20; G.cov.sigint = Math.max(G.cov.sigint || 0, 1); } },
       { label: 'Devolvê-lo à fronteira', desc: `${FACTIONS[f].short} +15 relação; os militares acham covardia.`, fx: () => { G.factions[f].rel += 15; if (G.politics) G.politics.blocs.militares.approval -= 6; } },
       { label: 'Interrogar e prender', desc: 'Revela a força deles; o tanque vira sucata (+20 t aço).', fx: () => { G.res.steel += 20; G.factions[f].rel -= 8; } },
     ] };

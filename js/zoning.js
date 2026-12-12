@@ -235,7 +235,7 @@ function zoningDay() {
   ensureZoning();
   if (typeof updateNear === 'function') updateNear();
   const g = GROW(), dem = zoneDemand(), W = wealth();
-  const prefB = G.buildings.find(x => x.type === 'prefeitura');
+  const prefB = G.buildings.find(x => x.type === 'prefeitura' && !x.owner);
   const pcx = prefB ? (prefB.px !== undefined ? prefB.px : prefB.x) + prefB.w / 2 : MAP_W / 2, pcy = prefB ? (prefB.py !== undefined ? prefB.py : prefB.y) + prefB.h / 2 : MAP_H / 2; // 0.10: densidade do centro
   G.zoneStall = null;
   // evolução / decadência dos prédios existentes

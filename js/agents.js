@@ -137,7 +137,7 @@ function assignJobs(only) { // only(a): optional cohort filter for the expensive
     for (const P of pool) { const s = a.job && P.get(a.job); if (s && s.free > 0) { s.free--; kept = true; break; } }
     if (!kept) { a.job = 0; look.push(a); }
   }
-  const pref = G.buildings.find(b => b.type === 'prefeitura');
+  const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   for (const a of look) {
     if (only && !only(a)) continue;
     const h = bById(a.home) || pref; if (!h) continue;
@@ -160,7 +160,7 @@ function assignServices(only) { // only(a): optional cohort filter (smoothed ove
 }
 
 // ---------- rotina (a cada quadro) ----------
-function squat() { return G.buildings.find(b => b.type === 'prefeitura'); }
+function squat() { return G.buildings.find(b => b.type === 'prefeitura' && !b.owner); }
 function desired(a, h) {
   const sq = squat();
   if (a.jail > G.time) { const p = G.buildings.find(b => b.built && B[b.type].prison); return p ? p.id : 0; }
