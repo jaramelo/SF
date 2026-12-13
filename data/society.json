@@ -1,7 +1,7 @@
 {
-  "sampleDiv": 8,
-  "minAgents": 60,
-  "maxAgents": 900,
+  "sampleDiv": 5,
+  "minAgents": 90,
+  "maxAgents": 1400,
   "walkTilesPerHour": 40,
   "names": {
     "nat": {

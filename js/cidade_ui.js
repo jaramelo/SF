@@ -80,7 +80,7 @@ const CARS = [];
 const CAR_COL = ['#c9c2b0', '#7a2e2a', '#3d5a6c', '#d8d0a8', '#4b5d3a', '#8a8a8a', '#2e3b55', '#a47a3a'];
 function updateCars(dt) {
   const paths = G._tPaths || [];
-  const target = paths.length ? Math.min(700, Math.round((G.trafficStat ? G.trafficStat.trips : 0) * 0.3)) : 0;
+  const target = paths.length ? Math.min(G._lightMode ? 180 : 700, Math.round((G.trafficStat ? G.trafficStat.trips : 0) * 0.3)) : 0;
   while (CARS.length < target && paths.length) {
     let tw = 0; for (const p of paths) tw += p.w; let r = Math.random() * tw, p = paths[0]; for (const q of paths) { r -= q.w; if (r <= 0) { p = q; break; } }
     CARS.push({ path: p.path, i: Math.floor(Math.random() * (p.path.length - 1)), f: Math.random(), col: CAR_COL[Math.floor(Math.random() * CAR_COL.length)] });

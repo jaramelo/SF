@@ -328,12 +328,12 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 - Ícone definitivo do executável (bundle NSIS ligado na 0.57).
 
 ### Roadmap imediato
-1. **Consequências do terreno** (entrevista da 0.11, 2ª leva): deslizamento em encosta, manutenção de rede por distância, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo, prédios enviesados.
-2. **Fases econômicas por árvore de pesquisa** + inflação do crédito do warlord + escambo + salário público em espécie (entrevista da 0.13, Q31–34).
-3. **Warlordismo externo**: expedições visíveis e conquista permanente de nós, vassalagem/tributo, facções herdeiras das 3 superpotências (entrevista da 0.13, Q16–20/35/38).
+1. **Consequências do terreno** (entrevista da 0.11, 2ª leva): deslizamento em encosta, manutenção de rede por distância, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo, prédios enviesados. *(Fundação de Sistemas da 0.16 assentou os trilhos: valor da terra, lotes, necessidades por bairro, ledger.)*
+2. **Fases econômicas por árvore de pesquisa** + inflação do crédito do warlord + escambo + salário público em espécie (entrevista da 0.13, Q31–34). *(Ledger, choques de preço e inflação do caixa já existem desde a 0.16.)*
+3. **Warlordismo externo** — ~~expedições visíveis, conquista permanente, vassalagem/tributo, doutrinas~~ (feito na 0.15); resta desenvolver nós além do nível de investimento e o restante das disputas da entrevista de 100 perguntas (tema 6).
 4. Complexos industriais como marcos.
 5. Verificar a linha de ônibus inicial que às vezes roda vazia e o indicador “Empregados 12/146”.
-6. Performance: 50 mil medida em `prof_50k` (~1,5 ms/passo limpo); próximo teto é 100–150 mil agregado.
+6. Performance: 50 mil medida em `prof_50k` (~1,5 ms/passo sem contenção); modo leve automático acima de 80 mil desde a 0.16; próximo teto é 100–150 mil agregado.
 
 ### Observações de teste
 - Saves antigos da escala de 8 m não abrem; começar jogo novo.

@@ -130,7 +130,7 @@ function heatBalance() {
     const g = b.heatGrid >= 0 ? comps[b.heatGrid] : null;
     const r = g && g.dem > 0 ? Math.min(1, g.sup / g.dem) : 0;
     b.heatRatio = d.heat ? r : 0;
-    b.heated = d.heat && r >= 0.6;
+    b.heated = d.heat && r >= 0.6 && !b.heatOff;
     heated += d.housing * (d.heat ? r : 0);
   }
   return { cov: cap ? heated / cap : 0, comps };

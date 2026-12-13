@@ -67,7 +67,7 @@ function regionDay() {
       const n = R.nodes[id]; if (n.owner !== f) continue;
       pop += n.pop; mil += n.mil;
       const prod = RN()[id].prod || {};
-      const k0 = n.stab * (G.time < n.sabotT ? 0.4 : 1);
+      const k0 = n.stab * (G.time < n.sabotT ? 0.4 : 1) * (1 + 0.25 * (n.dev || 0));
       for (const k in prod) F.stocks[k] = Math.min(5000, (F.stocks[k] || 0) + prod[k] * k0);
       n.stab = Math.min(1, n.stab + 0.02);
       if (neighbors(id).some(([v]) => R.nodes[v].owner && R.nodes[v].owner !== f)) n.stab = Math.max(0.15, n.stab - 0.008); // fronteira disputada corrói a estabilidade
@@ -94,7 +94,7 @@ function regionDay() {
   for (const id of playerNodes()) {
     if (id === 'capital') continue;
     const n = R.nodes[id]; const prod = RN()[id].prod || {};
-    const k0 = 0.6 * n.stab * (G.time < n.sabotT ? 0.4 : 1);
+    const k0 = 0.6 * n.stab * (G.time < n.sabotT ? 0.4 : 1) * (1 + 0.25 * (n.dev || 0));
     for (const k in prod) { const q = prod[k] * k0; if (q > 0.05) deliverRegional(id, k, q); }
     n.stab = Math.min(1, n.stab + 0.03);
     if (neighbors(id).some(([v]) => R.nodes[v].owner && R.nodes[v].owner !== 'player')) n.stab = Math.max(0.15, n.stab - 0.045); // fronteira disputada
@@ -119,6 +119,17 @@ function regionDay() {
 // com quem tem sobra. Embargos do jogador não afetam o comércio entre IAs, mas guerras
 // recentes (tomada de território) cortam a rota por 10 dias.
 const ESSENTIALS = ['food', 'ammo', 'diesel'];
+function routeOpen(aOwner, bOwner) { // gargalo: nós do jogador bloqueiam a rota entre facções
+  const R = G.region;
+  const seen = new Set(), q = [];
+  for (const id in R.nodes) if (R.nodes[id].owner === aOwner) { seen.add(id); q.push(id); }
+  while (q.length) {
+    const id = q.pop();
+    if (R.nodes[id].owner === bOwner) return true;
+    for (const [v] of neighbors(id)) { if (!seen.has(v) && R.nodes[v].owner !== 'player') { seen.add(v); q.push(v); } }
+  }
+  return false;
+}
 function interFactionTrade() {
   const R = G.region, live = FAC_IDS.filter(f => !R.fac[f].collapsed);
   R.feud = R.feud || {};
@@ -128,7 +139,7 @@ function interFactionTrade() {
     const need = { food: pop * 0.0012 * 8, ammo: mil * 0.05 * 8, diesel: mil * 0.06 * 8 };
     for (const k of ESSENTIALS) {
       const deficit = need[k] - (Fb.stocks[k] || 0); if (deficit <= 1) continue;
-      const seller = live.filter(s => s !== buyer && (R.feud[buyer + s] || -99) < G.time && (R.fac[s].stocks[k] || 0) > 400).sort((a, b) => R.fac[b].stocks[k] - R.fac[a].stocks[k])[0];
+      const seller = live.filter(s => s !== buyer && (R.feud[buyer + s] || -99) < G.time && (R.fac[s].stocks[k] || 0) > 400 && routeOpen(buyer, s)).sort((a, b) => R.fac[b].stocks[k] - R.fac[a].stocks[k])[0];
       if (!seller) continue;
       const Fs = R.fac[seller];
       const q = Math.min(deficit, Fs.stocks[k] * 0.25);
@@ -237,10 +248,11 @@ function regionTradeApply(fid, res, buying, q) {
 function playerPower() { let v = 0; for (const u of G.units) if (u.alive && u.side === 0) v += unitValue(u); for (const e of G.region.exped) v += e.str; return v; }
 function proposeTreaty(fid, type, terms) {
   terms = terms || {};
+  if (type === 'intimidar' && typeof intimidateFaction === 'function') { const e = intimidateFaction(fid); if (e) log(e, 'bad'); return; }
   const D = G.region.diplo[fid], F = G.region.fac[fid], rel = G.factions[fid].rel;
   if (F.collapsed) return log('Facção colapsada.', 'bad');
   if (D.war && type !== 'peace') return log('Em guerra: proponha paz primeiro.', 'bad');
-  let score = rel + Math.min(25, playerPower() / 20) + (F.hungry ? 15 : 0) - (FACTIONS[fid] && fid === 'bandos' ? 30 : 0);
+  let score = rel + Math.min(25, playerPower() / 20) + (F.hungry ? 15 : 0) - (FACTIONS[fid] && fid === 'bandos' ? 30 : 0) + (((G.diploRep === undefined ? 50 : G.diploRep) - 50) * 0.3);
   const need = { nap: 5, trade: 0, alliance: 45, peace: -10, vassal: 55 }[type];
   if (type === 'alliance' && G.laws.substancias === 'exportacao' && fid === 'comuna') score -= 50;
   if (score < need) { G.factions[fid].rel -= 3; return log(`${FACTIONS[fid].short} recusou (${Math.round(score)} de ${need} necessários).`, 'bad'); }
@@ -278,7 +290,7 @@ function vassalDay() {
       F.stocks[k] -= take; remaining -= take * RES[k].price;
     }
     const paid = (D.vassalTrib || 60) - remaining;
-    if (paid > 0) G.res.money += paid;
+    if (paid > 0) { G.res.money += paid; G._tribInDay = (G._tribInDay || 0) + paid; }
   }
 }
 function toggleEmbargo(fid) { const D = G.region.diplo[fid]; D.embargo = !D.embargo; if (D.embargo) { D.trade = false; G.factions[fid].rel -= 25; rNews(`Embargo comercial decretado contra ${FACTIONS[fid].short}.`); } else rNews(`Embargo contra ${FACTIONS[fid].short} suspenso.`); }
@@ -286,7 +298,7 @@ function declareWar(fid) {
   const D = G.region.diplo[fid]; if (D.war) return;
   const broke = D.nap > G.time || D.alliance || D.vassal;
   D.war = true; D.nap = -1; D.alliance = false; D.trade = false; D.vassal = false; D.tribRate = 0; G.factions[fid].rel = Math.min(G.factions[fid].rel, -60);
-  if (broke) { for (const f of FAC_IDS) if (f !== fid) G.factions[f].rel -= 15; rNews(`Você rompeu um tratado para declarar guerra a ${FACTIONS[fid].short}. Ninguém mais confia na sua palavra.`, 'bad'); }
+  if (broke) { for (const f of FAC_IDS) if (f !== fid) G.factions[f].rel -= 15; G.diploRep = clamp((G.diploRep === undefined ? 50 : G.diploRep) - 15, 0, 100); rNews(`Você rompeu um tratado para declarar guerra a ${FACTIONS[fid].short}. Ninguém mais confia na sua palavra.`, 'bad'); }
   else rNews(`GUERRA declarada contra ${FACTIONS[fid].name}.`, 'bad');
 }
 
@@ -364,6 +376,7 @@ function siegeDay(e) {
   const share = atk / (atk + def);
   n.mil = Math.max(0, n.mil - atk * 0.08 * rnd(0.6, 1.4));
   n.stab = Math.max(0, n.stab - 0.05);
+  if (RN()[e.target].type === 'capital') { n.stab = Math.max(0, n.stab - 0.03); n.pop *= 0.99; } // cerco de capital: a fome derruba antes do assalto
   const lossF = clamp(def / (atk + def) * 0.12 * rnd(0.5, 1.5), 0.01, 0.3);
   applyExpLosses(e, lossF);
   if (n.mil <= 1 || share > 0.92) {
@@ -417,7 +430,7 @@ function regionHTML() {
       <div class="kv"><span>Produção/dia</span><b>${Object.keys(s.prod || {}).map(k => s.prod[k] + ' ' + RES[k].short).join(', ') || '—'}</b></div>
       <div class="kv"><span>Guarnição</span><b>${known ? Math.round(n.owner === 'player' ? n.garrison : n.mil) : '? (envie reconhecimento)'}</b></div>
       <div class="kv"><span>Estabilidade</span><b>${known ? Math.round(n.stab * 100) + '%' : '?'}</b></div>
-      <div class="kv"><span>Distância</span><b>${(routeDist('capital', sel) / EXP_SPEED).toFixed(1)} dias de marcha</b></div>${n.owner === 'player' ? `<div class="kv"><span>Renda estimada/dia</span><b>${Object.keys(s.prod || {}).map(k => (s.prod[k] * 0.6 * n.stab).toFixed(1) + ' ' + RES[k].short).join(', ') || '—'}</b></div>` : ''}`;
+      <div class="kv"><span>Distância</span><b>${(routeDist('capital', sel) / EXP_SPEED).toFixed(1)} dias de marcha</b></div>${n.owner === 'player' ? `<div class="kv"><span>Renda estimada/dia</span><b>${Object.keys(s.prod || {}).map(k => (s.prod[k] * 0.6 * n.stab * (1 + 0.25 * (n.dev || 0))).toFixed(1) + ' ' + RES[k].short).join(', ') || '—'}</b></div><div class="kv"><span>Desenvolvimento</span><b>Nível ${n.dev || 0}/4</b></div>${(n.dev || 0) < 4 ? `<button data-nodedev="${sel}">Investir no local (400₴ + 20 aço)</button>` : ''}` : ''}`;
     if (sel !== 'capital' && n.owner !== 'player') {
       const selU = (G.sel || []).map(uById).filter(u => u && u.side === 0);
       side += `<h4>Ação militar</h4><button data-rexp="${sel}" class="big">Enviar ${selU.length} unidade(s) selecionada(s) (força ${Math.round(selU.reduce((a, u) => a + unitPower(u), 0))})</button>
@@ -431,7 +444,7 @@ function regionHTML() {
     if (F.collapsed) return `<div class="fac"><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> — <span class="dim">colapsou</span></div>`;
     const st = [D.war ? '<span class="bad">GUERRA</span>' : '', D.vassal ? `<span class="good">VASSALO · tributo ${D.vassalTrib || 60}₴/dia</span>` : '', D.alliance ? 'aliança' : '', D.trade ? 'acordo comercial' : '', !D.vassal && D.nap > G.time ? `não agressão (${Math.ceil(D.nap - G.time)}d)` : '', D.embargo ? 'embargo' : '', F.hungry ? '<span class="warn">com fome</span>' : ''].filter(Boolean).join(' · ');
     return `<div class="fac"><canvas class="leaderCv" data-f="${f}" width="56" height="70" style="float:left;margin-right:8px;border:1px solid #111"></canvas><b style="color:${FACTIONS[f].color}">${FAC_SYMBOL[f] || ''} ${FACTIONS[f].short}</b> rel ${Math.round(G.factions[f].rel)} · força ${Math.round(G.factions[f].strength * 100)}%<div class="small">${st || '—'}</div>
-      <div>${D.war ? `<button data-rdip="${f}:peace">Propor paz</button>` : D.vassal ? `<span class="small dim">submetida — tributo diário automático</span>` : `<button data-rdip="${f}:nap">Não agressão</button><button data-rdip="${f}:trade">Acordo comercial</button><button data-rdip="${f}:alliance">Aliança</button><button data-rdip="${f}:vassal">Exigir vassalagem</button><button data-rwar="${f}">Declarar guerra</button>`}<button data-remb="${f}">${D.embargo ? 'Suspender embargo' : 'Embargo'}</button></div>
+      <div>${D.war ? `<button data-rdip="${f}:peace">Propor paz</button>` : D.vassal ? `<span class="small dim">submetida — tributo diário automático</span>` : `<button data-rdip="${f}:nap">Não agressão</button><button data-rdip="${f}:trade">Acordo comercial</button><button data-rdip="${f}:alliance">Aliança</button><button data-rdip="${f}:vassal">Exigir vassalagem</button><button data-rdip="${f}:intimidar">Intimidar (cobrar tributo)</button><button data-rwar="${f}">Declarar guerra</button>`}<button data-remb="${f}">${D.embargo ? 'Suspender embargo' : 'Embargo'}</button></div>
       <div class="small dim">${FACTIONS[f].heir ? esc(FACTIONS[f].heir) + ' · doutrina ' + esc(FACTIONS[f].doctrine || '') : ''}</div></div>`;
   }).join('');
   side += `<h4>Inteligência</h4><button data-ragent="1">Recrutar agente (300₴)</button><div class="small dim">${R.spies.missions.map(m => `${SPY_MISSIONS[m.type].name} → ${RN()[m.node].name} (${Math.max(0, m.done - G.time).toFixed(1)}d)`).join('<br>') || 'Nenhuma missão em curso.'}</div>`;
@@ -497,6 +510,7 @@ function bindRegion() {
   b.querySelectorAll('[data-rwar]').forEach(x => x.onclick = () => { declareWar(x.dataset.rwar); renderModal(true); });
   b.querySelectorAll('[data-remb]').forEach(x => x.onclick = () => { toggleEmbargo(x.dataset.remb); renderModal(true); });
   b.querySelectorAll('[data-ragent]').forEach(x => x.onclick = () => { recruitAgent(); renderModal(true); });
+  b.querySelectorAll('[data-nodedev]').forEach(x => x.onclick = () => { const n = rNode(x.dataset.nodedev); if (n && (n.dev || 0) < 4 && G.res.money >= 400 && G.res.steel >= 20) { G.res.money -= 400; G.res.steel -= 20; n.dev = (n.dev || 0) + 1; rNews(`${RN()[x.dataset.nodedev].name} desenvolvido (nível ${n.dev}): produção +25%.`, 'good'); } else log('Investimento: 400₴ + 20 de aço por nível (máx. 4).', 'bad'); renderModal(true); });
   drawRegion();
 }
 

@@ -102,13 +102,16 @@ function disasterDay() {
   if (G.testFast && !G.allowDisasters) return; // os testes antigos não contam com eventos aleatórios
   if (G.rules && G.rules.disasters === false) return; // regra da partida: sem desastres
   const si = seasonIdx();
-  if (G.rain && rng() < (si === 0 ? 0.25 : 0.008)) floodDisaster(); // thaw floods: spring rain almost guarantees one per season
-  if (rng() < 0.0025) earthquake();
+  const paceOk = typeof eventPacingOk !== 'function' || eventPacingOk(); // ritmo 15–50 dias (+0,5%/dia)
+  const paceMark = () => { if (typeof eventPacingMark === 'function') eventPacingMark(); };
+  if (paceOk && G.rain && rng() < (si === 0 ? 0.25 : 0.008)) { floodDisaster(); paceMark(); } // thaw floods: spring rain almost guarantees one per season
+  if (paceOk && rng() < 0.0025) { earthquake(); paceMark(); }
+  if (!paceOk) return;
   for (const b of G.buildings) {
     const h = HAZARD[b.type] || (B[b.type].explosive && B[b.type].workers ? 1 : 0);
     if (!h || !b.built || !(b.staff > 0.2)) continue;
     const p = (0.0008 + (1 - (b.condition === undefined ? 100 : b.condition) / 100) * 0.004 + (G.laws.jornada === 'total' ? 0.0015 : 0)) * h * (typeof accidentMult === 'function' ? accidentMult() : 1);
-    if (rng() < p) { industrialAccident(b); break; }
+    if (rng() < p) { industrialAccident(b); paceMark(); break; }
   }
 }
 // distância (em tiles) até a água num retângulo, por BFS

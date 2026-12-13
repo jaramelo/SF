@@ -79,6 +79,7 @@ const SVC_TYPES = ['escolaPrimaria', 'hospital', 'mercado', 'parque', 'clube', '
 let LV_SCRATCH = null;
 function landValueDay() {
   ensureLandVal();
+  if (G._lightMode && Math.floor(G.time) % 2 === 1) return; // modo leve 100k+: recalcula em dias alternados
   const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
   const pcx = pref ? bcx(pref) : CITY_C[0], pcy = pref ? bcy(pref) : CITY_C[1];
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {

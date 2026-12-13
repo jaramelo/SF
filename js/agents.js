@@ -55,7 +55,7 @@ function ensureAgents() {
 // ---------- tamanho e composição da amostra ----------
 function syncAgents() {
   const S = SOC(), pop = Math.max(1, totalPop());
-  const N = clamp(Math.round(pop / S.sampleDiv), S.minAgents, S.maxAgents);
+  const N = clamp(Math.round(pop / S.sampleDiv), S.minAgents, G._lightMode ? Math.min(S.maxAgents, 700) : S.maxAgents);
   while (G.agents.length > N) { // saem primeiro idosos (mortes) e quem está sem casa (emigração)
     let i = G.agents.findIndex(a => a.ageG === 'i' && rng() < 0.5); if (i < 0) i = G.agents.findIndex(a => !a.home); if (i < 0) i = (rng() * G.agents.length) | 0;
     AGIDX.delete(G.agents[i].id); G.agents.splice(i, 1);

@@ -1,3 +1,20 @@
+# Update 0.16 — Fundação de Sistemas: os 10 trilhos dos próximos updates
+
+Desenho da entrevista de 100 perguntas ("o que melhorar nos sistemas que já existem"), com a prioridade escolhida pelo autor: **primeiro os sistemas-base que comportam os updates seguintes**, sem duplicar o que já existe. Ritmo de eventos também ajustado a pedido: **nada grave acontece a menos de 15 dias do anterior, com rampa até 50 dias e 0,5%/dia de chance de algo sempre poder acontecer** (vale para eventos aleatórios e desastres, com relógio compartilhado).
+
+1. **Pops unificado**: coortes etárias com fluxo real (nascimentos divididos entre jovens e adultos; jovens maturam para a força de trabalho; adultos se aposentam para dependentes); amostra de moradores nomeados maior (divisor 8→5, teto 900→1.400).
+2. **Ledger econômico**: histórico diário de 60 dias (impostos, soldo, serviços, pensões, comércio, narcotráfico, tributos); caixa parado corrói com inflação alta; **choques de preço** por notícias (guerra/tomadas disparam +25–30% por 10 dias); painel do prédio diz **o motivo de estar parado**.
+3. **Necessidades por bairro**: por distrito — comida local, crime (desemprego+desigualdade−polícia), lixo acumulado sem saúde/co­leta, templos rivais tensionando; **calor desligável por distrito** no verão.
+4. **Ordens unificado**: fila Shift já existia e foi conferida; **rotas fixas de carga** definidas no painel do prédio (origem→destino, 10/dia, consome diesel); **requisição de ônibus** vira transporte de tropa.
+5. **Território & nós**: nó conquistado **desenvolvível** (investir sobe a produção até +100%); **bloqueio físico de rota** (nó gargalo tomado pelo jogador corta o escambo entre facções); **vácuo pós-colapso** ocupado por bandos; **cerco de capital** com fome antes do assalto.
+6. **Diplomacia & tratados**: facção beligerante/saqueadora pode **trair** trégua (e as outras repudiam); **tributo por intimidação** sem guerra; **reputação diplomática** do regime afeta propostas.
+7. **Serviços por área**: escola do bairro forma técnico local; elite sem clube/parque radicaliza; templos por bairro (com o item 3).
+8. **Eventos & notícias**: **escândalo nomeado** com ministro real do gabinete (punir × abafar); **refugiados de guerra** chegando pós-transferências de nó; **previsão** da próxima estação perigosa no topo da tela.
+9. **Interface de comando**: **busca global Ctrl+K** (prédio/facção/distrito/pesquisa), minimapa **por camada** (valor/poluição/tráfego), **painel fixado** ao lado do modal, câmera lembrada no save. Zoom ancorado no mouse já existia.
+10. **Persistência & performance**: save enxuto (sem rotas nem stores vazios — rotas se recalculam ao carregar), **tela de carregamento** ao carregar cidade grande, **modo leve automático acima de 80 mil** (agentes e carros reduzidos, valor da terra em dias alternados) e **medidor de FPS/ms** opcional.
+- **Bateria-9:** 42 cenários dos sistemas-base × 1.000 dias (`_tests/run50i.js`), resultados em `logs/58/` — **42/42 PASSO, zero erros de simulação**.
+- Sobre estes trilhos vêm as features: consequências do espaço (manutenção por distância, espontâneo, caducidade, fusão de lotes, especulação, deslizamento), fases econômicas por pesquisa + moeda-crédito/escambo, e a expansão do mapa externo.
+
 # Update 0.15 — Warlordismo: vassalagem, doutrinas, expedições visíveis e títulos
 
 - **Vassalagem formal**: *Exigir vassalagem* no painel regional — com força militar superior e relação favorável, a facção se submete: **paga tributo diário** (descontado dos estoques dela), não te ataca nem sofre raids suas, e negocia em melhores termos. Se você enfraquecer, ela **se revolta** e declara guerra; conquistar território dela também rompe o pacto. Bandos nunca se submetem.

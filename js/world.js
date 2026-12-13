@@ -834,7 +834,7 @@ function dailyUpdate() {
   const housingVac = Math.max(0, (G.cov.housingCap || 0) - pop);
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
-  if (fr >= 0.9 && housingR > 0.8 && !(G.mode === 'pvp' && pop >= 50000)) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed (PvP cap 50k/side)
+  if (fr >= 0.9 && housingR > 0.8 && !(G.mode === 'pvp' && pop >= 50000)) { const nb = Math.floor(pop * 0.0012 + rng() * 2); const ny = Math.floor(nb * 0.5); P.youth = (P.youth || 0) + ny; P.commoners += nb - ny; } // births: metade vira jovem (coorte), amadurece em popsDay
   if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { addImmigrants(n); if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
   else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
@@ -1266,9 +1266,10 @@ function internalCartelRaid(rebels) {
 
 function checkEvents() {
   if (G.activeEvent || G.gameOver) return;
+  if (typeof eventPacingOk === 'function' && !eventPacingOk()) return; // ritmo 15–50 dias (+0,5%/dia)
   for (const e of EVENTS) {
     if ((G.evCd[e.id] || 0) > G.time) continue;
-    if (e.check()) { G.evCd[e.id] = G.time + e.cd; showEvent(e.make()); return; }
+    if (e.check()) { G.evCd[e.id] = G.time + e.cd; if (typeof eventPacingMark === 'function') eventPacingMark(); showEvent(e.make()); return; }
   }
 }
 function showEvent(ev) { G.activeEvent = ev; if (typeof uiShowEvent === 'function') uiShowEvent(ev); }
