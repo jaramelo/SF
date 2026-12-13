@@ -251,7 +251,7 @@ function setupInput() {
         if (UI.lastGrp === dg && now - (UI.lastGrpT || 0) < 400) { const us = grp.map(uById); const gx = us.reduce((a, u) => a + u.x, 0) / us.length, gy = us.reduce((a, u) => a + u.y, 0) / us.length; cam.x = gx - cv.width / cam.z / 2; cam.y = gy - cv.height / cam.z / 2; }
         G.sel = e.shiftKey ? Array.from(new Set([...(G.sel || []), ...grp])) : grp; G.selB = null; UI.lastGrp = dg; UI.lastGrpT = now; UI.sideT = 0; updateSide(); return;
       }
-      if (dg === '1') { G.speed = 1; G.paused = false; } if (dg === '2') { G.speed = 2; G.paused = false; } if (dg === '3') { G.speed = 4; G.paused = false; } if (dg === '4') { G.speed = 8; G.paused = false; }
+      if (dg === '1') { G.speed = 1; G.paused = false; } if (dg === '2') { G.speed = 2; G.paused = false; } if (dg === '3') { G.speed = 4; G.paused = false; } if (dg === '4') { G.speed = 8; G.paused = false; } if (dg === '5') { G.speed = 16; G.paused = false; }
     }
     if (k === 'c') { if (G.direct) exitDirect(); else if (sel[0] && sel[0].kind === 'veh') { enterDirect(sel[0]); G.aimX = sel[0].x + Math.cos(sel[0].tAng) * 5; G.aimY = sel[0].y + Math.sin(sel[0].tAng) * 5; cam.z = Math.max(cam.z, 30); } }
     if (G.direct) {

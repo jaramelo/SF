@@ -134,7 +134,7 @@ function initGame(seed, mode, genOpts) {
     terrain: m.terr, road: m.road, height: m.height, decor: m.decor, bgrid: new Int32Array(MAP_W * MAP_H),
     explored: new Uint8Array(MAP_W * MAP_H), visible: new Uint8Array(MAP_W * MAP_H),
     buildings: [], nextId: 1, dirtyB: true, terrainDirty: true,
-    pop: { commoners: Math.round(1300 * ((genOpts && genOpts.city) || 1)), engineers: 30, scientists: 0, prisoners: 0, veterans: 0, traumatized: 0, wounded: 0 },
+    pop: { commoners: Math.round(1300 * ((genOpts && genOpts.city) || 1)), engineers: 30, scientists: 0, elite: 0, dependents: 0, unsupported: 0, prisoners: 0, veterans: 0, traumatized: 0, wounded: 0 },
     soc: { morale: 52, health: 70, corruption: 12, blackMarket: 10, addiction: 4, radical: 10, approval: 55, loyalty: 62, cohesion: 50, despair: 35, inflation: 0 },
     laws: Object.assign({}, LAW_DEFAULT), lawCd: {},
     ration: 1, pensions: true, resCut: false,
@@ -455,7 +455,22 @@ function damageBuilding(b, dmg, attackerSide) {
   }
 }
 
-function totalPop() { return G.pop.commoners + G.pop.engineers + (G.pop.scientists || 0); }
+function totalPop() { return G.pop.commoners + G.pop.engineers + (G.pop.scientists || 0) + (G.pop.elite || 0); }
+// Imigração mista (0.13): quem chega depende das vagas e da riqueza — elite com capital, técnicos, resto operários.
+function addImmigrants(n) {
+  const P = G.pop; if (n <= 0) return;
+  const hasMansao = G.buildings.some(b => b.built && b.type === 'mansao');
+  let eliteN = 0;
+  if (hasMansao || (G.satAvg || 50) > 68) eliteN = Math.floor(n * (0.03 + (typeof wealth === 'function' ? wealth() : 0.3) * 0.07));
+  eliteN = Math.min(eliteN, Math.max(0, (G.cov.housingCap || 0) - totalPop()));
+  let techN = 0;
+  const engCap = (G.cov.engHousingCap || 0) + 20;
+  if (P.engineers < engCap) techN = Math.min(Math.floor(n * 0.12), engCap - P.engineers);
+  P.elite = (P.elite || 0) + eliteN;
+  P.engineers += techN;
+  P.commoners += Math.max(0, n - eliteN - techN);
+  if (eliteN > 0) { G.res.money += eliteN * 180; log(`${eliteN} oligarca(s) chegaram com capital e compraram mansões.`, 'event'); }
+}
 
 // ---------- Leis ----------
 function lawMods() {
@@ -479,6 +494,8 @@ function lawMods() {
   switch (L.servico) { case 'conscricao': m.morale -= 5; break; }
   switch (L.fiscal) { case 'progressivo': m.morale += 3; break; case 'flat': m.trade *= 0.9; m.tax *= 0.85; m.morale -= 2; break; case 'confisco': m.morale -= 10; break; }
   if (L.moeda === 'vales') { m.tax = 0; m.trade *= 1.3; }
+  if (L.assistencia === 'ampla') { m.morale += 2; m.tax *= 0.97; }
+  if (L.soldo === 'especie') m.morale -= 3;
   return cabinetMods(m);
 }
 
@@ -818,10 +835,10 @@ function dailyUpdate() {
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
   if (fr >= 0.9 && housingR > 0.8 && !(G.mode === 'pvp' && pop >= 50000)) P.commoners += Math.floor(pop * 0.0012 + rng() * 2); // births when fed and housed (PvP cap 50k/side)
-  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { P.commoners += n; if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
+  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { addImmigrants(n); if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
   else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
-    if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); P.commoners += n; G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
+    if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); addImmigrants(n); G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
     else G.waveCd = G.time + 10;
   }
   const engCap = G.cov.engHousingCap + 20;
@@ -869,6 +886,7 @@ function dailyUpdate() {
   const soldiers = soldierCount();
   const payRate = (G.laws.servico === 'conscricao' ? 0.4 : 1.0) * m.milCost * (1 + s.inflation / 100);
   let upkeep = G.laws.moeda === 'vales' ? 0 : soldiers * payRate;
+  if (G.laws.soldo === 'especie' && G.laws.moeda !== 'vales') upkeep *= 0.35; // soldo em comida/bens: o resto sai do estoque (classes.js)
   for (const u of G.units) if (u.side === 0 && u.alive && u.merc) upkeep += INF.merc.upkeep;
   let services = deptCostDay();
   const pensions = G.pensions ? P.veterans * 0.6 : 0;
@@ -1239,7 +1257,7 @@ function internalCartelRaid(rebels) {
   const raid = { faction: rebels ? 'bandos' : 'rionegro', spawned: true, internal: true, units: [], startCount: 0, value0: 0, lost: 0, objective: pref ? pref.id : null };
   for (let i = 0; i < (rebels ? 5 : 4); i++) {
     const a = rng() * Math.PI * 2;
-    const u = spawnInf(rebels ? 'milicia' : 'regulares', 1, pref.x + 1.5 + Math.cos(a) * 12, pref.y + 1.5 + Math.sin(a) * 12, { raid });
+    const u = spawnInf(rebels ? 'milicia' : 'regulares', 1, pref.x + 1.5 + Math.cos(a) * 12, pref.y + 1.5 + Math.sin(a) * 12, { raid, faction: raid.faction });
     if (u) raid.units.push(u);
   }
   raid.startCount = raid.units.length; G.raids.push(raid);

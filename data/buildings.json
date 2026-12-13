@@ -3984,5 +3984,24 @@
       64,
       64
     ]
+  },
+  "mansao": {
+    "name": "Mansão do Oligarca",
+    "cat": "hab",
+    "w": 4,
+    "h": 3,
+    "cost": {
+      "concrete": 80,
+      "steel": 30,
+      "goods": 10
+    },
+    "days": 8,
+    "hp": 1200,
+    "housing": 50,
+    "power": 2,
+    "heat": true,
+    "height": 8,
+    "color": "#8a7a5a",
+    "desc": "Residência de luxo dos oligarcas que a cidade atrai: abriga a elite que chega com capital."
   }
 }

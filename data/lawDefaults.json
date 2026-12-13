@@ -8,5 +8,7 @@
   "moeda": "lastro",
   "moradia": "fila",
   "religiao": "laico",
-  "seguranca": "normas"
+  "seguranca": "normas",
+  "assistencia": "nenhuma",
+  "soldo": "dinheiro"
 }

@@ -1125,7 +1125,7 @@ function thinkEnemy(u, best) {
       const quad = [0, 0, 0, 0];
       for (const p of G.units) if (p.alive && p.side === 0 && dist(p.x, p.y, u.x, u.y) < 8) quad[(p.x >= u.x ? 1 : 0) + (p.y >= u.y ? 2 : 0)] = 1;
       const encircled = quad.filter(Boolean).length >= 3;
-      if ((near || encircled) && rng() < (encircled ? 0.3 : 0.5) && !u.fanatic) { G.pop.prisoners += u.men; log(`${u.men} combatentes de ${FACTIONS[u.faction].short} se renderam: prisioneiros de guerra.`, 'event'); u.alive = false; u.gone = true; r.lost += unitValue(u); return; }
+      if ((near || encircled) && rng() < (encircled ? 0.3 : 0.5) && !u.fanatic) { G.pop.prisoners += u.men; log(`${u.men} combatentes de ${(FACTIONS[u.faction] || {}).short || 'forças rebeldes'} se renderam: prisioneiros de guerra.`, 'event'); u.alive = false; u.gone = true; r.lost += unitValue(u); return; }
     }
     if (!u.retreating) {
       u.retreating = true;
@@ -1183,7 +1183,7 @@ function terrainSpeed(u) {
   const x = Math.floor(u.x), y = Math.floor(u.y);
   if (!inb(x, y)) return 0.5;
   const k = idx(x, y), t = G.terrain[k];
-  if (u.kind === 'inf') return INF_SPEED * (u.exo ? 0.8 : 1) / (G.road[k] ? ROAD_COST.inf : MOVE_COST.inf[t] || 1.5);
+  if (u.kind === 'inf') return INF_SPEED * (u.exo ? 0.8 : 1) / (G.road[k] ? ROAD_COST.inf : MOVE_COST.inf[t] || 1.5) * (G.road[k] >= 3 ? 1.7 : 1); // avenida/rodovia: marcha bem mais rápida
   const st = u.st;
   if (G.road[k]) return kmhToTps(st.vRoad);
   const rel = MOVE_COST[u.cls][T.GRASS] / (isFinite(MOVE_COST[u.cls][t]) ? MOVE_COST[u.cls][t] : (t === T.WATER ? 3 : 6));
@@ -1212,7 +1212,7 @@ function moveUnit(u, dt) {
   u.breaching = false;
   const dx = px - u.x, dy = py - u.y, d = Math.sqrt(dx * dx + dy * dy);
   if (d < 0.25) { u.pathI++; return; }
-  let spd = terrainSpeed(u);
+  let spd = terrainSpeed(u) * (G._campBoost || 1); // campanha: fora de contato, marcha ×6 (determinístico via seen0)
   if (u.side === 0 && typeof UI !== 'undefined' && UI.formation === 'coluna') spd *= 1.1;
   if (u.kind === 'veh') {
     spd *= 0.3 + 0.7 * u.comp.mob;
@@ -1687,6 +1687,7 @@ function directCycleAmmo(u) {
 // ---------- Loop de combate ----------
 function updateCombat(dt) {
   visT -= dt; if (visT <= 0) { visT = 0.25; computeVisibility(); }
+  G._campBoost = combatActive() ? 1 : 6; // marcha de campanha (0.14): sem contato à vista, anda ×6
   if (G.fireCool > 0) G.fireCool = Math.max(0, G.fireCool - dt);
   updateRaids(dt);
   const du = G.direct ? uById(G.direct) : null;

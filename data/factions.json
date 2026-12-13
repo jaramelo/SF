@@ -24,7 +24,9 @@
       "agua": 1.5,
       "tecido": 1.3
     },
-    "desc": "Siderúrgicas e tanques pesados antigos. Fome crônica (importa 80% da comida). Respeitam força."
+    "desc": "Siderúrgicas e tanques pesados antigos. Fome crônica (importa 80% da comida). Respeitam força.",
+    "doctrine": "beligerante",
+    "heir": "Herdeira da 1ª Superpotência (bloco militar-industrial)"
   },
   "rionegro": {
     "name": "Confederação Livre de Rio Negro",
@@ -51,7 +53,9 @@
       "couro": 1.2,
       "conserva": 1.3
     },
-    "desc": "Narco-oligarquia fluvial. Technicals, enxames de drones FPV, subornos. Tudo tem preço."
+    "desc": "Narco-oligarquia fluvial. Technicals, enxames de drones FPV, subornos. Tudo tem preço.",
+    "doctrine": "fluvial",
+    "heir": "Confederação fluvial dos estados do rio"
   },
   "hanse": {
     "name": "Protetorado Portuário de Nova Hanse",
@@ -79,7 +83,9 @@
       "plastico": 1.2,
       "farmaco": 1.5
     },
-    "desc": "Microchips, câmeras térmicas e peças de precisão a preços extorsivos. Neutros e pragmáticos."
+    "desc": "Microchips, câmeras térmicas e peças de precisão a preços extorsivos. Neutros e pragmáticos.",
+    "doctrine": "mercantil",
+    "heir": "Herdeira da 2ª Superpotência (bloco tecnocrático-comercial)"
   },
   "comuna": {
     "name": "Comuna do Novo Amanhecer",
@@ -103,7 +109,9 @@
       "papel": 1.2,
       "defensivo": 1.3
     },
-    "desc": "Teocracia agrária. Odeia poluição e narcóticos. Infantaria fanática e caminhantes agrícolas."
+    "desc": "Teocracia agrária. Odeia poluição e narcóticos. Infantaria fanática e caminhantes agrícolas.",
+    "doctrine": "ideológica",
+    "heir": "Herdeira da 3ª Superpotência (bloco coletivo)"
   },
   "bandos": {
     "name": "Bandos de Ferro da Rodovia 9",
@@ -113,7 +121,9 @@
     "rel": -40,
     "sells": {},
     "buys": {},
-    "desc": "Saqueadores nômades. Atacam minas e comboios à noite e fogem diante de blindados."
+    "desc": "Saqueadores nômades. Atacam minas e comboios à noite e fogem diante de blindados.",
+    "doctrine": "saqueadora",
+    "heir": "Bandos de saque dos anos do colapso"
   },
   "tribos": {
     "name": "Tribos das Estepes",

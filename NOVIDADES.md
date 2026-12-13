@@ -1,3 +1,33 @@
+# Update 0.15 — Warlordismo: vassalagem, doutrinas, expedições visíveis e títulos
+
+- **Vassalagem formal**: *Exigir vassalagem* no painel regional — com força militar superior e relação favorável, a facção se submete: **paga tributo diário** (descontado dos estoques dela), não te ataca nem sofre raids suas, e negocia em melhores termos. Se você enfraquecer, ela **se revolta** e declara guerra; conquistar território dela também rompe o pacto. Bandos nunca se submetem.
+- **Doutrinas das herdeiras**: as 3 superpotências colapsadas vivem nas facções — **Krivoy beligerante** (mais agressiva, preços de compra piores), **Nova Hanse mercantil** (preços melhores, menos agressiva), **Comuna ideológica**, além de Rio Negro fluvial e Bandos saqueadores. A doutrina aparece no cartão da facção e altera preços e agressividade.
+- **Expedições visíveis e com pernas corretas**: cada perna de viagem (ida/cerco/volta) tem início e chegada próprios; no mapa regional há um marcador com **unidades e força**; o painel distingue marchando/cerco/batalha/retornando. Conquista continua permanente, com renda diária do nó no painel.
+- **Disputas territoriais**: nó de fronteira com dono diferente do vizinho perde estabilidade todo dia (pode rebelar-se e ficar independente).
+- **Títulos de warlord** (lore): Chefe de Guerra → Senhor da Guerra → Senhor Regional → Imperador Regional conforme os locais controlados, anunciados no mapa regional.
+- Correção: rebeldes de golpe/cartel nasciam sem facção registrada e podiam quebrar a rendição em combate.
+- **Bateria-8:** 30 cenários de warlordismo × 1.000 dias (`_tests/run50h.js`), resultados em `logs/57/` — **30/30 PASSO, zero erros de simulação**.
+
+# Update 0.14 — Guerra legível e rápida: marcadores, marcha de campanha e tutorial guiado
+
+- **Marcadores de guerra** (estilo Tropico, só desenho): selo sobre cada esquadrão inimigo avistado com **homens (☠)** ou **% de HP (♥)** exatos, e mira pulsante com "ALVO" sobre o alvo de ataque das tropas selecionadas (unidade ou prédio). Desliga no painel de som/visual ("Marcadores de guerra"). Fog-safe: inimigo não avistado não ganha selo.
+- **Marcha de campanha**: sem contato à vista, todas as unidades andam **×6** (determinístico via `seen0`, seguro no lockstep); sob contato volta ao ritmo tático. Avenida/rodovia dá **×1,7** extra à infantaria. Travessias que levavam dias agora levam horas de jogo.
+- **Velocidade 16x** (botão novo + tecla 5), travada em 1x apenas com combate à vista — a trava já era por contato real, não por qualquer movimento.
+- **Tutorial guiado do loop completo**: painel com o passo atual e anel pulsante no alvo no mapa — rua → energia → comida → moradia → zona → casa de zona → defesa → comércio → pesquisa. Pula a qualquer hora, refaz pela Ajuda, **sem recompensa** em recursos. Roda na Campanha e no Cidade do zero.
+- **Bateria-7:** 50 cenários de marcha/marcadores/tutorial × 1.000 dias (`_tests/run50g.js`), resultados em `logs/56/` — **50/50 PASSO, zero erros de simulação**.
+
+# Update 0.13 — Pops, tropas e classes (integração militar↔população)
+
+Desenho definido em entrevista de 40 perguntas com outro desenvolvedor (leitura de guerra estilo Tropico, marcha lenta, tutorial, warlordismo, pops que geram tropas, classes pelo emprego, dependentes, fases econômicas e moeda-crédito). Esta leva é o núcleo escolhido como prioridade:
+
+- **Soldado é pop empregado**: recrutamento já exigia mão de obra livre e teto por lei de serviço; agora a fila de treinamento também consome trabalho na hora (`laborPool` reflete), e **toda baixa** de soldado cai no lar: gera **dependentes desamparados** (`G.pop.unsupported`, ~0,3 por baixa) que envelhecem para a força de trabalho, partem ou morrem sem auxílio.
+- **Assistência social em lei** (eixo novo): *Nenhuma* / *Mínima* / *Ampla* — os desamparados são alimentados do estoque (0,015/0,03 comida por pessoa/dia); ampla dá +2 de moral e custa −3% de imposto.
+- **Soldo em espécie** (eixo novo): a tropa é paga em comida+bens do estoque (custo em dinheiro ×0,35; moral −3); se faltar estoque, a tropa se ressente. **Deserção**: com o Tesouro bem negativo ou sem ração do soldo, esquadrões perdem homens todo dia (eles voltam ao trabalho civil, às vezes com o equipamento).
+- **Classes sociais pelo emprego** (operários, militares, técnicos, comerciantes, elite, dependentes), visíveis no painel de Sociologia, com **medidor de desigualdade** 0–100 que radicaliza acima de 55.
+- **Imigração mista**: quem chega depende das vagas e da riqueza — **oligarcas com capital** (trazem ₴ e ocupam a nova **Mansão do Oligarca**, 50 vagas) quando há mansões ou satisfação alta, técnicos até o teto de moradia técnica, resto operários.
+- **Bateria-6:** 51 cenários de pops/tropas/classes × 1.000 dias (`_tests/run50f.js`), resultados em `logs/55/` — **51/51 PASSO, zero erros de simulação** (após corrigir a medição de 2 cenários: deserção medida na hora e pico populacional da onda de imigração).
+- Fica para as próximas levas (entrevista): marcadores de guerra e marcha rápida + tutorial guiado (0.14); fases econômicas por árvore de pesquisa, inflação do crédito, escambo e salário público em espécie (0.15); warlordismo externo — expedições visíveis, conquista de nós, vassalagem e herdeiros das superpotências (0.16).
+
 # Update 0.12 — Menu inicial, retorno ao menu e otimização medida
 
 - **Menu inicial de verdade**: tela de título sobre a cidade viva (pausada, com deriva de câmera) com **Continuar** (save mais recente, com dia/população), **Novo jogo** (modais de modo existentes), **Carregar cidade** (espaços + galeria) e **Ajuda**. Começar jogo novo ou carregar fecha o menu e retoma.

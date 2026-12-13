@@ -1,0 +1,98 @@
+'use strict';
+// =====================================================================
+// CLASSES SOCIAIS & DEPENDENTES (0.13): a classe vem do emprego;
+// baixas de soldados deixam dependentes desamparados (auxílio em lei);
+// desigualdade medida todo dia; deserção sem soldo; soldo em espécie.
+// Simulação determinística (rng()); desenho em classes_ui.js.
+// =====================================================================
+
+function ensureClasses() {
+  const P = G.pop;
+  if (P.elite === undefined) P.elite = 0;
+  if (P.dependents === undefined) P.dependents = 0;
+  if (P.unsupported === undefined) P.unsupported = 0;
+  if (G.laws.assistencia === undefined) G.laws.assistencia = 'nenhuma';
+  if (G.laws.soldo === undefined) G.laws.soldo = 'dinheiro';
+  if (!G.classes) G.classes = { operario: 0, tecnico: 0, militar: 0, comerciante: 0, elite: 0, dependentes: 0 };
+  if (G.ineq === undefined) G.ineq = 0;
+}
+
+// baixa de soldado deixa dependentes sem provedor no mesmo lar
+(function hookCasualties() {
+  const sc = soldierCasualties;
+  soldierCasualties = function (n, cause) {
+    const r = sc.apply(this, arguments);
+    if (typeof G !== 'undefined' && G && G.pop) G.pop.unsupported = (G.pop.unsupported || 0) + Math.round(n * 0.3);
+    return r;
+  };
+})();
+
+function classesDay() {
+  ensureClasses();
+  const P = G.pop, s = G.soc;
+
+  // dependentes por lar (~0,42 por morador adulto contado)
+  P.dependents = Math.round((P.commoners + P.engineers + (P.scientists || 0) + (P.elite || 0)) * 0.42);
+
+  // dependentes desamparados: envelhecem para a força de trabalho; auxílio os alimenta
+  if (P.unsupported > 0) {
+    const grown = Math.floor(P.unsupported * 0.04);
+    if (grown > 0) { P.unsupported -= grown; P.commoners += grown; }
+    const law = G.laws.assistencia;
+    if (law === 'ampla' || law === 'minima') {
+      const per = law === 'ampla' ? 0.03 : 0.015;
+      const fed = Math.min(P.unsupported, per > 0 ? Math.floor(G.res.food / per) : 0);
+      if (fed > 0) {
+        G.res.food -= fed * per;
+        P.unsupported -= fed;
+        if (fed >= 20) s.morale = clamp(s.morale + 0.4, 0, 100);
+      }
+    } else {
+      const gone = Math.floor(P.unsupported * 0.05);
+      const died = Math.floor(P.unsupported * 0.02);
+      P.unsupported -= gone + died;
+      if (died >= 10) { G.dayStats.deaths += died; G.hist.deaths7 += died; log(`${died} dependentes sem provedor morreram sem auxílio.`, 'bad'); }
+      else if (gone >= 30) log(`${gone} famílias desamparadas partiram para cidades rivais.`, 'bad');
+    }
+  }
+
+  // soldo em espécie: consome comida/bens; se faltar, a tropa se ressente (deserção abaixo)
+  G._soldoFalha = false;
+  if (G.laws.soldo === 'especie' && G.laws.moeda !== 'vales') {
+    const soldiers = soldierCount();
+    const needF = soldiers * 0.02, needG = soldiers * 0.008;
+    if (soldiers > 0 && G.res.food >= needF && G.res.goods >= needG) { G.res.food -= needF; G.res.goods -= needG; }
+    else if (soldiers > 0) G._soldoFalha = true;
+  }
+
+  // classes pelo emprego
+  let comerciante = 0;
+  for (const b of G.buildings) if (b.built && B[b.type].shop) comerciante += b.staff || 0;
+  const militar = soldierCount();
+  const tecnico = P.engineers + (P.scientists || 0);
+  const operario = Math.max(0, Math.floor(P.commoners * 0.62) - militar - comerciante);
+  G.classes = { operario, tecnico, militar, comerciante: Math.round(comerciante), elite: P.elite || 0, dependentes: P.dependents };
+
+  // desigualdade: concentração de renda (elite/técnicos) contra a base
+  const pop = Math.max(1, totalPop());
+  const incTop = (P.elite || 0) * 9 + tecnico * 2.2 + comerciante * 1.4;
+  const incBase = operario * 1 + militar * 1.1 + (P.unsupported || 0) * 0.05 + 1;
+  const topPopShare = ((P.elite || 0) + tecnico * 0.5) / pop;
+  const topIncShare = incTop / (incTop + incBase);
+  G.ineq = clamp(Math.round((topIncShare - topPopShare) * 160), 0, 100);
+  if (G.ineq > 55) s.radical = clamp(s.radical + (G.ineq - 55) * 0.03, 0, 100);
+
+  // deserção: sem dinheiro (ou sem ração do soldo em espécie), o soldado vai embora
+  if (G.res.money < -300 || G._soldoFalha) {
+    let deserted = 0;
+    for (const u of G.units) {
+      if (!u.alive || u.side !== 0 || u.kind !== 'inf' || u.merc || u.penal) continue;
+      if (rng() < 0.3) {
+        const d = Math.min(Math.max(0, u.men - 1), 1 + ((rng() * 3) | 0));
+        if (d > 0) { u.men -= d; P.commoners += d; deserted += d; }
+      }
+    }
+    if (deserted >= 5) log(`Deserções: ${deserted} soldados sem soldo abandonaram as fileiras (alguns com o equipamento).`, 'bad');
+  }
+}
+registerSystem({ name: 'classes', phase: 'day', order: 58, fn: classesDay });

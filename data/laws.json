@@ -188,5 +188,35 @@
         "desc": "−6% de produção, acidentes 70% menos frequentes; sindicatos aprovam (moral +2)."
       }
     }
+  },
+  "assistencia": {
+    "name": "Assistência Social",
+    "opts": {
+      "nenhuma": {
+        "name": "Sem Auxílio",
+        "desc": "Dependentes desamparados (viúvas, órfãos) partem ou morrem sozinhos."
+      },
+      "minima": {
+        "name": "Auxílio Mínimo",
+        "desc": "Ração básica para parte dos dependentes desamparados."
+      },
+      "ampla": {
+        "name": "Auxílio Amplo",
+        "desc": "Alimenta todos os dependentes desamparados; moral +2, impostos −3%."
+      }
+    }
+  },
+  "soldo": {
+    "name": "Forma do Soldo",
+    "opts": {
+      "dinheiro": {
+        "name": "Soldo em Dinheiro",
+        "desc": "Tropa paga em ₴ todo dia (custo integral ao Tesouro)."
+      },
+      "especie": {
+        "name": "Soldo em Espécie",
+        "desc": "Tropa paga em comida e bens: poupa dinheiro, consome estoques; moral −3."
+      }
+    }
   }
 }

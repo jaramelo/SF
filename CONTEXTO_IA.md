@@ -79,7 +79,7 @@ node test_cidade.js ..\soberania-de-ferro
 ```
 Ferramentas auxiliares: `sim_bot.js` (jogo passivo por N dias), `bal_start.js` (equilíbrio por cenário), `dbg_time.js`, `dbg_raid.js`, `prof_scale.js`.
 
-Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de arquivos. **Ao criar um módulo novo, incluí-lo na lista de todos os testes.** A ordem usada é: `data.bundle.js`, `data.js`, `core.js`, `engineering.js`, `world.js`, `combat.js`, `logistics.js`, `transport.js`, `networks.js`, `needs.js`, `rail.js`, `regional.js`, `politics.js`, `research.js`, `streets.js`, `zoning.js`, `agents.js`, `services.js`, `economy.js`, `urbanwar.js`, `metropole.js`, `terreno.js` (0.11), `ferramentas2.js` (0.10), `menu.js` (0.12, só UI), `poder.js`, `polimento.js`, `batalha.js`, `angulo.js`, `profundidade.js`, `profundidade2.js`, `cidade2.js`. (`test_cidade.js` lê a lista do `test_07.js` e o corpo de `test_cidade.body.js`.)
+Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de arquivos. **Ao criar um módulo novo, incluí-lo na lista de todos os testes.** A ordem usada é: `data.bundle.js`, `data.js`, `core.js`, `engineering.js`, `world.js`, `combat.js`, `logistics.js`, `transport.js`, `networks.js`, `needs.js`, `rail.js`, `regional.js`, `politics.js`, `research.js`, `streets.js`, `zoning.js`, `agents.js`, `services.js`, `economy.js`, `urbanwar.js`, `metropole.js`, `terreno.js` (0.11), `classes.js` (0.13), `ferramentas2.js` (0.10), `menu.js` (0.12, só UI), `markers.js`/`tutorial.js` (0.14, só UI), `poder.js`, `polimento.js`, `batalha.js`, `angulo.js`, `profundidade.js`, `profundidade2.js`, `cidade2.js`. (`test_cidade.js` lê a lista do `test_07.js` e o corpo de `test_cidade.body.js`.)
 
 ---
 
@@ -173,7 +173,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - Microrrayon existe no cenário inicial, mas **ainda não há ferramenta pronta de microrrayon** (roadmap).
 
 ### 7.2 Prédios e construção
-- **153 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis).
+- **154 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis; 0.13: Mansão do Oligarca).
 - Arte procedural em `js/art.js`: volumes, fachadas, janelas, telhados, chaminés, andaimes de obra, desgaste, abandono e danos.
 - Construção em etapas, com custo em materiais, mão de obra e tempo; modo planta permite planejar sem construir.
 - Prédios precisam de acesso viário; o Escritório de Distribuição despacha a frota.
@@ -323,19 +323,17 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 ## 13. Limitações conhecidas e roadmap
 
 ### Ainda não existe
-- Transporte público expandido (mais linhas, estações, integração).
-- Poluição espacial, desastres naturais amplos e eventos em JSON.
-- 40+ produtos (hoje 44 recursos).
+- Transporte público expandido (mais linhas, estações, integração) — metrô e ônibus existem desde a 0.57, expansão pendente.
 - Campanha com mais de um cenário e mais narrativa ramificada.
-- Ícone/instalador definitivo do executável.
+- Ícone definitivo do executável (bundle NSIS ligado na 0.57).
 
 ### Roadmap imediato
-1. ~~Variação de densidade no centro~~ (feito na 0.10: bônus no limiar de promoção perto do Palácio, `zoning.js`), ~~microrrayon pronto~~ (0.5, com modelos na 0.75), ~~ferramentas de rua~~ (paralela/rotatória/curva livres/promover tipo/traço livre: `metropole.js`, `cidade2.js`, `ferramentas2.js`), ~~marcos de população~~ (0.10: 2,5 mil/10 mil/100 mil + campanha).
+1. **Consequências do terreno** (entrevista da 0.11, 2ª leva): deslizamento em encosta, manutenção de rede por distância, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo, prédios enviesados.
+2. **Fases econômicas por árvore de pesquisa** + inflação do crédito do warlord + escambo + salário público em espécie (entrevista da 0.13, Q31–34).
+3. **Warlordismo externo**: expedições visíveis e conquista permanente de nós, vassalagem/tributo, facções herdeiras das 3 superpotências (entrevista da 0.13, Q16–20/35/38).
 4. Complexos industriais como marcos.
-5. Combate vindo das bordas do mapa urbano (já iniciado: raids a ~560 m).
-6. Meta de performance para 50–150 mil habitantes.
-7. Eventos em JSON, mais conteúdo de campanha, ícone/instalador.
-8. Verificar a linha de ônibus inicial que às vezes roda vazia e o indicador “Empregados 12/146”.
+5. Verificar a linha de ônibus inicial que às vezes roda vazia e o indicador “Empregados 12/146”.
+6. Performance: 50 mil medida em `prof_50k` (~1,5 ms/passo limpo); próximo teto é 100–150 mil agregado.
 
 ### Observações de teste
 - Saves antigos da escala de 8 m não abrem; começar jogo novo.
