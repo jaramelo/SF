@@ -76,6 +76,7 @@ function splatVal(cx, cy, rTiles, amt) {
   }
 }
 const SVC_TYPES = ['escolaPrimaria', 'hospital', 'mercado', 'parque', 'clube', 'creche', 'postoSaude'];
+let LV_SCRATCH = null;
 function landValueDay() {
   ensureLandVal();
   const pref = G.buildings.find(b => b.type === 'prefeitura' && !b.owner);
@@ -95,17 +96,21 @@ function landValueDay() {
     else if (d.school || d.shop || SVC_TYPES.includes(b.type)) splatVal(cx, cy, 22, 12);
     if (typeof pollEmission === 'function') { const e = pollEmission(b, d); if (e > 1.2) splatVal(cx, cy, 16, -Math.min(26, e * 3)); }
   }
-  // vista: perto da água e da floresta valoriza
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-    let bonuses = 0;
-    outer:
-    for (let j = Math.max(0, y * PC - 6); j <= Math.min(MAP_H - 1, y * PC + PC + 6); j += 3) for (let i = Math.max(0, x * PC - 6); i <= Math.min(MAP_W - 1, x * PC + PC + 6); i += 3) {
-      const t = G.terrain[idx(i, j)];
-      if (t === T.WATER) { bonuses += 10; break outer; }
-      if (t === T.FOREST) bonuses += 4;
+  // vista: uma varredura dos tiles marca as células perto de água/floresta (rápido)
+  if (!LV_SCRATCH || LV_SCRATCH.length !== PW * PH) LV_SCRATCH = new Uint8Array(PW * PH);
+  LV_SCRATCH.fill(0);
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+    const t = G.terrain[idx(x, y)];
+    if (t !== T.WATER && t !== T.FOREST) continue;
+    const amt = t === T.WATER ? 10 : 4;
+    const ccx = (x / PC) | 0, ccy = (y / PC) | 0;
+    for (let j = ccy - 1; j <= ccy + 1; j++) for (let i = ccx - 1; i <= ccx + 1; i++) {
+      if (i < 0 || j < 0 || i >= PW || j >= PH) continue;
+      const k = j * PW + i;
+      if (LV_SCRATCH[k] < amt) LV_SCRATCH[k] = amt;
     }
-    if (bonuses) { const k = y * PW + x; G.landVal[k] = clamp(G.landVal[k] + bonuses, 0, 100); }
   }
+  for (let k = 0; k < PW * PH; k++) if (LV_SCRATCH[k]) G.landVal[k] = clamp(G.landVal[k] + LV_SCRATCH[k], 0, 100);
   G.landValVer = (G.landValVer || 0) + 1;
 }
 registerSystem({ name: 'valor_terra', phase: 'day', order: 56, fn: landValueDay });

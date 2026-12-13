@@ -281,7 +281,7 @@
     <div id="controls"><button data-speed="0" title="Pausa (Espaço)">❚❚</button><button data-speed="1" title="Velocidade normal (1)">▶</button><button data-speed="2" title="Rápido (2)">▶▶</button><button data-speed="4" title="Muito rápido (3)">▶▶▶</button><button data-speed="8" title="Máximo (4)">▶▶▶▶</button></div>
   </div>
   <div id="stats"></div>
-  <div id="sys"><button id="btnSound" class="ico" title="Som, música e interface">🔊</button><button id="btnSave" title="Salvar o jogo">Salvar</button><button id="btnLoad" title="Carregar o último save">Carregar</button><button id="btnHelp" class="ico" title="Ajuda (F1)">?</button></div>
+  <div id="sys"><button id="btnMenu" class="ico" title="Voltar ao menu inicial">🏠</button><button id="btnSound" class="ico" title="Som, música e interface">🔊</button><button id="btnSave" title="Salvar o jogo">Salvar</button><button id="btnLoad" title="Carregar o último save">Carregar</button><button id="btnHelp" class="ico" title="Ajuda (F1)">?</button></div>
 </div>
 <div id="resbar"><div id="res"></div><div id="state"></div></div>
 <div id="soundPop">
@@ -331,7 +331,19 @@
 <canvas id="mini" width="500" height="500"></canvas>
 <div id="tip"></div>
 
+<style>#mainMenu{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,10,12,0.25),rgba(4,6,8,0.72))}#mainMenu.show{display:flex}.mmBox{text-align:center;background:rgba(20,23,27,0.92);border:1px solid var(--concrete);box-shadow:0 10px 40px #000;padding:26px 34px;max-width:92vw}.mmBox h1{font-size:34px;letter-spacing:4px;color:#e8e2d0;margin:0}.mmSub{color:var(--safety);letter-spacing:2px;margin:2px 0 18px}.mmBtns{display:flex;flex-direction:column;gap:8px;min-width:240px}.mmBtns button{font-size:15px;padding:9px 12px;width:100%}.mmBtns button:disabled{opacity:0.45}.mmFoot{margin-top:14px}</style>
 <div id="modal"><div id="modalBox" class="box"><button id="modalClose">✕</button><div id="modalBody"></div></div></div>
+<div id="mainMenu"><div class="mmBox">
+  <h1>SOBERANIA DE FERRO</h1><div class="mmSub">A Era das Cidades-Estado</div>
+  <div class="mmBtns">
+    <button id="mmContinue" class="big">Continuar</button>
+    <button id="mmNew" class="big">Novo jogo</button>
+    <button id="mmLoad" class="big">Carregar cidade</button>
+    <button id="mmHelp" class="big">Ajuda</button>
+  </div>
+  <div id="mmInfo" class="small dim"></div>
+  <div class="mmFoot small dim">Construa, alimente e defenda sua Cidade-Estado — ou duela com outra no PvP.</div>
+</div></div>
 
 <script src="js/data.bundle.js"></script>
 <script src="js/data.js"></script>
@@ -380,6 +392,7 @@
 <script src="js/cidade2_ui.js"></script>
 <script src="js/ferramentas2_ui.js"></script>
 <script src="js/terreno_ui.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/sistemas04.js"></script>
 <script src="js/mp.js"></script>
 <script src="js/i18n.js"></script>

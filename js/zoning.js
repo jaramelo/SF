@@ -41,9 +41,20 @@ function zoneDemand() {
 // ---------- lotes ----------
 let ZCELLS = null;
 function indexZoneCells() {
-  ZCELLS = {};
-  for (let f = 0; f < FW * FH; f++) { const z = G.zone[f]; if (z && !FG.bld[f] && !FG.road[f]) (ZCELLS[z] || (ZCELLS[z] = [])).push(f); }
+  if (!ZCELLS) ZCELLS = {};
+  for (const z in ZCELLS) ZCELLS[z].length = 0; // reusa os arrays (menos GC no pico diário)
+  const Z = G.zone, FB = FG.bld, FR = FG.road;
+  for (let f = 0; f < FW * FH; f++) { const z = Z[f]; if (z && !FB[f] && !FR[f]) (ZCELLS[z] || (ZCELLS[z] = [])).push(f); }
   return ZCELLS;
+}
+// distância local (células finas) da pegada até a via mais próxima — substitui o BFS global de FG.near na qualidade
+function roadGapNear(b) {
+  const x0 = b.x * FINE, y0 = b.y * FINE, x1 = (b.x + b.w) * FINE - 1, y1 = (b.y + b.h) * FINE - 1;
+  for (let r = 1; r <= 12; r++) {
+    for (let x = x0 - r; x <= x1 + r; x++) { if (finb(x, y0 - r) && FG.road[fidx(x, y0 - r)]) return r; if (finb(x, y1 + r) && FG.road[fidx(x, y1 + r)]) return r; }
+    for (let y = y0 - r + 1; y <= y1 + r - 1; y++) { if (finb(x0 - r, y) && FG.road[fidx(x0 - r, y)]) return r; if (finb(x1 + r, y) && FG.road[fidx(x1 + r, y)]) return r; }
+  }
+  return 12;
 }
 function zoneFits(code, sfx, sfy, fw, fh, ignoreId) {
   code = +code;
@@ -182,7 +193,7 @@ function zoneQuality(b) {
   if (d.housing) q = b.sat !== undefined ? b.sat : 50;
   else { let s = 0, n = 0; for (const h of G.buildings) if (h.built && B[h.type].housing && h.sat !== undefined && dist(bcx(h), bcy(h), bcx(b), bcy(b)) < 12) { s += h.sat; n++; } q = n ? s / n : 45; }
   if (accessTile(b) < 0) q -= 30;
-  if (typeof FG !== 'undefined' && FG.near) { const nm = nearMin(b.x * FINE, b.y * FINE, b.w * FINE, b.h * FINE); if (nm > FINE * 1.5) q -= Math.min(24, (nm / FINE - 1.5) * 9); } // recuo excessivo da via desvaloriza (não bloqueia)
+  if (typeof FG !== 'undefined' && FG.road) { const nm = roadGapNear(b); if (nm > FINE * 1.5) q -= Math.min(24, (nm / FINE - 1.5) * 9); } // recuo excessivo da via desvaloriza (não bloqueia)
   if (d.power && b.grid !== undefined && b.grid < 0) q -= 15;
   if (d.workers && b.staff !== undefined && b.staff < 0.5) q -= 10;
   return q;
@@ -233,7 +244,6 @@ function decayZoned(b) {
 
 function zoningDay() {
   ensureZoning();
-  if (typeof updateNear === 'function') updateNear();
   const g = GROW(), dem = zoneDemand(), W = wealth();
   const prefB = G.buildings.find(x => x.type === 'prefeitura' && !x.owner);
   const pcx = prefB ? (prefB.px !== undefined ? prefB.px : prefB.x) + prefB.w / 2 : MAP_W / 2, pcy = prefB ? (prefB.py !== undefined ? prefB.py : prefB.y) + prefB.h / 2 : MAP_H / 2; // 0.10: densidade do centro

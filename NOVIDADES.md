@@ -1,3 +1,11 @@
+# Update 0.12 — Menu inicial, retorno ao menu e otimização medida
+
+- **Menu inicial de verdade**: tela de título sobre a cidade viva (pausada, com deriva de câmera) com **Continuar** (save mais recente, com dia/população), **Novo jogo** (modais de modo existentes), **Carregar cidade** (espaços + galeria) e **Ajuda**. Começar jogo novo ou carregar fecha o menu e retoma.
+- **Voltar ao menu durante a partida**: botão 🏠 no topo abre confirmação — *Salvar e voltar ao menu* (grava no espaço Principal), *Voltar sem salvar* ou *Continuar jogando*. No multiplayer, voltar encerra a sessão com aviso.
+- **Otimização auditada** (`prof_50k`, cidade de ~52 mil habitantes): **1,48 ms por passo** de simulação (orçamento de quadro ~16 ms). Dois picos diários foram caçados e cortados: `valor_terra` 176 → **55 ms** (bônus de água/floresta por varredura única de tiles) e `zonas` 248 ms → fora do top (fim do BFS global diário `updateNear`; recuo agora mede distância local à via e o índice de células de zona reusa arrays).
+- Novo teste `test_menu.js` (DOM simulado): save mais recente, pausa ao abrir/fechar, ganchos de novo jogo/carregamento e fluxo de retorno com save.
+- **Bateria-5 revalidada** com o código final (menu incluso no cliente, otimizações de zona/valor): **50/50 PASSO, zero erros de simulação**.
+
 # Update 0.11.1 — Multiplayer funcionando e caça a erros
 
 - **Multiplayer consertado**: travava no tick 0, cada jogador recebia um mapa diferente e o jogador 2 não comandava as próprias tropas. Agora: botão único **Conectar e jogar**, semente do anfitrião, ressincronização por save completo, salas pelo caminho da URL, terceiro jogador recusado. Como jogar pelo GitHub Pages (wss://) em `MULTIPLAYER.md`.

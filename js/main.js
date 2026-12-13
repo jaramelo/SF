@@ -319,7 +319,7 @@ let last = performance.now();
 function frame(now) {
   const rdt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G) {
-    const paused = G.paused || G.activeEvent || G.gameOver;
+    const paused = G.paused || G.activeEvent || G.gameOver || UI.menuOpen;
     // câmera
     if (!G.direct && !(UI.modal && UI.modal !== 'event')) {
       const sp = 28 / cam.z * 22 * rdt * (KEYS['shift'] ? 2.2 : 1);
@@ -328,7 +328,7 @@ function frame(now) {
       if (mouse.onMap && !mouse.down && document.hasFocus()) { const E = 6; if (mouse.x <= E) cam.x -= sp; else if (mouse.x >= cv.width - E) cam.x += sp; if (mouse.y <= E) cam.y -= sp; else if (mouse.y >= cv.height - E) cam.y += sp; }
     }
     cam.x = clamp(cam.x, -10, MAP_W - cv.width / cam.z + 10); cam.y = clamp(cam.y, -10, MAP_H - cv.height / cam.z + 10);
-    if (UI.modal === 'novo') { // living menu backdrop: slow drift over the capital while choosing a scenario
+    if (UI.modal === 'novo' || UI.menuOpen) { // living menu backdrop: slow drift over the capital while choosing a scenario
       cam.x += rdt * 2.2; cam.y += rdt * 0.7;
       if (cam.x > CITY_C[0] + 90) cam.x = CITY_C[0] - 90;
       cam.x = clamp(cam.x, -10, MAP_W - cv.width / cam.z + 10); cam.y = clamp(cam.y, -10, MAP_H - cv.height / cam.z + 10);
@@ -365,6 +365,6 @@ window.addEventListener('load', async () => {
   newGame();
   initUI();
   setupInput();
-  openModal('novo');
+  if (typeof showMainMenu === 'function') showMainMenu(); else openModal('novo');
   requestAnimationFrame(frame);
 });
