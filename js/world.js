@@ -661,6 +661,7 @@ function econHour() {
   let idleF = 0;
   for (const b of G.buildings) {
     if (b.built) continue;
+    if (b.workPaused) { b.noCrew = false; b.waitMat = false; continue; } // obra pausada pelo jogador
     const d = B[b.type];
     b.noCrew = false; b.waitMat = false;
     if (b.contractor) b.progress += h / (d.days * 0.5);

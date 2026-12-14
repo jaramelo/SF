@@ -80,6 +80,17 @@ const SFX = {
     else noiseHit('highpass', 1800 + Math.random() * 900, 0.8, 0.06, 0.16 * v);
   },
   boom(x, y, r) { if (!gate('boom', 110)) return; const v = spatial(x, y) * clamp(0.5 + (r || 1) * 0.25, 0.5, 1.3); noiseHit('lowpass', 380, 0.7, 1.1, 0.6 * v); tone('sine', 85, 28, 0.9, 0.5 * v); },
+  // ambiente curto do tipo de zona sob o mouse (0.14): mercado, indústria, quartel, porto, lavoura
+  zoneAmb(kind) {
+    if (!gate('zamb' + kind, 2500)) return;
+    const t = AUDIO.ctx.currentTime;
+    if (kind === 'com') { tone('triangle', 520, 500, 0.5, 0.03, null, t); tone('triangle', 780, 760, 0.4, 0.02, null, t + 0.2); }
+    else if (kind === 'ind') { noiseHit('lowpass', 300, 0.7, 1.2, 0.05); tone('sine', 90, 70, 0.9, 0.04, null, t); }
+    else if (kind === 'mil') { tone('square', 220, 220, 0.12, 0.03, null, t); tone('square', 180, 180, 0.16, 0.03, null, t + 0.14); }
+    else if (kind === 'port') { tone('sine', 160, 140, 1.4, 0.05, null, t); noiseHit('bandpass', 900, 1.2, 0.8, 0.03); }
+    else if (kind === 'agr') { tone('sine', 660, 640, 0.5, 0.02, null, t); }
+    else tone('sine', 440, 430, 0.4, 0.02, null, t);
+  },
 };
 function sfx(name, ...a) { if (!AUDIO.ctx || AUDIO.set.mute || AUDIO.ctx.state !== 'running' || !SFX[name]) return; try { SFX[name](...a); } catch (e) { /* áudio nunca derruba o jogo */ } }
 function speakTxt(txt) {
@@ -101,6 +112,7 @@ const MOODS = {
 function currentMood() {
   if (!G) return 'calma';
   if (typeof tacticalActive === 'function' && tacticalActive()) return 'guerra';
+  if (G.raids && G.raids.some(r => r.spawned && !r.done)) return 'guerra'; // invasão em curso: trilha tensa mesmo antes do contato visual
   const foodDays = (G.res.food || 0) / Math.max(0.01, totalPop() * 0.0012 * (G.ration || 1));
   if (foodDays < 5 || G.soc.morale < 30 || (G.res.money || 0) < 0) return 'crise';
   if (seasonIdx() === 3) return 'inverno';

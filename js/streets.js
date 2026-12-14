@@ -333,9 +333,21 @@ function streetGrid(x0, y0, x1, y1, bw, bh, type, opt) {
   for (let y = ay; y <= by + 0.01; y += bh) ys.push(y); if (by - ys[ys.length - 1] > 1.5) ys.push(by);
   if (xs.length < 2 && ys.length < 2) return { ok: false, why: 'Área pequena demais' };
   // custo total antecipado
-  const lines = [];
+  let lines = [];
   for (const y of ys) lines.push([[xs[0], y], [xs[xs.length - 1], y]]);
   for (const x of xs) lines.push([[x, ys[0]], [x, ys[ys.length - 1]]]);
+  // quadras irregulares: gira a grade (graus) ou segue a rua mais próxima ('auto')
+  {
+    const a0 = opt && opt.angle;
+    let ang = 0;
+    if (a0 === 'auto') { const s = segAt((ax + bx) / 2, (ay + by) / 2, 8); if (s && s.pts.length > 1) { const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1]; ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); } }
+    else ang = (+a0 || 0) * Math.PI / 180;
+    if (ang) {
+      const cx = (ax + bx) / 2, cy = (ay + by) / 2, co = Math.cos(ang), si = Math.sin(ang);
+      const rot = p => [cx + (p[0] - cx) * co - (p[1] - cy) * si, cy + (p[0] - cx) * si + (p[1] - cy) * co];
+      lines = lines.map(([p, q]) => [rot(p), rot(q)]);
+    }
+  }
   if (opt && opt.plan) { let n = 0; for (const [p, q] of lines) if (planStreet(p, q, null, type, false).ok) n++; return { ok: n > 0, why: 'Nenhuma via válida', n, plan: true }; }
   const total = {};
   for (const [p, q] of lines) { const c = streetCheck([p, q], type, false); if (!c.ok) return { ok: false, why: c.why }; for (const k in c.cost) total[k] = (total[k] || 0) + c.cost[k]; }

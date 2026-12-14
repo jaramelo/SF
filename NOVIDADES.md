@@ -1,3 +1,18 @@
+# Update 0.20 — Gestão & apresentação: privatização, praça, quadras irregulares, áudio e modo foto
+
+Itens restantes das entrevistas (cidade, interface/áudio e multiplayer):
+
+- **Privatização**: prédio estatal construído (moradia, comércio, indústria) pode ser vendido como lote de zona no painel do prédio — recebe ₴ e passa a seguir valorização/decadência do bairro. Palácio e muros não.
+- **Obra pausável**: pausar/retomar cada canteiro (materiais e equipe ficam reservados).
+- **Densificar antes de expandir**: com demanda alta, até 3 promoções de lote por dia em vez de 1 (o adensamento vem antes de nova ocupação).
+- **Quadras irregulares**: a grade de quadras aceita ângulo (15°, 30°, 45°) ou "seguir a rua próxima" → quarteirões trapezoidais acompanhando o relevo/avenidas diagonais; prévia no mapa também gira.
+- **Térreo comercial**: bloco alto de frente para a rua pode nascer com loja no térreo, empregando comerciantes (rua viva).
+- **Praça desenhável**: ferramenta de pintura de área verde (0,5 concreto/tile), com **manutenção diária** e valorização do entorno; pode ser apagada.
+- **Interface/áudio**: **modo foto (F2)** esconde toda a interface; **música reativa à guerra** reforçada (raid em curso vira trilha de guerra mesmo antes do contato); **som ambiente por tipo de zona** sob o mouse (mercado, indústria, quartel, porto, lavoura). Alertas agrupados já existiam (um alerta por causa com contagem).
+- **Multiplayer**: novas ações entram no lockstep — desenvolver nó regional, intimidar/vassalagem, calor por distrito, rotas fixas de carga, privatizar e pausar obra.
+- Demolição já devolvia materiais (30% em prédio pronto, 80% em obra) e a fila Shift já existia: conferidas, sem duplicação.
+- Testes: `test_gestao.js` novo; `test_economy`, `test_zoning`, `test_pops`, `test_economia2`, `test_pvp` (hashes idênticos) e `test_arch` verdes; cenários longos de 1.000 dias nos 4 modos com todos os módulos novos carregados.
+
 # Update 0.19 — Economia detalhada: fases por pesquisa, escambo, mercado global e travas
 
 Tema "economia" da entrevista de 100 perguntas, implementado sobre o orçamento, o comércio regional e o ledger que já existiam:

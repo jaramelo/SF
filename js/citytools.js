@@ -124,7 +124,7 @@ function cityUp(e) {
   if (Math.abs(x1 - x0) < 1 && Math.abs(y1 - y0) < 1) return true;
   if (UI.placing === 'grid') {
     const [bw, bh] = DATA.roads.blockSizes[UI.block];
-    const r = streetGrid(x0, y0, x1, y1, bw, bh, UI.gridType, { plan: UI.planMode });
+    const r = streetGrid(x0, y0, x1, y1, bw, bh, UI.gridType, { plan: UI.planMode, angle: UI.gridAngle || 0 });
     if (!r.ok) log('Grade de quadras: ' + r.why + '.', 'bad');
     else log(r.plan ? `Planta: ${r.n} vias da grade adicionadas.` : `Grade de quadras construída: ${r.n} vias.`, 'good');
     renderBuildList();
@@ -148,7 +148,8 @@ function streetListHTML() {
     <div class="small dim">Clique no início e vá clicando para encadear; botão direito encerra. Ângulos de 15° (Shift = livre). Cruzamentos viram esquina automaticamente.</div>
     <div class="bitem ${UI.placing === 'grid' ? 'on' : ''}" data-tool2="grid"><b>Grade de quadras</b><small>Arraste um retângulo · quadra
       <select id="selBlock">${DATA.roads.blockSizes.map((s, i) => `<option value="${i}" ${UI.block === i ? 'selected' : ''}>${s[0] * TILE_M}×${s[1] * TILE_M} m</option>`).join('')}</select>
-      <select id="selGridType">${Object.keys(RT).filter(t => t !== 'rodovia').map(t => `<option value="${t}" ${UI.gridType === t ? 'selected' : ''}>${RT[t].name}</option>`).join('')}</select></small></div>`
+      <select id="selGridType">${Object.keys(RT).filter(t => t !== 'rodovia').map(t => `<option value="${t}" ${UI.gridType === t ? 'selected' : ''}>${RT[t].name}</option>`).join('')}</select>
+      <select id="selGridAngle">${[['0', '0° (regular)'], ['15', '15°'], ['30', '30°'], ['45', '45°'], ['auto', 'seguir a rua próxima']].map(([v, n]) => `<option value="${v}" ${(UI.gridAngle || '0') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></small></div>`
     + planBarHTML();
 }
 function zoneListHTML() {
@@ -167,6 +168,7 @@ function bindCityList(list) {
   if (q('#chkTunnel')) q('#chkTunnel').onchange = e => { UI.tunnel = e.target.checked; };
   if (q('#selBlock')) q('#selBlock').onchange = e => { UI.block = +e.target.value; };
   if (q('#selGridType')) q('#selGridType').onchange = e => { UI.gridType = e.target.value; };
+  if (q('#selGridAngle')) q('#selGridAngle').onchange = e => { UI.gridAngle = e.target.value; };
   if (q('#rngBrush')) q('#rngBrush').oninput = e => { UI.brush = +e.target.value; e.target.nextSibling.textContent = ' ' + UI.brush * TILE_M / FINE + ' m'; };
   if (q('#chkPlan')) q('#chkPlan').onchange = e => { UI.planMode = e.target.checked; renderBuildList(); };
   if (q('#btnCommit')) q('#btnCommit').onclick = () => { const r = commitPlans(); log(`Plantas executadas: ${r.ok} obras iniciadas${r.fail ? `, ${r.fail} falharam (${Array.from(new Set(r.why)).slice(0, 3).join('; ')})` : ''}.`, r.fail ? 'event' : 'good'); renderBuildList(); };
@@ -314,8 +316,14 @@ function drawCityGhost() {
       ctx.strokeStyle = P === 'grid' ? '#8fbf6a' : '#d9533b'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]);
       if (P === 'grid' && UI.area0) {
         const [bw, bh] = DATA.roads.blockSizes[UI.block]; ctx.strokeStyle = 'rgba(143,191,106,0.6)'; ctx.lineWidth = RTYPES()[UI.gridType].width * z;
-        for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]) + 0.01; x += bw) { strokePts([[x, Math.min(a[1], b[1])], [x, Math.max(a[1], b[1])]]); ctx.stroke(); }
-        for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]) + 0.01; y += bh) { strokePts([[Math.min(a[0], b[0]), y], [Math.max(a[0], b[0]), y]]); ctx.stroke(); }
+        const ax = Math.min(a[0], b[0]), bx2 = Math.max(a[0], b[0]), ay = Math.min(a[1], b[1]), by2 = Math.max(a[1], b[1]);
+        let ang = 0; const a0 = UI.gridAngle || 0;
+        if (a0 === 'auto') { const s = segAt((ax + bx2) / 2, (ay + by2) / 2, 8); if (s && s.pts.length > 1) { const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1]; ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); } }
+        else ang = (+a0 || 0) * Math.PI / 180;
+        const cx = (ax + bx2) / 2, cy = (ay + by2) / 2, co = Math.cos(ang), si = Math.sin(ang);
+        const rot = p => [cx + (p[0] - cx) * co - (p[1] - cy) * si, cy + (p[0] - cx) * si + (p[1] - cy) * co];
+        for (let x = ax; x <= bx2 + 0.01; x += bw) { strokePts([rot([x, ay]), rot([x, by2])]); ctx.stroke(); }
+        for (let y = ay; y <= by2 + 0.01; y += bh) { strokePts([rot([ax, y]), rot([bx2, y])]); ctx.stroke(); }
       }
       return true;
     }

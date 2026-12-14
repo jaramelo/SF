@@ -51,6 +51,12 @@ function mpApply(cmd) {
     else if (cmd.k === 'gsell') { if (typeof globalSell === 'function') globalSell(cmd.res, cmd.q, { replay: true }); }
     else if (cmd.k === 'plock') { if (typeof setPriceLock === 'function') setPriceLock(cmd.res, cmd.min, cmd.max, { replay: true }); }
     else if (cmd.k === 'subsidio') { if (typeof setSubsidy === 'function') setSubsidy(cmd.sector, cmd.amount, { replay: true }); }
+    else if (cmd.k === 'nodeDev') { if (typeof developNode === 'function') developNode(cmd.id, { replay: true }); }
+    else if (cmd.k === 'treaty') { if (typeof proposeTreaty === 'function') proposeTreaty(cmd.fid, cmd.type, cmd.terms); }
+    else if (cmd.k === 'dheat') { if (typeof setDistrictHeat === 'function') setDistrictHeat(cmd.id, cmd.off, { replay: true }); }
+    else if (cmd.k === 'cargoAdd') { if (typeof addCargoRoute === 'function') addCargoRoute(cmd.from, cmd.to, cmd.res, cmd.amount, { replay: true }); }
+    else if (cmd.k === 'cargoDel') { if (typeof removeCargoRoute === 'function') removeCargoRoute(cmd.i, { replay: true }); }
+    else if (cmd.k === 'bact') { const bb = bById(cmd.bid); if (bb) { if (cmd.act === 'pause') toggleWorkPause(bb, { replay: true }); else privatizeBuilding(bb, { replay: true }); } }
   } catch (e) { console.error('mp apply', e); }
   if (swap) { G.p1.res.money = G.res.money; G.res.money = m0; }
   mp.replaying = false;

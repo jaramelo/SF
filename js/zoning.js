@@ -193,6 +193,8 @@ function spawnZoned(code) {
   if (!b) return null;
   if (typeof netConnect === 'function') autoNet(b);
   Object.assign(b, { zone: code, level: 0, var: (rng() * 4) | 0, selfBuild: true, up: 0, down: 0 });
+  // térreo comercial: bloco alto de frente para a rua ganha loja no andar de baixo (emprego + rua viva)
+  if (B[b.type].housing && B[b.type].height >= 3 && accessTile(b) >= 0 && rng() < 0.5) b.groundShop = true;
   return b;
 }
 
@@ -284,6 +286,7 @@ function zoningDay() {
   G.zoneStall = null;
   // evolução / decadência dos prédios existentes
   let upgraded = 0;
+  const upBudget = 1 + ((dem.res > 60 || dem.com > 60 || dem.ind > 60) ? 2 : 0); // demanda alta: densificar antes de expandir
   for (const b of G.buildings.slice()) {
     if (!b.zone || !b.built) continue;
     const q = zoneQuality(b); b.zq = q;
@@ -294,7 +297,7 @@ function zoningDay() {
     if (q >= thr && !b.blocked) b.up = (b.up || 0) + 1; else b.up = Math.max(0, (b.up || 0) - 2);
     if (q < g.decaySat || b.condition < 30) b.down = (b.down || 0) + 1; else b.down = Math.max(0, (b.down || 0) - 2);
     const kind = ZONES()[b.zone].demand;
-    if (!upgraded && b.up >= g.upDaysBase + b.level * g.upDaysPerLevel && ladder(b.zone)[b.level + 1] && dem[kind] > 20) { if (upgradeZoned(b)) upgraded++; else b.up = 0; continue; }
+    if (upgraded < upBudget && b.up >= g.upDaysBase + b.level * g.upDaysPerLevel && ladder(b.zone)[b.level + 1] && dem[kind] > 20) { if (upgradeZoned(b)) upgraded++; else b.up = 0; continue; }
     if (b.down >= (b.level > 0 ? g.decayDays : g.abandonDays) || ((b.emptyDays || 0) >= 20 && b.condition < 40)) decayZoned(b);
   }
   // nascimento de novas obras

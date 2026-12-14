@@ -68,6 +68,7 @@ function classesDay() {
   // classes pelo emprego
   let comerciante = 0;
   for (const b of G.buildings) if (b.built && B[b.type].shop) comerciante += b.staff || 0;
+  for (const b of G.buildings) if (b.built && b.groundShop) comerciante += 2; // térreo comercial em bloco residencial emprega
   const militar = soldierCount();
   const tecnico = P.engineers + (P.scientists || 0);
   const operario = Math.max(0, Math.floor(P.commoners * 0.62) - militar - comerciante);

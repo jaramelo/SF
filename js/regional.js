@@ -37,6 +37,16 @@ function initRegion() {
   G.region = { nodes, fac, diplo, spies: { agents: 0, missions: [] }, exped: [], news: [], sel: null, wonHegemony: false, warlordTitle: 'Warlord' };
 }
 function rNode(id) { return G.region.nodes[id]; }
+function developNode(id, opt) { // investir no local conquistado (sincronizado no PvP)
+  opt = opt || {};
+  if (typeof G !== 'undefined' && G && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function' && !opt.replay) { mpRecord({ k: 'nodeDev', id }); return null; }
+  const n = rNode(id); if (!n) return 'Nó não encontrado.';
+  if ((n.dev || 0) >= 4) return 'Nó já no nível máximo de desenvolvimento.';
+  if (G.res.money < 400 || G.res.steel < 20) return 'Investimento: 400₴ + 20 de aço por nível (máx. 4).';
+  G.res.money -= 400; G.res.steel -= 20; n.dev = (n.dev || 0) + 1;
+  rNews(`${RN()[id].name} desenvolvido (nível ${n.dev}): produção +25%.`, 'good');
+  return null;
+}
 function rNews(msg, type) { G.region.news.unshift({ t: G.time, msg }); if (G.region.news.length > 60) G.region.news.length = 60; log('[Região] ' + msg, type || 'event'); }
 function neighbors(id) { const out = []; for (const [a, b, t] of DATA.regional.edges) { if (a === id) out.push([b, t]); else if (b === id) out.push([a, t]); } return out; }
 function ownerName(o) { return o === 'player' ? 'Você' : o ? FACTIONS[o].short : 'Independente'; }
@@ -248,6 +258,7 @@ function regionTradeApply(fid, res, buying, q) {
 function playerPower() { let v = 0; for (const u of G.units) if (u.alive && u.side === 0) v += unitValue(u); for (const e of G.region.exped) v += e.str; return v; }
 function proposeTreaty(fid, type, terms) {
   terms = terms || {};
+  if (typeof G !== 'undefined' && G && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function' && (type === 'vassal' || type === 'intimidar')) { mpRecord({ k: 'treaty', fid, type, terms }); return; }
   if (type === 'intimidar' && typeof intimidateFaction === 'function') { const e = intimidateFaction(fid); if (e) log(e, 'bad'); return; }
   const D = G.region.diplo[fid], F = G.region.fac[fid], rel = G.factions[fid].rel;
   if (F.collapsed) return log('Facção colapsada.', 'bad');
@@ -510,7 +521,7 @@ function bindRegion() {
   b.querySelectorAll('[data-rwar]').forEach(x => x.onclick = () => { declareWar(x.dataset.rwar); renderModal(true); });
   b.querySelectorAll('[data-remb]').forEach(x => x.onclick = () => { toggleEmbargo(x.dataset.remb); renderModal(true); });
   b.querySelectorAll('[data-ragent]').forEach(x => x.onclick = () => { recruitAgent(); renderModal(true); });
-  b.querySelectorAll('[data-nodedev]').forEach(x => x.onclick = () => { const n = rNode(x.dataset.nodedev); if (n && (n.dev || 0) < 4 && G.res.money >= 400 && G.res.steel >= 20) { G.res.money -= 400; G.res.steel -= 20; n.dev = (n.dev || 0) + 1; rNews(`${RN()[x.dataset.nodedev].name} desenvolvido (nível ${n.dev}): produção +25%.`, 'good'); } else log('Investimento: 400₴ + 20 de aço por nível (máx. 4).', 'bad'); renderModal(true); });
+  b.querySelectorAll('[data-nodedev]').forEach(x => x.onclick = () => { const e = developNode(x.dataset.nodedev); if (e) log(e, 'bad'); renderModal(true); });
   drawRegion();
 }
 

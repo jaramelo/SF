@@ -31,11 +31,11 @@
       if (src && dst && src !== dst) {
         if (typeof ensureFund === 'function') ensureFund();
         const res = Object.keys(src.store || {}).find(k => (src.store[k] || 0) > 0) || 'concrete';
-        G.cargoRoutes.push({ from: src.id, to: dst.id, res, amount: 10 });
-        log(`Rota fixa criada: ${B[src.type].name} → ${B[dst.type].name} (${res}, 10/dia).`, 'good');
+        const e2 = typeof addCargoRoute === 'function' ? addCargoRoute(src.id, dst.id, res, 10) : null;
+        if (e2) log(e2, 'bad');
       }
       UI.cargoFrom = null; updateSide();
-    } else if (t.dataset.cargodel !== undefined) { G.cargoRoutes.splice(+t.dataset.cargodel, 1); updateSide(); }
+    } else if (t.dataset.cargodel !== undefined) { if (typeof removeCargoRoute === 'function') removeCargoRoute(+t.dataset.cargodel); updateSide(); }
     else if (t.dataset.reqbus) {
       const line = (G.lines || []).find(l => !l.rail && (G.buses || []).some(bb => bb.line === l.id));
       const err = line ? requisitionBuses(line.id) : 'Nenhuma linha de ônibus ativa.';
@@ -65,11 +65,7 @@
   if (bd) window.bindDistrictList = function (list) {
     const r = bd.apply(this, arguments);
     list.querySelectorAll('[data-heatoff]').forEach(x => x.onclick = () => {
-      const id = +x.dataset.heatoff;
-      G.heatOffDistricts = G.heatOffDistricts || {};
-      G.heatOffDistricts[id] = !G.heatOffDistricts[id];
-      for (const b of G.buildings) if (districtOf(b) === id) b.heatOff = G.heatOffDistricts[id];
-      log(G.heatOffDistricts[id] ? 'Calor desligado no distrito (economia de combustível).' : 'Calor religado no distrito.', 'event');
+      if (typeof setDistrictHeat === 'function') setDistrictHeat(+x.dataset.heatoff, !((G.heatOffDistricts || {})[+x.dataset.heatoff]));
       renderBuildList();
     });
     return r;

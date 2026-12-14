@@ -247,6 +247,8 @@ function buildingPanel(b) {
   if (d.airfield) { const as = (typeof airStatus === 'function') ? airStatus() : null; h += `<div class="kv"><span>Força aérea</span><b>${as ? as.free + '/' + as.planes + ' aviões (' + as.hangars + ' hangares)' : '—'}</b></div><button data-act="patrol">${b.patrol ? '✔ Patrulha aérea: ligada' : 'Patrulha aérea: desligada'}</button><div class="small dim">Patrulha ligada ataca invasões sozinha a cada 4 dias, consumindo diesel/explosivos da cidade.</div>`; }
   if (b.type === 'cais') h += `<button data-act="boatTroops">⛵ Embarcar esquadrão próximo para outro cais</button><div class="small dim">Transporte fluvial armado: leva o esquadrão de infantaria mais perto até o cais mais distante (risco de emboscada no rio).</div>`;
   h += queuesHTML() + '</div>';
+  if (!b.built) h += `<button data-act="workPause">${b.workPaused ? '▶ Retomar obra' : '❚❚ Pausar obra'}</button>`;
+  else if (!b.zone && b.type !== 'prefeitura' && typeof privatizeBuilding === 'function') h += `<button data-act="privatize">🏷 Privatizar (vira lote de zona)</button>`;
   if (b.type !== 'prefeitura') h += `<button data-act="demolish" class="danger">Demolir</button>`;
   return h;
 }
@@ -399,6 +401,8 @@ function sideAction(a) {
   const sel = (G.sel || []).map(uById).filter(Boolean);
   switch (a) {
     case 'demolish': if (G.selB) { demolish(G.selB); G.selB = null; } break;
+    case 'workPause': if (G.selB) { const e2 = toggleWorkPause(G.selB); if (e2) log(e2, 'bad'); } break;
+    case 'privatize': if (G.selB) { const e2 = privatizeBuilding(G.selB); if (e2) log(e2, 'bad'); else G.selB = null; } break;
     case 'repair': if (G.selB && G.res.steel >= 10) { G.res.steel -= 10; G.selB.condition = Math.min(100, G.selB.condition + 30); } else log('Aço insuficiente.', 'bad'); break;
     case 'shop': openModal('shop'); break;
     case 'connect': if (G.selB) { const r = autoConnect(G.selB, true); if (r === -1) log('Não há caminho livre até a malha viária (raio 45).', 'bad'); else if (r === -2) log('Concreto insuficiente para a estrada.', 'bad'); else if (r > 0) log(`${r} tiles de estrada de terra construídos.`, 'good'); } break;
