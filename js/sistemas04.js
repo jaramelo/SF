@@ -114,6 +114,7 @@ function tutorialDay() {
 // ---------- river life: fishing, freight and passengers from built wharves ----------
 function boatsDay() {
   if (!s04on()) return;
+  if ((G.floods && G.floods.length) || G.rain) { if (rng() < 0.15) log('Cheia no rio: navegação fluvial suspensa até a água baixar.', 'event'); return; } // cheia fecha o rio
   const caisB = G.buildings.filter(b => b.built && b.type === 'cais');
   const cais = caisB.length;
   if (!cais) return;
@@ -169,7 +170,11 @@ function airWingDay() { // per-base patrols: only aerodromes with patrol on stri
   const foes = G.units.filter(u => u.alive && u.side === 1);
   if (!foes.length) return;
   const x = foes.reduce((a, u) => a + u.x, 0) / foes.length, y = foes.reduce((a, u) => a + u.y, 0) / foes.length;
-  if (!playerAirStrike(x, y)) { base.patrolAt = G.time + 4; base.airFuel = Math.max(0, (base.airFuel || 0) - 1.5); base.airAmmo = Math.max(0, (base.airAmmo || 0) - 1.2); log(`Patrulha de ${B[base.type].name}: Su-25 sobre o invasor.`, 'event'); }
+  // interdição aérea: com coluna inimiga em marcha, o Su-25 ataca a ponta da coluna em vez do centro médio
+  const raid = G.raids.find(r => r.spawned && !r.done && r.units.some(u => u.alive));
+  let ix = x, iy = y, inter = false;
+  if (raid) { const lead = raid.units.filter(u => u.alive).reduce((a, u) => dist(u.x, u.y, CITY_C[0], CITY_C[1]) < dist(a.x, a.y, CITY_C[0], CITY_C[1]) ? u : a); ix = lead.x; iy = lead.y; inter = true; }
+  if (!playerAirStrike(ix, iy)) { base.patrolAt = G.time + 4; base.airFuel = Math.max(0, (base.airFuel || 0) - 1.5); base.airAmmo = Math.max(0, (base.airAmmo || 0) - 1.2); log(inter ? `Interdição aérea: Su-25 ataca a coluna inimiga em marcha.` : `Patrulha de ${B[base.type].name}: Su-25 sobre o invasor.`, 'event'); }
 }
 function heliDroneDay() {
   if (!s04on()) return;

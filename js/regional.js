@@ -15,6 +15,7 @@ const SPY_MISSIONS = {
   sabotage: { name: 'Sabotagem', days: 4, base: 0.55, desc: 'Produção do local −60% por 10 dias; queima diesel e munição da facção.' },
   incite:   { name: 'Incitar revolta', days: 6, base: 0.45, desc: 'Derruba a estabilidade; locais instáveis se rebelam e ficam independentes.' },
   steal:    { name: 'Roubo de tecnologia', days: 5, base: 0.4, desc: 'Traz eletrônicos e ligas especiais dos estoques da facção.' },
+  infiltrate: { name: 'Infiltrar agente permanente', days: 8, base: 0.5, desc: 'O agente fica disfarçado no local (120 dias): intel contínua do dono; pode ser descoberto.' },
 };
 const EXP_SPEED = 130; // px de mapa regional por dia
 
@@ -111,6 +112,17 @@ function regionDay() {
     const up = n.garrison * 0.02; if (G.res.ammo >= up) G.res.ammo -= up; else n.garrison *= 0.97;
   }
   vassalDay();
+  // agentes infiltrados: intel contínua, com risco de descoberta
+  for (const id in R.nodes) {
+    const n = R.nodes[id];
+    if (!n.infiltUntil || G.time >= n.infiltUntil) continue;
+    n.reconUntil = Math.max(n.reconUntil || -1, G.time + 5);
+    if (rng() < 0.005) {
+      n.infiltUntil = -1;
+      if (n.infiltBy && n.infiltBy !== 'player' && G.factions[n.infiltBy]) G.factions[n.infiltBy].rel -= 15;
+      rNews(`O agente infiltrado em ${RN()[id].name} foi descoberto e capturado.`, 'bad');
+    }
+  }
   aiAggression();
   spyDay();
   expedDay();
@@ -335,6 +347,7 @@ function spyDay() {
       rNews(`Agente capturado durante ${M.name} em ${RN()[m.node].name}.${owner ? ' ' + FACTIONS[owner].short + ' protesta (−20 relação).' : ''}`, 'bad');
       continue;
     }
+    if (m.type === 'infiltrate') { n.infiltUntil = G.time + 120; n.infiltBy = owner; rNews(`Agente infiltrado em ${RN()[m.node].name} por 120 dias: relatórios contínuos.`, 'good'); continue; }
     S.agents++;
     const F = owner && G.region.fac[owner];
     if (m.type === 'recon') { n.reconUntil = G.time + 30; rNews(`Reconhecimento de ${RN()[m.node].name}: guarnição ${Math.round(n.mil)}, estabilidade ${Math.round(n.stab * 100)}%.`, 'good'); }
@@ -392,6 +405,15 @@ function siegeDay(e) {
   applyExpLosses(e, lossF);
   if (n.mil <= 1 || share > 0.92) {
     const prevOwner = n.owner;
+    // espólio: o vencedor saqueia parte dos estoques da facção derrotada
+    if (prevOwner && prevOwner !== 'player' && G.region.fac[prevOwner]) {
+      const F = G.region.fac[prevOwner]; let got = 0;
+      for (const k of ['food', 'ammo', 'diesel', 'steel', 'electronics', 'medicine', 'goods', 'rha', 'explosives']) {
+        if (!RES[k] || !(F.stocks[k] > 0)) continue;
+        const take = F.stocks[k] * 0.06; F.stocks[k] -= take; G.res[k] = (G.res[k] || 0) + take; got += take;
+      }
+      if (got > 0.5) rNews(`Espólio de guerra: ${Math.round(got)} unidades de suprimentos saqueadas de ${FACTIONS[prevOwner].short}.`, 'good');
+    }
     transferNode(e.target, 'player', e.str * 0.25);
     if (prevOwner) for (const f of FAC_IDS) if (f !== prevOwner) G.factions[f].rel -= 5;
     rNews(`VITÓRIA: ${RN()[e.target].name} foi anexada! Guarnição deixada no local; produção chegará por caravana.`, 'good');
@@ -474,7 +496,21 @@ function drawRegion() {
     g.strokeStyle = t === 'ferrovia' ? '#9aa0a4' : t === 'rio' ? '#4f7aa0' : '#6b5a44'; g.lineWidth = t === 'ferrovia' ? 2 : 3;
     if (t === 'ferrovia') g.setLineDash([6, 4]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(Bn.x, Bn.y); g.stroke(); g.setLineDash([]);
     const fr = (G.time * 0.04 + ((a.length * 7 + b.length * 13) % 10) / 10) % 1; // ambient caravan dot travelling the route
-    g.fillStyle = '#d8c690'; g.beginPath(); g.arc(A.x + (Bn.x - A.x) * fr, A.y + (Bn.y - A.y) * fr, 3, 0, 7); g.fill();
+    const ownA = R.nodes[a] && R.nodes[a].owner;
+    g.fillStyle = ownA === 'player' ? '#d99b26' : ownA && FACTIONS[ownA] ? FACTIONS[ownA].color : '#d8c690';
+    g.beginPath(); g.arc(A.x + (Bn.x - A.x) * fr, A.y + (Bn.y - A.y) * fr, 3, 0, 7); g.fill();
+  }
+  // caravanas reais com dono da carga e recurso transportado
+  for (const cv of (G.caravans || [])) {
+    if (G.time < cv.t0 || G.time > cv.arrive + 1) continue;
+    const f = clamp((G.time - cv.t0) / Math.max(0.01, cv.arrive - cv.t0), 0, 1);
+    const C = RN().capital, edge = (FACTIONS[cv.fid] && FACTIONS[cv.fid].edge) || 'W';
+    const A = edgePos(edge === '?' ? 'W' : edge);
+    const x = A[0] + (C.x - A[0]) * f, y = A[1] + (C.y - A[1]) * f;
+    g.fillStyle = cv.fid && FACTIONS[cv.fid] ? FACTIONS[cv.fid].color : '#d8c690';
+    g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeStyle = '#111'; g.stroke();
+    g.fillStyle = '#e8e8e0'; g.font = '9px sans-serif'; g.textAlign = 'left';
+    g.fillText((RES[cv.k] ? RES[cv.k].short : cv.k) + ' ' + Math.round(cv.q), x + 5, y - 3);
   }
   for (const [id, s] of Object.entries(RN())) {
     const n = R.nodes[id], col = n.owner === 'player' ? '#d99b26' : n.owner ? FACTIONS[n.owner].color : '#8a8a80';

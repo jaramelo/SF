@@ -1,3 +1,19 @@
+# Update 0.21 — Guerra total na cidade e no mapa, transporte completo e externo vivo
+
+Últimos itens das entrevistas (guerra, transporte, mapa externo) e fechamento das pendências conhecidas:
+
+- **Contrabateria automática**: artilharia sua dispara de volta na posição revelada de artilharia inimiga (radar/revelação), consumindo munição real.
+- **Trincheiras de campo**: infantaria na postura defensiva, parada, entrincheira até 3 níveis (até −30% de dano recebido; recuo ao se mover).
+- **Espólio**: conquistar um local saqueia 6% dos estoques da facção derrotada (comida, munição, diesel, aço, eletrônicos, remédios…).
+- **Recuo em ordem**: veteranos que recuam **reagrupam** em vez de debandar quando o inimigo se afasta.
+- **Interdição aérea**: com coluna inimiga em marcha, o Su-25 ataca a **ponta da coluna**, não o centro médio.
+- **Transporte**: pico de ônibus (frequência por hora do dia), **desvio de trânsito** (motoristas migram do trecho engarrafado para o vizinho livre), **desgaste da via** (trânsito gasta o asfalto, caminhão perde velocidade, manutenção custa dinheiro), **última milha** (van leve abastece loja faminta a partir do depósito vizinho), **aeroporto civil** (frete aéreo pela metade do tempo e preços internacionais melhores) e **camada de gargalos logísticos**. Cheia no rio suspende a navegação. O trem de carga já existia (vagões e listas de carga por estação) — conferido, sem duplicação.
+- **Mapa externo**: **agente infiltrado permanente** (missão de 120 dias, intel contínua, risco de descoberta) e **caravanas animadas com dono da carga** (cor da facção e recurso transportado no mapa regional).
+- **Natalidade por espaço**: casa vaga aumenta nascimentos (fator de vacância na pirâmide de `demoDay`, que já modela coortes crianças/adultos/idosos).
+- **Pendências fechadas**: cenário `bairro-comida` agora rastreia a cobertura máxima (não falha mais no dia 1000); moral de unidade não fica mais negativa no log; o indicador "Empregados X/Y" foi explicado no painel (Y = trabalhadores disponíveis; o número de ociosos da cidade aparece junto) e a linha de ônibus "vazia" verificada (estava lotada, `capLeft 0`).
+- **Novo prédio**: Aeroporto Civil (156 no total).
+- Testes: `test_comando`, `test_region`, `test_metropole`, `test_economy`, `test_zoning`, `test_pops`, `test_economia2`, `test_gestao`, `test_pvp` (hashes idênticos) verdes; cenários longos de 1.000 dias nos 4 modos com guerra/transporte carregados.
+
 # Update 0.20 — Gestão & apresentação: privatização, praça, quadras irregulares, áudio e modo foto
 
 Itens restantes das entrevistas (cidade, interface/áudio e multiplayer):

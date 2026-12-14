@@ -234,7 +234,7 @@ function buildingPanel(b) {
   if (d.school) h += `<div class="kv"><span>Alunos (moradores cobertos)</span><b>${Math.round(b.served || 0)}</b></div><div class="small dim">Cobertura escolar da cidade: ${Math.round((G.eduCov || 0) * 100)}%</div>`;
   if (d.techSchool || d.university) h += `<div class="small dim">Rendimento depende da cobertura da Escola Primária (${Math.round((G.eduCov || 0) * 100)}%).</div>`;
   if (d.housing) {
-    h += `<div class="kv"><span>Empregados (est.)</span><b>${Math.round(b.employed || 0)} / ${Math.round(b.workersHome || 0)} em idade ativa</b></div>`;
+    h += `<div class="kv"><span>Empregados (est.)</span><b>${Math.round(b.employed || 0)} / ${Math.round(b.workersHome || 0)} disponíveis</b></div>${(G.labor && G.labor.idle > 20) ? `<div class="small dim">${Math.round(G.labor.idle)} ociosos na cidade: há mais trabalhadores do que vagas.</div>` : ''}`;
     const occ = Math.min(1, totalPop() / Math.max(1, G.cov.housingCap));
     h += `<div class="kv"><span>Moradores (est.)</span><b>${Math.round(d.housing * occ)}/${d.housing}</b></div>`;
     h += `<div class="kv"><span>Aquecimento</span><b class="${b.heated || getTemp() >= 5 ? '' : 'bad'}">${b.heated ? 'ligado' : getTemp() < 5 ? 'SEM CALOR' : 'sem calor (não precisa agora)'}</b></div>`;

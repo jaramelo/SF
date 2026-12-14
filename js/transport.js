@@ -169,7 +169,7 @@ function updateBuses(dt) {
     const staffOk = gar.built && gar.staff > 0.2;
     bus.stalled = noDiesel || !g.ok || !staffOk;
     if (bus.stalled) continue;
-    if (bus.wait > 0) { bus.wait -= dt; continue; }
+    if (bus.wait > 0) { const hh = (G.time % 1) * 24, peak = (hh >= 6.5 && hh <= 9.5) || (hh >= 16.5 && hh <= 19.5), night = hh < 5 || hh > 22; bus.wait -= dt * (peak ? 1.7 : night ? 0.45 : 1); continue; } // pico: mais frequência; madrugada: menos
     if (!bus.path) {
       const from = G.road[truckTile(bus)] ? truckTile(bus) : nearestRoad(truckTile(bus));
       const target = accessTile(bById(l.stops[bus.seg]));

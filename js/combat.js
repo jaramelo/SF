@@ -422,7 +422,7 @@ function infCasualties(u, k, attacker) {
   if (k <= 0) return;
   k = Math.min(u.men, k);
   u.men -= k;
-  u.morale -= k * 7 * (u.fanatic ? 0.3 : 1);
+  u.morale = Math.max(0, u.morale - k * 7 * (u.fanatic ? 0.3 : 1));
   u.supp = Math.min(100, u.supp + 25 * k);
   if (u.side === 0 && !u.merc && !u.penal) soldierCasualties(k);
   if (u.raid) u.raid.lost += k * 0.6;
@@ -1134,6 +1134,11 @@ function thinkEnemy(u, best) {
     }
     const U = r._ub || (r._ub = urbanBox());
     const away = u.x < U.x0 - 22 || u.x > U.x1 + 22 || u.y < U.y0 - 22 || u.y > U.y1 + 22;
+    if (u.vet >= 1 && u.retreating && !G.units.some(e => e.alive && e.side === 0 && dist(e.x, e.y, u.x, u.y) < 10)) { // recuo em ordem: veterano reagrupa em vez de debandar
+      u.retreating = false; u.fallback = false; u.morale = Math.max(u.morale, 35); u.path = null;
+      if (u.seen0) fxText(u.x, u.y - 0.7, 'REAGRUPOU', '#a6e3a1');
+      return;
+    }
     if ((away && !u.seen0) || u.x < 1.2 || u.y < 1.2 || u.x > MAP_W - 1.2 || u.y > MAP_H - 1.2 || !u.path || u.pathI >= u.path.length) { u.alive = false; u.gone = true; }
     return;
   }

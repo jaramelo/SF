@@ -4019,5 +4019,24 @@
     "height": 2,
     "color": "#6e6a62",
     "desc": "Segura a encosta: prédios a até 5 tiles ficam imunes a deslizamentos."
+  },
+  "aeroportoCivil": {
+    "name": "Aeroporto Civil",
+    "cat": "log",
+    "w": 12,
+    "h": 5,
+    "cost": {
+      "concrete": 150,
+      "steel": 60,
+      "electronics": 10
+    },
+    "days": 14,
+    "hp": 1800,
+    "workers": 40,
+    "power": 3,
+    "sight": 20,
+    "height": 3,
+    "color": "#5a6070",
+    "desc": "Pista civil de carga: frete aéreo acelera caravanas e melhora preços de comércio internacional."
   }
 }

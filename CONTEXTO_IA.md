@@ -173,7 +173,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - Microrrayon existe no cenário inicial, mas **ainda não há ferramenta pronta de microrrayon** (roadmap).
 
 ### 7.2 Prédios e construção
-- **155 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis; 0.13: Mansão do Oligarca; 0.17: Muro de Contenção).
+- **156 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis; 0.13: Mansão do Oligarca; 0.17: Muro de Contenção; 0.21: Aeroporto Civil).
 - Arte procedural em `js/art.js`: volumes, fachadas, janelas, telhados, chaminés, andaimes de obra, desgaste, abandono e danos.
 - Construção em etapas, com custo em materiais, mão de obra e tempo; modo planta permite planejar sem construir.
 - Prédios precisam de acesso viário; o Escritório de Distribuição despacha a frota.
