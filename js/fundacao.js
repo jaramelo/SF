@@ -154,12 +154,16 @@ function requisitionBuses(lineId, x, y) {
   if (!line || line.rail) return 'Linha inválida para requisição.';
   const buses = (G.buses || []).filter(b => b.line === lineId);
   if (!buses.length) return 'Nenhum ônibus ativo nesta linha.';
-  const n = buses.length;
-  G.buses = G.buses.filter(b => b.line !== lineId);
+  // cada ônibus leva 8 homens: só o que cabe no teto militar e na mão de obra disponível
+  const room = Math.max(0, Math.min(buses.length * 8, soldierCap() - soldierCount(), laborPool()));
+  const squads = Math.floor(room / 8);
+  if (squads <= 0) return 'Sem recrutas disponíveis: o teto militar ou a mão de obra acabou.';
+  let removed = 0;
+  G.buses = G.buses.filter(b => !(b.line === lineId && removed < squads && ++removed));
   const stop = line.stops && line.stops[0];
   const bx = stop && typeof stop.x === 'number' ? stop.x : (x || 250), by = stop && typeof stop.y === 'number' ? stop.y : (y || 250);
-  for (let i = 0; i < n; i++) spawnInf('regulares', 0, bx + (i % 3), by + ((i / 3) | 0));
-  log(`Requisição civil: ${n} ônibus viraram transporte de tropa — ${n * 8} soldados embarcados.`, 'event');
+  for (let i = 0; i < squads; i++) spawnInf('regulares', 0, bx + (i % 3), by + ((i / 3) | 0));
+  log(`Requisição civil: ${squads} ônibus viraram transporte de tropa — ${squads * 8} soldados embarcados.`, 'event');
   return null;
 }
 
@@ -278,8 +282,8 @@ function buildingBlockReason(b) {
 // ---------- S3+: manutenção de rede por distância (cache por netVer) ----------
 const NETDIST = {};
 function netDistField(net) {
-  const ent = NETDIST[net] || (NETDIST[net] = { ver: -1, dist: null });
-  if (ent.ver === G.netVer && ent.dist) return ent.dist;
+  const ent = NETDIST[net] || (NETDIST[net] = { ver: -1, dist: null, ref: null });
+  if (ent.ver === G.netVer && ent.dist && ent.ref === G.nets[net]) return ent.dist; // cache por rede, não só por versão (não vaza entre partidas)
   const dist = new Int32Array(MAP_W * MAP_H).fill(9999);
   const arr = G.nets[net], q = [];
   const isSrc = b => b.built && (net === 'power' ? (B[b.type].gen || B[b.type].substation) : net === 'water' ? B[b.type].water : B[b.type].heatOut);
@@ -292,7 +296,7 @@ function netDistField(net) {
     if (y > 0 && arr[k - MAP_W] && dist[k - MAP_W] > d) { dist[k - MAP_W] = d; q.push(k - MAP_W); }
     if (y < MAP_H - 1 && arr[k + MAP_W] && dist[k + MAP_W] > d) { dist[k + MAP_W] = d; q.push(k + MAP_W); }
   }
-  ent.dist = dist; ent.ver = G.netVer;
+  ent.dist = dist; ent.ver = G.netVer; ent.ref = G.nets[net];
   return dist;
 }
 function netUpkeepDay() {

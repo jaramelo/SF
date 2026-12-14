@@ -1,3 +1,15 @@
+# Update 0.22.3 — caça a bugs: 10 cenários adversariais
+
+Bateria de 10 cenários visando exploits e mecânicas mal implementadas (`_tests/run50o.js`, 200 dias cada). Achou e corrigiu:
+
+- **Venda global com quantidade negativa** era aceita: virava uma compra disfarçada a 70% do preço. Agora é recusada.
+- **Requisição de ônibus** gerava soldados acima do teto militar e da mão de obra (exploit de tropa grátis). Agora só converte o que cabe no teto/labor e recusa sem espaço.
+- **Cache da distância de rede vazava entre partidas** (mesmo número de versão): agora é preso à própria rede e não à versão.
+- **Rotas de carga duplicadas** multiplicavam a transferência (10 rotas iguais = 10× o fluxo). Agora rota idêntica é recusada.
+- **Praça e desgaste de via não sobreviviam ao save** (Uint8Array virava objeto no JSON): agora são empacotados como os demais arrays grandes.
+- Conferidos sem bug: leilão que troca de dono de verdade, caixa de empresa estável e limitado, entrincheiramento só na postura defensiva com bônus real de dano, contrabateria automática, interdição aérea na ponta da coluna e privatização única (sem dinheiro em dobro).
+- Suítes afetadas verdes depois das correções (economia2, gestão, pops, zoneamento, economia, PvP com hashes idênticos).
+
 # Update 0.22.2 — auditoria completa do código
 
 - **Suíte inteira**: os 23 arquivos de teste rodaram; após as correções, todos verdes. As 2 falhas restantes eram do próprio teste antigo, não do jogo: a creche inicial nova saturava o teto do bônus de mão de obra (o teste agora zera as creches antes de medir) e a mesquita era plantada longe demais (alcance é por estrada; o teste agora a constrói colada à casa).

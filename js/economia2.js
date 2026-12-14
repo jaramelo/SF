@@ -105,6 +105,7 @@ function globalSell(res, q, opt) {
   if (typeof G !== 'undefined' && G.mp && G.mp.active && !G.mp.replaying && typeof mpRecord === 'function' && !opt.replay) { mpRecord({ k: 'gsell', res, q }); return null; }
   const e = ecoPhaseMin(2, 'vender ao mercado global'); if (e) { log(e, 'bad'); return e; }
   if (!RES[res]) return 'Recurso desconhecido.';
+  if (!(q > 0)) return 'Quantidade inválida.';
   if ((G.res[res] || 0) < q) return `Estoque insuficiente de ${RES[res].short}.`;
   const qt = globalSellQuote(res, q);
   G.res[res] -= q; G.res.money += qt.total;

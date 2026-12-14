@@ -88,6 +88,7 @@ function addCargoRoute(from, to, res, amount, opt) {
   const a = bById(from), b = bById(to);
   if (!a || !b) return 'Prédio de origem ou destino não existe.';
   if (from === to) return 'Origem e destino iguais.';
+  if (G.cargoRoutes.some(r => r.from === from && r.to === to && r.res === res)) return 'Rota idêntica já existe.';
   G.cargoRoutes.push({ from, to, res, amount: Math.max(1, Math.round(amount || 10)) });
   log(`Rota fixa: ${B[a.type].name} → ${B[b.type].name} (${RES[res] ? RES[res].short : res}, ${amount || 10}/dia).`, 'good');
   return null;

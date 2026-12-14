@@ -27,7 +27,7 @@ function serializeGame() {
       saveVersion: SAVE_VERSION, raids, units, activeEvent: null, selB: null, direct: null, res: Object.assign({}, G.res),
       buildings: G.buildings.map(b => { const c = Object.assign({}, b, { path: null }); if (c.store && !Object.keys(c.store).length) c.store = null; if (c.rsv && !Object.keys(c.rsv).length) c.rsv = null; if (c.inc && !Object.keys(c.inc).length) c.inc = null; return c; }),
       uiState: (typeof cam !== 'undefined' && typeof UI !== 'undefined') ? { x: cam.x, y: cam.y, z: cam.z, cat: UI.cat } : null,
-      rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, landVal: G.landVal ? packTA(G.landVal) : null, flatEdits: G.flatEdits || [], _od: null, _tPaths: null,
+      rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, landVal: G.landVal ? packTA(G.landVal) : null, plaza: G.plaza ? packTA(G.plaza) : null, roadWear: G.roadWear ? packTA(G.roadWear) : null, flatEdits: G.flatEdits || [], _od: null, _tPaths: null,
       fx: [], missiles: [], shells: [], drones: [], aircraft: [], mp: null, rngS: rng.s,
     });
     return JSON.stringify(data, (k, v) => k === 'path' ? undefined : v); // rotas se recalculam ao carregar; cortam muito do tamanho
@@ -54,7 +54,7 @@ function loadFromString(s) {
     const d = migrateSave(JSON.parse(s));
     d.terrain = unpackTA(d.terrain, Uint8Array); d.road = unpackTA(d.road, Uint8Array); d.bgrid = unpackTA(d.bgrid, Int32Array);
     d.explored = unpackTA(d.explored, Uint8Array); d.visible = new Uint8Array(MAP_W * MAP_H);
-    d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array); if (d.landVal) d.landVal = unpackTA(d.landVal, Uint8Array);
+    d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array); if (d.landVal) d.landVal = unpackTA(d.landVal, Uint8Array); if (d.plaza) d.plaza = unpackTA(d.plaza, Uint8Array); if (d.roadWear) d.roadWear = unpackTA(d.roadWear, Uint8Array);
     G = d;
     if (d.rngS !== undefined) rng = mulberry32(d.rngS); // keep the sim stream (MP resync needs it)
     for (const k in RES) if (!(k in d.res)) d.res[k] = 0; // resources added by newer versions start at zero
