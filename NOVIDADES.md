@@ -1,3 +1,11 @@
+# Update 0.22.2 — auditoria completa do código
+
+- **Suíte inteira**: os 23 arquivos de teste rodaram; após as correções, todos verdes. As 2 falhas restantes eram do próprio teste antigo, não do jogo: a creche inicial nova saturava o teto do bônus de mão de obra (o teste agora zera as creches antes de medir) e a mesquita era plantada longe demais (alcance é por estrada; o teste agora a constrói colada à casa).
+- **Fuzz**: 0 problemas em 8 execuções (4 modos × 2 seeds × 120 dias de ações aleatórias) — sem exceções, NaN, estoque negativo ou IDs duplicados.
+- **Auditoria estática** (`_tests/audit.js`): 69 de 69 módulos carregados no `index.html` (nenhum órfão), nenhum hook quebrado por ordem de carga, nenhum id de UI realmente ausente. Código morto encontrado e reportado (13 funções nunca chamadas, ex.: `editorHTML` antigo substituído pelo editor 2, `waterDistance`, `drawTerrainCache`) — mantido por segurança de mods, não quebra nada.
+- **Linters** (`lint_globals`, `lint_calls`): só as 5 duplicações intencionais render/art_units e falsos positivos de métodos de objeto.
+- Chamada morta a `spawnGang` removida (gangues já entram pelas incursões via `gangPressure`).
+
 # Update 0.22.1 — correções: ruas (traço livre) e empresas privadas
 
 - **Rua / traço livre**: o botão direito agora **cancela** o traço (antes ele era construído no mouseup seguinte); trocar de ferramenta no meio do arrasto não deixa mais um traço fantasma; a cauda mínima do desenho não derruba mais o traço inteiro ("muito curta").

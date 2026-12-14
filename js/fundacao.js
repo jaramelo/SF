@@ -126,7 +126,7 @@ function districtNeedsDay() {
     G.districtNeeds[id] = { food, crime: Math.round(crime), trash: Math.round(trash), school: x.school, temple: x.temple, faiths, leisure: x.leisure, industry: x.industry, heatOff: !!G.heatOffDistricts?.[id] };
     if (food < 0.4 || trash > 70) badDistricts++;
     if (faiths >= 2 && rng() < 0.02) log(`Tensão religiosa no ${G.districts.find(dd => dd.id === +id)?.name || 'distrito'}: templos rivais disputam fiéis.`, 'warn');
-    if (crime > 75 && rng() < 0.03 && typeof spawnGang === 'function') { try { spawnGang(); } catch (e) { /* sem sistema de gangues aqui */ } }
+    // crime alto já alimenta as incursões de gangue via gangPressure() em scheduleRaids()
     // escola do bairro forma técnico local (além da educationDay global)
     if (x.school > 0 && G.pop.commoners > 200 && rng() < 0.3) { G.pop.commoners--; G.pop.engineers++; }
   }
