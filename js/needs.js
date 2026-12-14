@@ -36,7 +36,7 @@ function needsHour(h) {
     foodNeed += fNeed;
     let fGot = 0, gGot = 0;
     if (shop) {
-      fGot = takeLocal(shop, 'food', fNeed); gGot = takeLocal(shop, 'goods', gNeed); shop.served += res;
+      fGot = takeLocal(shop, 'food', fNeed); gGot = takeLocal(shop, 'goods', gNeed); shop.served += res; shop.servedDay = (shop.servedDay || 0) + res; // served = 1 hora (UI); servedDay = receita da empresa
     }
     let fromDepot = 0;
     if (fGot < fNeed - 1e-6) { const before = RESRAW.food; G.res.food -= (fNeed - fGot); fromDepot = before - RESRAW.food; }

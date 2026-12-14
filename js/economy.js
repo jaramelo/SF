@@ -71,22 +71,43 @@ function classTaxFactor() {
 function classTaxGriev(a) { const B0 = G.budget; return B0 ? (B0.classTax[a.cls] - ECO().baseRate) * 0.6 : 0; }
 
 // ---------- empresas privadas (prédios de zona comerciais/industriais/agrícolas) ----------
+// Perfis de dono: cada empresa tem personalidade econômica própria (estável por id).
+const FIRM_TYPES = [
+  { id: 'oligarca', nome: 'Oligarca', eff: 1.06, tax: 1, inv: 0.5 },
+  { id: 'cooperativa', nome: 'Cooperativa', eff: 0.97, tax: 1, coop: true },
+  { id: 'cartel', nome: 'Cartel', eff: 1.02, tax: 0.85 },
+  { id: 'banco', nome: 'Banco', eff: 0.99, tax: 1, socorro: true },
+];
+function firmType(b) {
+  if (!b.firmType) { const t = FIRM_TYPES[(b.id * 7) % FIRM_TYPES.length]; b.firmType = t.id; if (!b.firmOwner) b.firmOwner = t.nome + ' de ' + FIRM_BUYERS[(b.id * 3) % FIRM_BUYERS.length]; }
+  return FIRM_TYPES.find(t => t.id === b.firmType) || FIRM_TYPES[0];
+}
 function enterpriseDay() {
   const E = ECO().enterprise, B0 = ensureBudget();
-  let taxes = 0, n = 0, bank = 0;
+  let taxes = 0, n = 0, bank = 0, jobs = 0, profitSum = 0, coop = 0;
+  const byType = {};
   for (const b of G.buildings) {
     const d = B[b.type]; if (!b.built || !d.zoned || !d.zkind || d.zkind === 'res') continue;
     n++;
-    if (!b.firmOwner) b.firmOwner = FIRM_BUYERS[(b.id * 7) % FIRM_BUYERS.length]; // dono inicial estável (sem gastar rng)
+    const ft = firmType(b);
+    byType[ft.id] = (byType[ft.id] || 0) + 1;
+    jobs += (d.workers || 0) * (b.staff || 0);
+    // receita: loja pelo total servido no dia (servedDay/24 ≈ média horária de antes, sem depender da hora em que o dia vira) + fração da produção vendida
+    const cond = 0.75 + 0.25 * clamp((b.condition === undefined ? 100 : b.condition) / 100, 0, 1);
     let rev = 0;
-    if (d.shop) rev += (b.served || 0) * E.shopRevenue;
+    if (d.shop) rev += ((b.servedDay || 0) / 24) * E.shopRevenue;
     if (d.out) for (const k in d.out) rev += d.out[k] * (b.eff || 0) * ((RES[k] && RES[k].price) || 1) * E.outShare;
+    rev *= cond * ft.eff * (1 + 0.05 * (b.modern || 0));
+    b.servedDay = 0;
     const wages = (d.workers || 0) * (b.staff || 0) * E.wage;
-    const profit = rev - wages, rate = (B0.sectorTax[sectorOf(d)] || 0) / 100, tax = Math.max(0, profit) * rate;
-    taxes += tax;
+    const profit = rev - wages, rate = (B0.sectorTax[sectorOf(d)] || 0) / 100, tax = Math.max(0, profit) * rate * ft.tax;
+    taxes += tax; profitSum += profit - tax;
     b.cash = (b.cash || 0) + profit - tax; b.profit = profit - tax;
     if (!isFinite(b.cash)) b.cash = 0;
+    if (ft.coop) coop++;
+    if (b.cash > 4000) { b.cash = 4000; b.condition = Math.min(100, (b.condition || 100) + 4); } // excedente reinvestido no lote
     if (b.cash < E.bankrupt) {
+      if (ft.socorro && b.cash > -200 && rng() < 0.5) b.cash += 15; // banco socorre a própria empresa às vezes
       b.cash = Math.max(b.cash, -500); // dívida limitada: o restante é prejuízo do credor
       b.down = (b.down || 0) + 2; bank++; // bankruptcy: decay accelerates; sustained insolvency ends in auction
       if (b.down >= 6 && G.time >= (b.auctionAt || 0)) {
@@ -95,14 +116,20 @@ function enterpriseDay() {
         const gain = Math.max(0, Math.round(val * 0.4 + Math.max(0, b.cash || 0)));
         G.res.money += gain; b.cash = 30; b.condition = Math.max(20, (b.condition || 100) - 15);
         const old = b.firmOwner;
-        b.firmOwner = FIRM_BUYERS[(rng() * FIRM_BUYERS.length) | 0];
+        const nt = FIRM_TYPES[(rng() * FIRM_TYPES.length) | 0];
+        b.firmType = nt.id; b.firmOwner = nt.nome + ' de ' + FIRM_BUYERS[(rng() * FIRM_BUYERS.length) | 0];
         b.firmSales = (b.firmSales || 0) + 1;
         log(`Falência de ${d.name}: ativos leiloados por ${gain}₴; ${b.firmOwner} assumiu o lote de ${old}.`, 'warn');
       }
     }
-    else if (b.cash > 40 && b.profit > 0) b.up = (b.up || 0) + 1;  // lucro: acelera expansão
+    else if (b.cash > 40 && b.profit > 0) { // lucro: moderniza (contador próprio, não o do zoneamento)
+      b.eup = (b.eup || 0) + 1;
+      if (b.eup >= 10) { b.eup = 0; b.modern = Math.min(3, (b.modern || 0) + 1); b.condition = Math.min(100, (b.condition || 100) + 8); }
+    }
   }
+  if (coop) G.soc.morale = clamp(G.soc.morale + Math.min(0.5, coop * 0.02), 0, 100); // cooperativas sustentam a moral
   G.res.money += taxes;
+  G.privateSector = { firms: n, jobs: Math.round(jobs), taxes, profit: profitSum, bankrupt: bank, byType };
   G.enterprise = { n, taxes, bankrupt: bank };
 }
 
@@ -141,6 +168,10 @@ function economiaHTML() {
     <div class="kv"><span>Manutenção habitacional</span><b>${(G.maintCost || 0).toFixed(1)}₴</b></div>
     <h4>Empresas privadas</h4>
     <div class="kv"><span>Em atividade</span><b>${E.n}</b> · falindo <b class="${E.bankrupt ? 'bad' : ''}">${E.bankrupt}</b></div>
+    ${G.privateSector ? `<div class="kv"><span>Empregos privados</span><b>${Math.round(G.privateSector.jobs || 0)}</b></div>
+    <div class="kv"><span>Lucro privado/dia</span><b class="${(G.privateSector.profit || 0) < 0 ? 'bad' : ''}">${(G.privateSector.profit || 0).toFixed(1)}₴</b></div>
+    <div class="kv"><span>Imposto pago</span><b>${(G.privateSector.taxes || 0).toFixed(1)}₴</b></div>
+    <div class="kv"><span>Perfis de dono</span><b>${Object.entries(G.privateSector.byType || {}).map(([t, c]) => c + '× ' + (FIRM_TYPES.find(x => x.id === t) ? FIRM_TYPES.find(x => x.id === t).nome : t)).join(' · ') || '—'}</b></div>` : ''}
     ${G.buildings.filter(b => b.built && B[b.type].zoned && B[b.type].zkind && B[b.type].zkind !== 'res').sort((a, b) => (b.cash || 0) - (a.cash || 0)).slice(0, 6).map(b => `<div class="kv small"><span>${B[b.type].name} #${b.id}${b.firmOwner ? ' · ' + esc(b.firmOwner) : ''}</span><b class="${(b.cash || 0) < 0 ? 'bad' : ''}">caixa ${(b.cash || 0).toFixed(0)} · lucro ${(b.profit || 0).toFixed(1)}/d</b></div>`).join('')}
   </div><div>
     <h4>Imposto de renda por classe (%)</h4>

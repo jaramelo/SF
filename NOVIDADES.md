@@ -1,3 +1,15 @@
+# Update 0.23 — Setor privado revisado e modernizado
+
+Revisão completa das empresas privadas (`enterpriseDay` em `economy.js`):
+
+- **Receita diária consistente**: a loja era paga pelo `served` de **uma única hora** (o valor dependia da hora em que o dia virava). Agora há um acumulador diário (`servedDay`) e a receita usa o dia inteiro, na mesma escala média de antes para não inflar a economia.
+- **Estado do prédio pesa**: prédio conservado rende mais que um degradado (0,75–1,0×).
+- **Dono com perfil** (estável por empresa): Oligarca (eficiente), Cooperativa (sustenta a moral da cidade), Cartel (sonega parte do imposto) e Banco (socorre a própria empresa às vezes). O perfil e o nome aparecem no painel.
+- **Modernização própria**: o contador de expansão da empresa (`eup` → `modern`) não canibaliza mais o contador de upgrade do zoneamento; caixa excedente é reinvestido no lote.
+- **Robustez**: caixa limitado entre −500 e 4.000₴, guarda contra NaN, leilão de falência troca de dono **e** de perfil.
+- **Estatísticas do setor** no painel do Orçamento: empregos privados, lucro total/dia, imposto pago e contagem por perfil de dono.
+- Novo teste `test_privado.js` (10 checagens); `test_economy`, `test_zoning`, `test_economia2` e `test_pvp` (hashes idênticos) verdes; 2 cenários de 100 dias estáveis.
+
 # Update 0.22.3 — caça a bugs: 10 cenários adversariais
 
 Bateria de 10 cenários visando exploits e mecânicas mal implementadas (`_tests/run50o.js`, 200 dias cada). Achou e corrigiu:
