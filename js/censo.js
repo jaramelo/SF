@@ -4,6 +4,11 @@
 // sistemas existentes: deriva tudo deles e mostra a origem de cada
 // número, apontando onde as contas não fecham. Tudo em pessoas.
 // =====================================================================
+function housingCapNow() { // G.cov só existe após a primeira hora; no início soma as moradias
+  let cap = Math.round((G.cov && G.cov.housingCap) || 0);
+  if (!cap) cap = G.buildings.reduce((a, b) => a + (b.built && B[b.type].housing ? B[b.type].housing * (typeof housingMult === 'function' ? housingMult() : 1) : 0), 0);
+  return cap;
+}
 function censo() {
   const P = G.pop, D = G.demo || { c: 0.22, a: 0.62, i: 0.16 }, ativos = Math.round(totalPop());
   const jovens = Math.round(P.youth || 0), populacao = ativos + jovens;
@@ -15,7 +20,7 @@ function censo() {
   const C = G.classes || {};
   const cls = { operario: Math.round(C.operario || 0), tecnico: Math.round(C.tecnico || 0), militar: Math.round(C.militar || 0), comerciante: Math.round(C.comerciante || 0), elite: Math.round(C.elite || 0) };
   const classeSoma = cls.operario + cls.tecnico + cls.militar + cls.comerciante + cls.elite;
-  const cap = Math.round((G.cov && G.cov.housingCap) || 0);
+  const cap = housingCapNow();
   const out = {
     ativos, jovens, populacao,
     piramide: pir,

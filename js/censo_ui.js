@@ -6,7 +6,7 @@
 function censoHTML() {
   if (typeof censo !== 'function' || typeof G === 'undefined' || !G) return '';
   const c = censo();
-  const n = v => Math.round(v).toLocaleString('pt-BR');
+  const n = typeof fP === 'function' ? fP : v => Math.round(v).toLocaleString('pt-BR'); // convenção única de formato (porque_ui.js)
   const row = (l, v, fonte) => `<div class="kv"><span title="${esc(fonte)}">${l}</span><b>${n(v)}</b></div>`;
   const pct = v => c.ativos > 0 ? Math.round(v / c.ativos * 100) + '%' : '—';
   return `<h2>Censo</h2><div class="small dim">População em pessoas, arredondada. Passe o mouse no nome para ver de onde vem cada número.</div><div class="cols">

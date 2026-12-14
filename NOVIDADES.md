@@ -1,3 +1,10 @@
+# Update 0.25 — "Por quê" nos indicadores e convenção de formato
+
+- **Cada indicador do topo agora explica o número** ao passar o mouse: tesouro mostra impostos e gastos de ontem (e dívida); população mostra sem-teto, moral e ociosos; empregos mostra ociosos, quem anda de ônibus e inalcançáveis; energia mostra redes e prédios fora da rede; aquecimento mostra quantas moradias estão sem calor; comida mostra ração, distribuição do dia e famintos; satisfação lista os **dois piores fatores** (comida, calor, lazer…).
+- **Convenção única de formato e paleta** para os painéis novos: pessoas inteiras com separador pt-BR (`fP`), toneladas (`fT`), dinheiro com ₴ (`fM`), fração sempre em % (`fPc`) e cores semânticas (`SEM`: bom/ruim/atenção/info/dinheiro/gente/elite), aplicada já no painel do Censo.
+- O "sem-teto" do censo e dos indicadores usa a capacidade somada das moradias até a primeira hora rodar (antes aparecia a população inteira sem teto no primeiro segundo).
+- Novo teste `test_porque.js` (9 checagens: formatos, paleta, causas e injeção no tooltip), `test_censo` verde, mais `test_pops`, `test_pvp` (hashes idênticos) e um cenário de 100 dias.
+
 # Update 0.24 — Censo conciliado e HUD decluttering
 
 Primeiro passo para deixar o jogo menos confuso, atacando a raiz: números que não fechavam e interface saturada.
