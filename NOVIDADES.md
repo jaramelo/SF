@@ -1,3 +1,13 @@
+# Update 0.24 — Censo conciliado e HUD decluttering
+
+Primeiro passo para deixar o jogo menos confuso, atacando a raiz: números que não fechavam e interface saturada.
+
+- **Censo único e autoritativo** (novo painel no topo de Moradores): mostra tudo em **pessoas inteiras**, cada linha com a origem do número (ativos, jovens, população estimada, força de trabalho disponível/empregada/ociosa, capacidade e sem-teto, classes por emprego com % dos ativos, pirâmide estimada, contingente e amostra de agentes com peso e cobertura).
+- **Conciliação explícita**: quando as contas não fecham (classes ≠ ativos, amostra de agentes ≠ população, força de trabalho maior que ativos), o painel avisa com o motivo em vez de mostrar números contraditórios espalhados.
+- Nada foi substituído: o censo **deriva** de `G.pop`, `G.demo`, `G.classes`, `G.labor` e da amostra de agentes, sem mudar a simulação.
+- **HUD declutter**: modo compacto (**F3**, ou opção no painel de som) que esconde log, minimapa, camadas, barra de grupos e previsões de uma vez; e a barra de recursos pode ser encurtada (botão ⋯) mostrando só os principais. Preferências lembradas entre sessões.
+- Novo teste `test_censo.js` (14 checagens: conciliação, unidades inteiras, painel, F3, barra curta e persistência); `test_zoning`, `test_pops`, `test_economy` e `test_pvp` verdes; 2 cenários de 100 dias estáveis.
+
 # Update 0.23.3 — 20 cenários de exploit: 6 bugs reais corrigidos
 
 Bateria de 20 cenários desenhados para vazar valor, duplicar estado ou quebrar fronteiras (`_tests/run50q.js`, 200 dias). Achou e corrigiu:
