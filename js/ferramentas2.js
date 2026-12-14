@@ -39,7 +39,7 @@ function simplifyFreehand(pts) {
   const out = [pts[0]];
   for (let i = 1; i < pts.length; i++) { const q = out[out.length - 1]; if (Math.hypot(pts[i][0] - q[0], pts[i][1] - q[1]) >= 0.8) out.push(pts[i]); }
   const last = pts[pts.length - 1], q = out[out.length - 1];
-  if (Math.hypot(last[0] - q[0], last[1] - q[1]) >= 0.2) out.push(last);
+  if (Math.hypot(last[0] - q[0], last[1] - q[1]) >= 0.5) out.push(last); // < 0.5 seria "muito curta" e derrubaria o traço inteiro
   return out;
 }
 function freehandCost(pts, type, tunnel) {

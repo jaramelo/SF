@@ -7,6 +7,8 @@
 // =====================================================================
 
 const ECO = () => DATA.economy;
+// compradores de lotes falidos (leilão): dá dono de verdade à empresa
+const FIRM_BUYERS = ['Oligarca de Nova Hanse', 'Cartel da Rota Sul', 'Banco de Krivoy', 'Companhia do Rio Negro', 'Consórcio Técnico', 'Cooperativa Operária'];
 function ensureBudget() {
   if (!G.budget) G.budget = { classTax: Object.assign({}, ECO().classTax), sectorTax: Object.assign({}, ECO().sectorTax), dept: {}, district: {} };
   for (const k in ECO().depts) if (G.budget.dept[k] === undefined) G.budget.dept[k] = 100;
@@ -75,21 +77,27 @@ function enterpriseDay() {
   for (const b of G.buildings) {
     const d = B[b.type]; if (!b.built || !d.zoned || !d.zkind || d.zkind === 'res') continue;
     n++;
+    if (!b.firmOwner) b.firmOwner = FIRM_BUYERS[(b.id * 7) % FIRM_BUYERS.length]; // dono inicial estável (sem gastar rng)
     let rev = 0;
     if (d.shop) rev += (b.served || 0) * E.shopRevenue;
-    if (d.out) for (const k in d.out) rev += d.out[k] * (b.eff || 0) * (RES[k] ? RES[k].price : 1) * E.outShare;
+    if (d.out) for (const k in d.out) rev += d.out[k] * (b.eff || 0) * ((RES[k] && RES[k].price) || 1) * E.outShare;
     const wages = (d.workers || 0) * (b.staff || 0) * E.wage;
     const profit = rev - wages, rate = (B0.sectorTax[sectorOf(d)] || 0) / 100, tax = Math.max(0, profit) * rate;
     taxes += tax;
     b.cash = (b.cash || 0) + profit - tax; b.profit = profit - tax;
+    if (!isFinite(b.cash)) b.cash = 0;
     if (b.cash < E.bankrupt) {
+      b.cash = Math.max(b.cash, -500); // dívida limitada: o restante é prejuízo do credor
       b.down = (b.down || 0) + 2; bank++; // bankruptcy: decay accelerates; sustained insolvency ends in auction
       if (b.down >= 6 && G.time >= (b.auctionAt || 0)) {
         b.auctionAt = G.time + 30; b.down = 0; b.up = Math.max(0, (b.up || 0) - 2);
-        let val = 0; for (const k in (d.cost || {})) val += d.cost[k] * (RES[k] ? RES[k].price : 1);
-        const gain = Math.max(0, Math.round(val * 0.4 + (b.cash || 0)));
+        let val = 0; for (const k in (d.cost || {})) val += d.cost[k] * ((RES[k] && RES[k].price) || 1);
+        const gain = Math.max(0, Math.round(val * 0.4 + Math.max(0, b.cash || 0)));
         G.res.money += gain; b.cash = 30; b.condition = Math.max(20, (b.condition || 100) - 15);
-        if (rng() < 0.5) log(`Falência de ${d.name}: ativos leiloados por ${gain}₴; o lote decadente trocou de dono.`, 'warn');
+        const old = b.firmOwner;
+        b.firmOwner = FIRM_BUYERS[(rng() * FIRM_BUYERS.length) | 0];
+        b.firmSales = (b.firmSales || 0) + 1;
+        log(`Falência de ${d.name}: ativos leiloados por ${gain}₴; ${b.firmOwner} assumiu o lote de ${old}.`, 'warn');
       }
     }
     else if (b.cash > 40 && b.profit > 0) b.up = (b.up || 0) + 1;  // lucro: acelera expansão
@@ -133,7 +141,7 @@ function economiaHTML() {
     <div class="kv"><span>Manutenção habitacional</span><b>${(G.maintCost || 0).toFixed(1)}₴</b></div>
     <h4>Empresas privadas</h4>
     <div class="kv"><span>Em atividade</span><b>${E.n}</b> · falindo <b class="${E.bankrupt ? 'bad' : ''}">${E.bankrupt}</b></div>
-    ${G.buildings.filter(b => b.built && B[b.type].zoned && B[b.type].zkind && B[b.type].zkind !== 'res').sort((a, b) => (b.cash || 0) - (a.cash || 0)).slice(0, 6).map(b => `<div class="kv small"><span>${B[b.type].name} #${b.id}</span><b class="${(b.cash || 0) < 0 ? 'bad' : ''}">caixa ${(b.cash || 0).toFixed(0)} · lucro ${(b.profit || 0).toFixed(1)}/d</b></div>`).join('')}
+    ${G.buildings.filter(b => b.built && B[b.type].zoned && B[b.type].zkind && B[b.type].zkind !== 'res').sort((a, b) => (b.cash || 0) - (a.cash || 0)).slice(0, 6).map(b => `<div class="kv small"><span>${B[b.type].name} #${b.id}${b.firmOwner ? ' · ' + esc(b.firmOwner) : ''}</span><b class="${(b.cash || 0) < 0 ? 'bad' : ''}">caixa ${(b.cash || 0).toFixed(0)} · lucro ${(b.profit || 0).toFixed(1)}/d</b></div>`).join('')}
   </div><div>
     <h4>Imposto de renda por classe (%)</h4>
     ${[0, 1, 2].map(c => `<div class="kv"><span>${cls[c]}</span><span>${slider('c' + c, B0.classTax[c], 0, 45)}</span></div>`).join('')}

@@ -29,6 +29,8 @@ Object.assign(UI, { upType: 'avenida', freePts: null });
   const cd = window.cityDown, cm = window.cityMove, cu = window.cityUp;
   window.cityDown = function (e, wx, wy) {
     const P = UI.placing;
+    if (UI.freePts && P !== 'freehand') UI.freePts = null; // trocar de ferramenta no meio do traço não constrói rua fantasma
+    if (e.button === 2 && P === 'freehand') { UI.freePts = null; return true; } // botão direito cancela o traço livre
     if (e.button === 0 && P === 'upgradeVia') {
       const s = segAt(wx, wy, 0.6);
       if (!s) { log('Promover via: clique sobre uma via existente.', 'bad'); return true; }
@@ -55,6 +57,7 @@ Object.assign(UI, { upType: 'avenida', freePts: null });
     return cm.apply(this, arguments);
   };
   window.cityUp = function (e) {
+    if (e && e.button === 2) { UI.freePts = null; return cu.apply(this, arguments); } // soltar o direito nunca constrói
     if (UI.placing === 'freehand' && UI.freePts) {
       const pts = UI.freePts; UI.freePts = null;
       const type = UI.freeType || 'rua';

@@ -1,3 +1,9 @@
+# Update 0.22.1 — correções: ruas (traço livre) e empresas privadas
+
+- **Rua / traço livre**: o botão direito agora **cancela** o traço (antes ele era construído no mouseup seguinte); trocar de ferramenta no meio do arrasto não deixa mais um traço fantasma; a cauda mínima do desenho não derruba mais o traço inteiro ("muito curta").
+- **Empresas privadas**: o leilão de falência agora **troca o dono de verdade** (comprador nomeado aparece no painel) em vez de só dizer que trocou; o caixa da empresa é limitado em −500₴ em vez de dívida infinita; guardas contra `NaN` e contra recurso sem preço tabelado.
+- Sem cenários completos: reprodução do fluxo real da UI de ruas em teste headless (clique, traço livre, cauda mínima, sem recursos, botão direito, troca de ferramenta), `test_economy` verde e 2 cenários de 100 dias (zero e campanha) estáveis.
+
 # Update 0.22 — HUD, mapa do mundo, abas e tutorial
 
 - **HUD**: botão 🌍 no topo com o **título de warlord e locais controlados** ao vivo (clique abre o mapa regional); o mapa do mundo ganhou resumo no painel (locais, facções vivas, seu título, vassalos, guerras em curso).
