@@ -12,7 +12,8 @@
 - **Natalidade por espaço**: casa vaga aumenta nascimentos (fator de vacância na pirâmide de `demoDay`, que já modela coortes crianças/adultos/idosos).
 - **Pendências fechadas**: cenário `bairro-comida` agora rastreia a cobertura máxima (não falha mais no dia 1000); moral de unidade não fica mais negativa no log; o indicador "Empregados X/Y" foi explicado no painel (Y = trabalhadores disponíveis; o número de ociosos da cidade aparece junto) e a linha de ônibus "vazia" verificada (estava lotada, `capLeft 0`).
 - **Novo prédio**: Aeroporto Civil (156 no total).
-- Testes: `test_comando`, `test_region`, `test_metropole`, `test_economy`, `test_zoning`, `test_pops`, `test_economia2`, `test_gestao`, `test_pvp` (hashes idênticos) verdes; cenários longos de 1.000 dias nos 4 modos com guerra/transporte carregados.
+- **Revisão final da leva**: 3 bugs corrigidos — o desgaste da via nunca decaía (Uint8Array truncava 0,5 para 0), as barcaças paravam com qualquer chuva comum (agora só com cheia de verdade) e o frete aéreo assumia `G.caravans` existente. **Disposição inicial revista** para a versão atual: centro cívico ganha hospital, creche, mercado e mansão da elite; o microrrayon ganha posto de saúde; o kit de fundação do zero/deserto/PvP ganha mercado, escola, posto de saúde e quartel.
+- Testes: `test_comando`, `test_region`, `test_metropole`, `test_economy`, `test_zoning`, `test_pops`, `test_economia2`, `test_gestao`, `test_pvp` (hashes idênticos) verdes; cenários longos de 1.000 dias nos 4 modos com guerra/transporte carregados; e os 3 cenários de revisão (zero, campanha e PvP) rodados por 100 dias após o novo layout.
 
 # Update 0.20 — Gestão & apresentação: privatização, praça, quadras irregulares, áudio e modo foto
 

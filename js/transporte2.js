@@ -31,7 +31,7 @@ function roadWearDay() {
   for (let k = 0; k < TRAF.length; k++) {
     const w = G.roadWear[k];
     if (TRAF[k] > 1.5 && w < 255) G.roadWear[k] = Math.min(255, w + Math.min(3, TRAF[k] * 0.1));
-    else if (w > 0) G.roadWear[k] = Math.max(0, w - 0.5);
+    else if (w > 0) G.roadWear[k] = w > 1 ? w - 1 : 0; // reparo: baixa de 1 em 1 (Uint8Array truncaria 0,5)
     total += G.roadWear[k];
   }
   const cost = total * 0.0005;
@@ -77,7 +77,7 @@ function hasCivilAirport() { return G.buildings.some(b => b.built && b.type === 
   if (typeof deliverRegional === 'function') {
     const dr = deliverRegional;
     deliverRegional = function (id, k, q) {
-      if (!hasCivilAirport()) return dr.apply(this, arguments);
+      if (!hasCivilAirport() || !G.caravans) return dr.apply(this, arguments);
       const saved = G.caravans.length;
       const r = dr.apply(this, arguments);
       const cv = G.caravans[G.caravans.length - 1];

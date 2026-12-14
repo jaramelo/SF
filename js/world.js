@@ -250,6 +250,11 @@ function buildStartCity(P) {
   place('deposito', CX + 4, CY - 9);
   place('subestacao', CX - 6, CY - 5);
   place('garagem', CX + 8, CY - 9);
+  // serviços que a cidade atual exige desde o começo (saúde, infância, comida e elite)
+  place('hospital', CX + 2, CY - 5, null, 14);
+  place('creche', CX - 20, CY - 6, null, 10);
+  place('mercado', CX - 10, CY - 4, null, 10);
+  place('mansao', CX + 12, CY - 13, null, 10);
   // --- microrrayon a leste (conjunto habitacional soviético)
   const MX = CX + 54, MY = CY;
   for (const y of [MY - 21, MY - 7, MY + 7, MY + 21]) street(MX - 25.5, y + 0.5, MX + 25.5, y + 0.5, 'rua');
@@ -260,6 +265,7 @@ function buildStartCity(P) {
   place('bloco', MX - 16, MY + 13); place('bloco', MX - 3, MY + 13);
   place('tecnico', MX + 11, MY + 13); place('cantina', MX - 9, MY + 6);
   place('escolaPrimaria', MX + 10, MY + 8); place('mercado', MX - 9, MY - 8);
+  place('postoSaude', MX - 20, MY + 15, null, 10);
   place('ponto', MX - 23, MY + 0.5); place('ponto', CX + 5, CY - 0.5);
   place('subestacao', MX + 20, MY - 7);
   // --- zona industrial a oeste, junto à jazida
@@ -298,6 +304,8 @@ function buildEmptyStart(P, C, owner) {
   place('caldeira', CX - 10, CY + 6); place('eta', CX + 8, CY + 8); // starter heat/water kit so founders don't freeze or thirst
   place('pocoAgua', CX - 14, CY + 2); place('reservatorio', CX + 12, CY + 10);
   place('subestacao', CX - 3, CY + 4);
+  place('mercado', CX + 7, CY - 1); place('escolaPrimaria', CX + 11, CY - 1);
+  place('postoSaude', CX + 9, CY + 3); place('quartel', CX - 16, CY - 6);
   place('favela', CX + 10, CY - 6); place('favela', CX + 14, CY - 6);
 }
 function buildPortExtras(P) { // river port scenario: wharves on the west bank, straddling land and water

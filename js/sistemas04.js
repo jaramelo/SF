@@ -114,7 +114,7 @@ function tutorialDay() {
 // ---------- river life: fishing, freight and passengers from built wharves ----------
 function boatsDay() {
   if (!s04on()) return;
-  if ((G.floods && G.floods.length) || G.rain) { if (rng() < 0.15) log('Cheia no rio: navegação fluvial suspensa até a água baixar.', 'event'); return; } // cheia fecha o rio
+  if (G.floods && G.floods.length) { if (rng() < 0.15) log('Cheia no rio: navegação fluvial suspensa até a água baixar.', 'event'); return; } // cheia fecha o rio
   const caisB = G.buildings.filter(b => b.built && b.type === 'cais');
   const cais = caisB.length;
   if (!cais) return;
