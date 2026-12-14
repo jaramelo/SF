@@ -116,6 +116,8 @@ function districtNeedsDay() {
     const food = x.shop > 0 ? 1 : Math.max(0.15, st.jobs > 0 ? 0.5 : 0.25);
     const unemp = st.pop > 0 ? clamp(1 - st.jobs / Math.max(1, st.pop * 0.4), 0, 1) : 0;
     const crime = clamp(unemp * 55 + (G.ineq || 0) * 0.3 - x.police * 18, 0, 100);
+    G.districtScore = G.districtScore || {};
+    G.districtScore[id] = clamp((st.sat || 50) * 0.7 + (100 - crime) * 0.3, 0, 100); // alimenta a migração interna (pops.js)
     const prev = G.districtNeeds[id] || { trash: 0 };
     let trash = prev.trash || 0;
     if (st.pop > 150) trash += x.health > 0 ? -4 : 3; else trash = Math.max(0, trash - 1);

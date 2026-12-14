@@ -1,3 +1,15 @@
+# Update 0.18 — Pops detalhado: migração interna, veteranos, fome localizada e templos
+
+Aprofundamento do tema "população e sociedade" sobre o que já existia (`demoDay` com pirâmide etária, agentes nomeados, classes pelo emprego):
+
+- **Migração interna pelo bairro**: a escolha de moradia (já ordenada por qualidade em `profundidade.js`) passa a pesar o **valor do bairro** (satisfação média e crime de cada distrito, cache diário). Bairro bom atrai moradores; bairro ruim esvazia e degrada. Saldo por distrito visível no painel, com aviso no log quando um bairro perde gente em massa.
+- **Veteranos em reabilitação**: com clínicas de saúde, veteranos são tratados e voltam ao trabalho aos poucos (sem clínica, continuam afastados). As pensões caem conforme voltam.
+- **Fome localizada**: distrito **sem loja e com o armazém curto** marca os prédios como famintos — satisfação em queda contínua, mortes diárias e alerta após 3 dias. Com armazém cheio, nada disso acontece.
+- **Templos rivais**: distrito com 2+ fés perde coesão social todo dia.
+- **Lazer por classe**: sem lazer popular (bar, estádio, cinema, clube, parque, cantina), a moral cai; a elite sem clube/parque já radicalizava.
+- **Painel demográfico detalhado** no modal Moradores: pirâmide (crianças/adultos/idosos), dependentes desamparados, veteranos (e reabilitação), feridos, migração interna por distrito com saldo e indicadores de fome e templos rivais.
+- Novo teste `test_pops.js`; `test_zoning`, `test_economy`, `test_politics`, `test_pvp` e cenários longos dos 4 modos com o módulo carregado seguem verdes.
+
 # Update 0.17 — Consequências do Espaço: o terreno e a distância cobram
 
 Sobre a fundação da 0.16, as consequências físicas da expansão:
