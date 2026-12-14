@@ -4003,5 +4003,21 @@
     "height": 8,
     "color": "#8a7a5a",
     "desc": "Residência de luxo dos oligarcas que a cidade atrai: abriga a elite que chega com capital."
+  },
+  "muroArrimo": {
+    "name": "Muro de Contenção",
+    "cat": "def",
+    "w": 2,
+    "h": 1,
+    "cost": {
+      "concrete": 25,
+      "steel": 5
+    },
+    "days": 1,
+    "hp": 900,
+    "wall": true,
+    "height": 2,
+    "color": "#6e6a62",
+    "desc": "Segura a encosta: prédios a até 5 tiles ficam imunes a deslizamentos."
   }
 }

@@ -117,6 +117,15 @@ function drawBuilding(b, night) {
   } else {
     ctx.globalAlpha = 1;
     drawArtBuilding(b, d, x0, y0, night);
+    if (built && b.zone && (b.level || 0) >= 2 && b.type !== 'favela') { // garagem anexa no lote denso (0.17)
+      const gx = b.x + b.w, gy = b.y + ((b.h / 2) | 0);
+      if (inb(gx, gy) && !G.bgrid[idx(gx, gy)] && !G.road[idx(gx, gy)]) {
+        const [ax, ay] = w2s(gx, gy), aw = z * 0.9, ah = z * 0.55;
+        ctx.fillStyle = 'rgba(30,32,34,0.85)'; ctx.fillRect(ax, ay, aw, ah);
+        ctx.fillStyle = '#565a5e'; ctx.fillRect(ax + 1, ay + 1, aw - 2, 2);
+        ctx.fillStyle = '#2e3b55'; ctx.fillRect(ax + aw * 0.25, ay + ah * 0.45, aw * 0.5, ah * 0.3);
+      }
+    }
   }
   ctx.globalAlpha = 1;
   if (!built) {

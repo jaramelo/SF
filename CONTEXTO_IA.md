@@ -173,7 +173,7 @@ Os testes carregam os módulos via `vm` com uma lista explícita e ordenada de a
 - Microrrayon existe no cenário inicial, mas **ainda não há ferramenta pronta de microrrayon** (roadmap).
 
 ### 7.2 Prédios e construção
-- **154 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis; 0.13: Mansão do Oligarca).
+- **155 tipos de prédio** em `data/buildings.json` (0.9: Mina de Urânio, Planta Nuclear, Silo de Mísseis; 0.13: Mansão do Oligarca; 0.17: Muro de Contenção).
 - Arte procedural em `js/art.js`: volumes, fachadas, janelas, telhados, chaminés, andaimes de obra, desgaste, abandono e danos.
 - Construção em etapas, com custo em materiais, mão de obra e tempo; modo planta permite planejar sem construir.
 - Prédios precisam de acesso viário; o Escritório de Distribuição despacha a frota.
@@ -328,7 +328,7 @@ A campanha é estável na economia, mas a comida aperta por volta do dia 40 se o
 - Ícone definitivo do executável (bundle NSIS ligado na 0.57).
 
 ### Roadmap imediato
-1. **Consequências do terreno** (entrevista da 0.11, 2ª leva): deslizamento em encosta, manutenção de rede por distância, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo, prédios enviesados. *(Fundação de Sistemas da 0.16 assentou os trilhos: valor da terra, lotes, necessidades por bairro, ledger.)*
+1. ~~**Consequências do terreno**~~ (feito na 0.17 sobre a fundação da 0.16): deslizamento em encosta (+Muro de Contenção), manutenção de rede por distância, crescimento espontâneo, favela só em área desvalorizada, caducidade de zona, fusão automática de lotes, desapropriação especulativa, garagem no lote, árvores no recuo, prédios enviesados.
 2. **Fases econômicas por árvore de pesquisa** + inflação do crédito do warlord + escambo + salário público em espécie (entrevista da 0.13, Q31–34). *(Ledger, choques de preço e inflação do caixa já existem desde a 0.16.)*
 3. **Warlordismo externo** — ~~expedições visíveis, conquista permanente, vassalagem/tributo, doutrinas~~ (feito na 0.15); resta desenvolver nós além do nível de investimento e o restante das disputas da entrevista de 100 perguntas (tema 6).
 4. Complexos industriais como marcos.

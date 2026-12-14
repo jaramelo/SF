@@ -289,6 +289,7 @@ function tryPlace(type, x, y, quiet, rot) {
   const cost = d.road ? Object.assign({}, d.cost) : scaledCost(type, UI.contractor);
   if (!isPhysical(type, UI.contractor) && !canAfford(cost)) { if (!quiet) log('Materiais insuficientes: ' + Object.keys(cost).map(k => `${cost[k]} ${RES[k].short}`).join(', '), 'bad'); return false; }
   const b = placeBuilding(type, x, y, UI.contractor && !d.road, false, rot);
+  if (b && b.id && typeof landValueAt === 'function') { const lv = landValueAt(bcx(b), bcy(b)); if (lv > 60) { const spec = Math.round((lv - 60) * 2 * b.w * b.h); G.res.money -= spec; if (!quiet) log(`Desapropriação especulativa: ${spec}₴ pelo lote valorizado (${Math.round(lv)}/100).`, 'event'); } }
   if (b && b.id && !quiet && (d.power || d.gen) && !G.buildings.some(s => s.built && B[s.type].substation && dist(bcx(s), bcy(s), bcx(b), bcy(b)) <= SUB_R))
     log(`${d.name} fica fora do raio de qualquer subestação: ligue-o com uma Linha de Transmissão (botão “Ligar” no painel quando concluído).`, 'event');
   if (b && b.need && !quiet) {

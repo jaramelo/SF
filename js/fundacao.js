@@ -56,7 +56,7 @@ function ledgerDay() {
   const lb = G.lastBudget || {};
   let tribOut = 0;
   if (G.region) for (const f in G.region.diplo) if (G.region.diplo[f].tribRate > 0 && G.region.diplo[f].nap > G.time) tribOut += G.region.diplo[f].tribRate;
-  G.ledger.push({ d: Math.floor(G.time), tax: Math.round(lb.tax || 0), upkeep: Math.round(lb.upkeep || 0), services: Math.round(lb.services || 0), pensions: Math.round(lb.pensions || 0), trade: Math.round(lb.trade || 0), narco: Math.round(lb.narco || 0), tribIn: Math.round(G._tribInDay || 0), tribOut });
+  G.ledger.push({ d: Math.floor(G.time), tax: Math.round(lb.tax || 0), upkeep: Math.round(lb.upkeep || 0), services: Math.round(lb.services || 0), pensions: Math.round(lb.pensions || 0), trade: Math.round(lb.trade || 0), narco: Math.round(lb.narco || 0), tribIn: Math.round(G._tribInDay || 0), tribOut, net: Math.round(G._netUpkeepDay || 0) });
   G._tribInDay = 0;
   if (G.ledger.length > 60) G.ledger.shift();
   const s = G.soc;
@@ -270,6 +270,121 @@ function buildingBlockReason(b) {
   return r;
 }
 
+// ---------- S3+: manutenção de rede por distância (cache por netVer) ----------
+const NETDIST = {};
+function netDistField(net) {
+  const ent = NETDIST[net] || (NETDIST[net] = { ver: -1, dist: null });
+  if (ent.ver === G.netVer && ent.dist) return ent.dist;
+  const dist = new Int32Array(MAP_W * MAP_H).fill(9999);
+  const arr = G.nets[net], q = [];
+  const isSrc = b => b.built && (net === 'power' ? (B[b.type].gen || B[b.type].substation) : net === 'water' ? B[b.type].water : B[b.type].heatOut);
+  for (const b of G.buildings) if (isSrc(b)) for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) { if (!inb(i, j)) continue; const k = idx(i, j); if (dist[k] > 0) { dist[k] = 0; q.push(k); } } // fonte semeia mesmo fora da rede; propagação só por tiles de rede
+  let qi = 0;
+  while (qi < q.length) {
+    const k = q[qi++], d = dist[k] + 1, x = k % MAP_W, y = (k / MAP_W) | 0;
+    if (x > 0 && arr[k - 1] && dist[k - 1] > d) { dist[k - 1] = d; q.push(k - 1); }
+    if (x < MAP_W - 1 && arr[k + 1] && dist[k + 1] > d) { dist[k + 1] = d; q.push(k + 1); }
+    if (y > 0 && arr[k - MAP_W] && dist[k - MAP_W] > d) { dist[k - MAP_W] = d; q.push(k - MAP_W); }
+    if (y < MAP_H - 1 && arr[k + MAP_W] && dist[k + MAP_W] > d) { dist[k + MAP_W] = d; q.push(k + MAP_W); }
+  }
+  ent.dist = dist; ent.ver = G.netVer;
+  return dist;
+}
+function netUpkeepDay() {
+  ensureFund();
+  let cost = 0;
+  for (const net of NETS) {
+    const dist = netDistField(net), arr = G.nets[net];
+    for (let k = 0; k < arr.length; k++) { if (!arr[k]) continue; const d = dist[k]; cost += d > 9000 ? 0.0008 : d > 20 ? 0.0008 + (d - 20) * 0.004 : 0.0008; }
+  }
+  cost = Math.round(cost * 10) / 10;
+  G._netUpkeepDay = cost;
+  if (cost > 0) G.res.money -= cost;
+}
+
+// ---------- S5+: deslizamento em encosta na chuva ----------
+function nearRetaining(b) {
+  for (const o of G.buildings) if (o.type === 'muroArrimo' && o.built && dist(bcx(o), bcy(o), bcx(b), bcy(b)) < 5) return true;
+  return false;
+}
+function slideDay() {
+  if (!G.rain && !(G.floods && G.floods.length)) return;
+  for (const b of G.buildings) {
+    if (!b.built || B[b.type].wall) continue;
+    const sd = slopeDiff(Math.max(0, b.x - 2), Math.max(0, b.y - 2), Math.min(b.w, 6) + 4, Math.min(b.h, 6) + 4); // encosta ao redor do prédio também desliza
+    if (sd < 18 || nearRetaining(b)) continue;
+    if (rng() < (sd - 18) * 0.004) {
+      damageBuilding(b, b.maxHp * 0.25, 2);
+      b.condition = Math.max(5, (b.condition || 100) - 25);
+      if (B[b.type].housing && (b.residents || 0) > 0 && typeof killPop === 'function') killPop(1 + ((rng() * 3) | 0));
+      if (typeof fxText === 'function') fxText(bcx(b), bcy(b) - 1, 'DESLIZAMENTO', '#ff9a5a');
+      if ((G._slideCd || 0) < G.time) { log(`Deslizamento de encosta atingiu ${B[b.type].name}: danos e vítimas. Um Muro de Contenção protege o entorno.`, 'bad'); G._slideCd = G.time + 5; }
+      break;
+    }
+  }
+}
+
+// ---------- S3/S5+: crescimento espontâneo e caducidade de zona ----------
+function spontDay() {
+  if ((G.cov.housingCap || 0) >= totalPop() * 1.05) return;
+  if (rng() > 0.3) return;
+  const code = Object.keys(ZONES()).map(Number).find(c => ZONES()[c].demand === 'res');
+  const type = code !== undefined && ladder(code)[0];
+  if (!type || !G.streets || !G.streets.segs.length) return;
+  const d = B[type];
+  for (let t = 0; t < 16; t++) {
+    const s = G.streets.segs[(rng() * G.streets.segs.length) | 0];
+    if (!s || s.tunnel || (RTYPES()[s.type] && RTYPES()[s.type].noAccess)) continue;
+    const a = s.pts[(rng() * (s.pts.length - 1)) | 0], bpt = s.pts[s.pts.indexOf(a) + 1];
+    if (!bpt) continue;
+    const L = Math.hypot(bpt[0] - a[0], bpt[1] - a[1]); if (L < 2) continue;
+    const ux = (bpt[0] - a[0]) / L, uy = (bpt[1] - a[1]) / L;
+    if (Math.abs(ux) < 0.7 && Math.abs(uy) < 0.7) continue; // só vias quase em eixo
+    const horiz = Math.abs(ux) >= Math.abs(uy);
+    const side = rng() < 0.5 ? 1 : -1;
+    const rot = horiz ? (side > 0 ? 2 : 0) : (side > 0 ? 1 : 3);
+    const w = rot & 1 ? d.h : d.w, h = rot & 1 ? d.w : d.h;
+    const off = RTYPES()[s.type].width / 2 + 0.5 + (horiz ? h : w) / 2;
+    const tt2 = rng();
+    const cxp = a[0] + ux * L * tt2 + (-uy * side) * off, cyp = a[1] + uy * L * tt2 + (ux * side) * off;
+    if (typeof landValueAt === 'function' && landValueAt(cxp, cyp) < 45) continue;
+    const px = Math.round((cxp - w / 2) * 2) / 2, py = Math.round((cyp - h / 2) * 2) / 2;
+    if (typeof slopeBlocked === 'function' && slopeBlocked(coarseOf(px), coarseOf(py), w, h)) continue;
+    if (!canPlace(type, px, py, false, rot).ok) continue;
+    if (accessTile({ x: coarseOf(px), y: coarseOf(py), w, h }) < 0) continue;
+    const nb = placeBuilding(type, px, py, false, false, rot);
+    if (nb) { if (typeof autoNet === 'function') autoNet(nb); Object.assign(nb, { zone: code, level: 0, var: (rng() * 4) | 0, selfBuild: true, up: 0, down: 0 }); return; }
+  }
+}
+function zoneExpiryDay() {
+  if (Math.floor(G.time) % 7 !== 0) return;
+  let erased = 0;
+  for (let f = 0; f < FW * FH && erased < 2000; f += 37) {
+    if (!G.zone[f]) continue;
+    const fx = f % FW, fy = (f / FW) | 0, x = fx >> 1, y = fy >> 1;
+    if (!inb(x, y)) continue;
+    const k = idx(x, y);
+    let hasNet = G.nets.power[k] || G.nets.water[k] || G.nets.heat[k];
+    if (!hasNet) outer2: for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { if (inb(i, j) && (G.nets.power[idx(i, j)] || G.nets.water[idx(i, j)] || G.nets.heat[idx(i, j)])) { hasNet = true; break outer2; } }
+    if (hasNet) continue; // zona colada na rede não caduca
+    let used = false;
+    outer1: for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { if (!inb(i, j)) continue; const bid = G.bgrid[idx(i, j)]; if (bid) { const bb = BIDX.get(bid); if (bb && bb.zone) { used = true; break outer1; } } }
+    if (used) continue;
+    G.zone[f] = 0; erased++;
+  }
+  if (erased) G.zoneVer = (G.zoneVer || 0) + 1;
+}
+function poorSpot(x, y) {
+  if (typeof landValueAt === 'function' && landValueAt(x, y) < 32) return true;
+  if (typeof slopeDiff === 'function' && slopeDiff(x, y, 3, 3) > 14) return true;
+  for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) if (inb(i, j) && G.terrain[idx(i, j)] === T.WATER) return true;
+  return false;
+}
+
+registerSystem({ name: 'fund_redes', phase: 'day', order: 56, fn: netUpkeepDay });
+registerSystem({ name: 'fund_desliza', phase: 'day', order: 64, fn: slideDay });
+registerSystem({ name: 'fund_espont', phase: 'day', order: 65, fn: spontDay });
+registerSystem({ name: 'fund_caduca', phase: 'day', order: 66, fn: zoneExpiryDay });
 registerSystem({ name: 'fund_pops', phase: 'day', order: 57, fn: popsDay });
 registerSystem({ name: 'fund_ledger', phase: 'day', order: 59, fn: ledgerDay });
 registerSystem({ name: 'fund_bairros', phase: 'day', order: 60, fn: districtNeedsDay });

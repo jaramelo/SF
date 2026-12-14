@@ -154,6 +154,20 @@ function findLotSite(code, type) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2) continue;
     const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
     const horiz = Math.abs(ux) >= Math.abs(uy);
+    if (Math.min(Math.abs(ux), Math.abs(uy)) > 0.35 && typeof placeAngled === 'function' && typeof canPlaceAngled === 'function') {
+      const ang = Math.atan2(uy, ux);
+      const side2 = sideHint || (rng() < 0.5 ? 1 : -1);
+      const off2 = RTYPES()[s.type].width / 2 + 0.5 + d.h / 2;
+      const cxp = a[0] + ux * L * tt + (-uy * side2) * off2, cyp = a[1] + uy * L * tt + (ux * side2) * off2;
+      const cp = canPlaceAngled(type, cxp, cyp, ang, false);
+      if (cp.ok) {
+        const F = cp.F;
+        let zoneOk = 0; for (const f of F.fine) if (G.zone[f] === code) zoneOk++;
+        const ctrZ = inb(Math.floor(cxp), Math.floor(cyp)) ? G.zone[fidx(Math.floor(cxp * FINE), Math.floor(cyp * FINE))] : 0;
+        if (zoneOk / Math.max(1, F.fine.length) >= 0.5 && ctrZ === code && !(typeof slopeBlocked === 'function' && slopeBlocked(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0)) && accessTile({ x: F.x0, y: F.y0, w: F.x1 - F.x0, h: F.y1 - F.y0 }) >= 0) return { ang: true, cx: cxp, cy: cyp, rot: 0 };
+      }
+      continue;
+    }
     const side = sideHint || (rng() < 0.5 ? 1 : -1);
     const rot = horiz ? (side > 0 ? 2 : 0) : (side > 0 ? 1 : 3);
     const w = rot & 1 ? d.h : d.w, h = rot & 1 ? d.w : d.h;
@@ -175,7 +189,7 @@ function spawnZoned(code) {
   const type = ladder(code)[0]; if (!type) return null;
   if (!affordable(type)) { G.zoneStall = 'materiais'; return null; }
   const s = findLotSite(code, type) || findSite(code, type); if (!s) return null;
-  const b = placeBuilding(type, s.px, s.py, false, false, s.rot);
+  const b = s.ang ? placeAngled(type, s.cx, s.cy, s.ang, false, false) : placeBuilding(type, s.px, s.py, false, false, s.rot);
   if (!b) return null;
   if (typeof netConnect === 'function') autoNet(b);
   Object.assign(b, { zone: code, level: 0, var: (rng() * 4) | 0, selfBuild: true, up: 0, down: 0 });
@@ -224,7 +238,27 @@ function upgradeZoned(b) {
     if (ok) { pick = a; break; }
   }
   for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) G.bgrid[idx(b.x + i, b.y + j)] = b.id;
-  if (!pick) { b.blocked = true; return null; }
+  if (!pick) {
+    // fusão de lotes (0.17): vizinho zonado menor é incorporado para a planta maior caber
+    const nb2 = G.buildings.find(o => o !== b && o.built && o.zone === b.zone && o.level <= b.level && Math.abs((o.px !== undefined ? o.px : o.x) - px) < b.w + w2 && Math.abs((o.py !== undefined ? o.py : o.y) - py) < b.h + h2);
+    if (nb2) {
+      const keepB = { zone: nb2.zone, var: nb2.var, level: nb2.level, residents: nb2.residents || 0, sat: nb2.sat, condition: nb2.condition };
+      const resBefore = (b.residents || 0) + keepB.residents;
+      removeBuilding(nb2, false);
+      for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) G.bgrid[idx(b.x + i, b.y + j)] = 0;
+      let placed = null;
+      for (const a of anchors) { stampFine(b, 0); const ok = canPlace(next, a[0], a[1], false, rot).ok; stampFine(b, b.id); if (ok) { placed = a; break; } }
+      for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) G.bgrid[idx(b.x + i, b.y + j)] = b.id;
+      if (placed) {
+        const lv2 = b.level;
+        const merged = replaceZoned(b, next, placed, false);
+        if (merged) { merged.level = lv2 + 1; merged.residents = Math.min(B[next].housing || 0, resBefore); G.zoneUpgrades = (G.zoneUpgrades || 0) + 1; log(`Lotes fundidos: ${d2.name} ocupa dois lotes no mesmo bairro.`, 'good'); return merged; }
+      }
+      const rb = placeBuilding(nb2.type, nb2.px !== undefined ? nb2.px : nb2.x, nb2.py !== undefined ? nb2.py : nb2.y, false, true, nb2.rot || 0);
+      if (rb) Object.assign(rb, keepB, { built: true, progress: 1, need: null });
+    }
+    b.blocked = true; return null;
+  }
   const lv = b.level, name = B[b.type].name;
   const nb = replaceZoned(b, next, pick, false);
   if (nb) { nb.level = lv + 1; G.zoneUpgrades = (G.zoneUpgrades || 0) + 1; if (nb.level >= 2) log(`Bairro em ascensão: ${name} dá lugar a ${d2.name}.`, 'good'); }

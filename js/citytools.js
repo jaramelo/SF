@@ -244,7 +244,7 @@ function drawStreetsTerrain(c, winter) {
       const a = s.pts[i - 1], b = s.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue;
       const nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
       for (let d = acc; d < L; d += 2.6) {
-        const sg = (Math.floor(d / 2.6) + s.id) % 2 ? 1 : -1, off = (t.width / 2 + (s.type === 'rodovia' ? 0.25 : 0.32)) * sg;
+        const sg = (Math.floor(d / 2.6) + s.id) % 2 ? 1 : -1, off = (t.width / 2 + (s.type === 'rodovia' ? 0.25 : 0.85)) * sg; // postes/árvores no recuo do lote, não na via
         const px = a[0] + (b[0] - a[0]) * d / L + nx * off, py = a[1] + (b[1] - a[1]) * d / L + ny * off;
         const tx = Math.floor(px), ty = Math.floor(py); if (!inb(tx, ty) || G.bgrid[idx(tx, ty)] || G.terrain[idx(tx, ty)] === T.WATER) continue;
         STREET_LAMPS.push([px, py]);

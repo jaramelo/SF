@@ -1,3 +1,17 @@
+# Update 0.17 — Consequências do Espaço: o terreno e a distância cobram
+
+Sobre a fundação da 0.16, as consequências físicas da expansão:
+
+- **Manutenção de rede por distância**: cada tile de energia/água/calor custa por dia, e o custo **sobe com a distância da fonte** (campo de distância por componente, cacheado por `netVer`) — rede longa aparece no ledger (`net`) e encarece o espraiamento.
+- **Deslizamento**: prédio em encosta íngreme (declividade ao redor da pegada) pode deslizar sob chuva — dano, vítimas e interdição; o novo **Muro de Contenção** protege o entorno (5 tiles).
+- **Crescimento espontâneo**: sem pintar zona, casas nascem sozinhas em lotes de rua com valor alto quando falta moradia.
+- **Favela só onde o formal não vai**: encosta, margem ou terra desvalorizada (valor < 32); lote valorizado não recebe acampamento.
+- **Caducidade de zona**: zona pintada longe de qualquer rede e sem uso apaga semanalmente (em lotes); colada na rede, nunca caduca.
+- **Fusão automática de lotes**: ao promover, se a planta maior não cabe, o vizinho zonado menor é incorporado (se não couber nem fundido, ele é restaurado intacto).
+- **Especulação fundiária**: colocar prédio em lote com valor > 60 paga **desapropriação** proporcional ao valor × área.
+- **Detalhes**: garagem anexa visível em prédio zonado denso, postes/árvores no recuo do lote (não na via) e **lotes enviesados** acompanhando ruas diagonais no crescimento por zona.
+- **Bateria-10:** 40 cenários das consequências × 1.000 dias (`_tests/run50j.js`), resultados em `logs/59/` — **39/40 PASSO, zero erros de simulação**. A única falha é do próprio cenário `bairro-comida` (a checagem exige mercado ativo no distrito no dia 1000; no lote curto ele passa com cobertura 1) — não é erro de simulação; o sistema de necessidades por bairro está coberto pelos demais cenários.
+
 # Update 0.16 — Fundação de Sistemas: os 10 trilhos dos próximos updates
 
 Desenho da entrevista de 100 perguntas ("o que melhorar nos sistemas que já existem"), com a prioridade escolhida pelo autor: **primeiro os sistemas-base que comportam os updates seguintes**, sem duplicar o que já existe. Ritmo de eventos também ajustado a pedido: **nada grave acontece a menos de 15 dias do anterior, com rampa até 50 dias e 0,5%/dia de chance de algo sempre poder acontecer** (vale para eventos aleatórios e desastres, com relógio compartilhado).

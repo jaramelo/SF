@@ -956,7 +956,7 @@ function spawnFavela() {
   for (let tries = 0; tries < 60; tries++) {
     const a = rng() * Math.PI * 2, r = rnd(10, 24);
     const x = Math.floor(pref.x + Math.cos(a) * r), y = Math.floor(pref.y + Math.sin(a) * r);
-    if (canPlace('favela', x, y, true).ok && !G.road[idx(x, y)]) {
+    if (canPlace('favela', x, y, true).ok && !G.road[idx(x, y)] && (typeof poorSpot !== 'function' || poorSpot(x, y))) { // favela só onde o formal não vai: encosta, margem ou terra desvalorizada
       const b = placeBuilding('favela', x, y, false, true); b.built = true; b.progress = 1;
       log('Sem moradia, refugiados ergueram um acampamento de zinco e lona na periferia (favela).', 'bad');
       return;
