@@ -47,6 +47,10 @@ function mpApply(cmd) {
     else if (cmd.k === 'streetUp') { if (typeof upgradeStreet === 'function') upgradeStreet(cmd.sid, cmd.type, { replay: true }); }
     else if (cmd.k === 'streetFree') { if (typeof buildFreehand === 'function') buildFreehand(cmd.pts, cmd.type, { tunnel: cmd.tunnel, replay: true }); }
     else if (cmd.k === 'flatten') { if (typeof flattenArea === 'function') flattenArea(cmd.x0, cmd.y0, cmd.x1, cmd.y1, { replay: true }); }
+    else if (cmd.k === 'barter') { if (typeof barterTrade === 'function') barterTrade(cmd.fid, cmd.giveRes, cmd.giveQ, cmd.getRes, { replay: true }); }
+    else if (cmd.k === 'gsell') { if (typeof globalSell === 'function') globalSell(cmd.res, cmd.q, { replay: true }); }
+    else if (cmd.k === 'plock') { if (typeof setPriceLock === 'function') setPriceLock(cmd.res, cmd.min, cmd.max, { replay: true }); }
+    else if (cmd.k === 'subsidio') { if (typeof setSubsidy === 'function') setSubsidy(cmd.sector, cmd.amount, { replay: true }); }
   } catch (e) { console.error('mp apply', e); }
   if (swap) { G.p1.res.money = G.res.money; G.res.money = m0; }
   mp.replaying = false;

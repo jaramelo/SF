@@ -268,6 +268,9 @@ function buildingBlockReason(b) {
   if (d.workers && (b.staff || 0) < d.workers * 0.3) r.push('sem pessoal suficiente');
   if (d.heat && getTemp() < 5 && !b.heated && !b.heatOff) r.push('sem aquecimento');
   if (b.need) { const miss = Object.keys(b.need).filter(k => (b.store[k] || 0) < b.need[k]); if (miss.length) r.push('aguardando materiais: ' + miss.map(k => RES[k].short).join(', ')); }
+  const missIn = []; for (const k in (d.in || {})) if ((b.store[k] || 0) < 0.01 && (G.res[k] || 0) < 1) missIn.push(RES[k].short);
+  if (missIn.length) r.push('sem insumo: ' + missIn.join(', '));
+  if (G.cascade && d.out) r.push('cadeia travada: falta ' + G.cascade);
   if (!r.length) r.push((b.eff || 0) > 0.1 ? 'operando' : 'parado por baixa eficiência (insumo ou pessoal)');
   return r;
 }

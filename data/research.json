@@ -4,7 +4,8 @@
     "armas": "Armamentos e Balística",
     "eletro": "Eletrônica, Óptica e Drones",
     "quimica": "Química e Medicina",
-    "civil": "Civil e Indústria"
+    "civil": "Civil e Indústria",
+    "economia": "Economia e Sociedade"
   },
   "techs": {
     "aco_blindagem": {
@@ -488,6 +489,44 @@
         ]
       },
       "desc": "Desenho de ogiva e mineração de urânio: teatro e estratégica ficam disponíveis."
+    },
+    "eco_sub": {
+      "name": "Economia de Subsistência",
+      "branch": "economia",
+      "cost": 60,
+      "req": [],
+      "unlocks": {},
+      "desc": "Sobreviver: comida, lenha e minério bruto. Base das fases econômicas."
+    },
+    "eco_serv": {
+      "name": "Setor de Serviços",
+      "branch": "economia",
+      "cost": 140,
+      "req": [
+        "eco_sub"
+      ],
+      "unlocks": {},
+      "desc": "Troca e serviços: libera o escambo com as facções."
+    },
+    "eco_ind": {
+      "name": "Indústria Secundária",
+      "branch": "economia",
+      "cost": 240,
+      "req": [
+        "eco_serv"
+      ],
+      "unlocks": {},
+      "desc": "Manufatura: libera o mercado global e as travas de preço."
+    },
+    "eco_ter": {
+      "name": "Setor Terciário",
+      "branch": "economia",
+      "cost": 360,
+      "req": [
+        "eco_ind"
+      ],
+      "unlocks": {},
+      "desc": "Comércio, finanças e administração: libera subsídios setoriais e um bônus geral."
     }
   },
   "_custo07": true

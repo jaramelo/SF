@@ -1,3 +1,18 @@
+# Update 0.19 — Economia detalhada: fases por pesquisa, escambo, mercado global e travas
+
+Tema "economia" da entrevista de 100 perguntas, implementado sobre o orçamento, o comércio regional e o ledger que já existiam:
+
+- **Fases econômicas pela árvore de pesquisa**: novo ramo **Economia e Sociedade** (4 pesquisas) — Subsistência → Serviços → Indústria secundária → Terciário. Cada fase dá bônus de produção ao setor correspondente e **libera ferramentas**: escambo (fase 2), mercado global e travas de preço (fase 3), subsídios setoriais (fase 4).
+- **Escambo por confiança**: troca recurso×recurso com facções, taxa melhor com relação alta (60–120%), movimentando os estoques dos dois lados.
+- **Mercado global**: vende qualquer recurso direto ao mercado mundial (taxa ~30%, pior com corrupção), sem depender da facção.
+- **Travas de preço**: por recurso, impedem vender abaixo do mínimo ou comprar acima do máximo no comércio normal.
+- **Subsídio setorial**: paga ₴/dia para dar +12% de eficiência a um setor (indústria/comércio/agricultura); corta sozinho se o caixa não aguentar.
+- **Falência definitiva**: empresas insolventes podem fechar de vez (galpão vira ruína) em vez de só irem a leilão.
+- **Perecimento**: só a comida estraga todo dia; silos e armazéns conservam (menos no verão).
+- **Gargalo visível e encadeado**: painel do prédio lista insumo faltando e "cadeia travada" por energia/água; indicador de cascata no ciclo horário.
+- Todas as ações novas (escambo, venda global, trava, subsídio) viram comandos sincronizados no PvP.
+- Testes: `test_economia2.js` novo; `test_economy`, `test_research`, `test_pvp` (hashes idênticos) e cenários longos dos 4 modos verdes.
+
 # Update 0.18 — Pops detalhado: migração interna, veteranos, fome localizada e templos
 
 Aprofundamento do tema "população e sociedade" sobre o que já existia (`demoDay` com pirâmide etária, agentes nomeados, classes pelo emprego):
