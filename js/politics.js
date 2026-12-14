@@ -101,7 +101,7 @@ function failDemand(bid, d) {
     case 'strike': G.strikeDays = Math.max(G.strikeDays || 0, 4); log(`${bl}: exigência ignorada — GREVE GERAL por 4 dias.`, 'bad'); break;
     case 'coup': G.soc.loyalty -= 25; G.politics.coupRisk = (G.politics.coupRisk || 0) + 1; log(`${bl}: exigência ignorada — oficiais conspiram (lealdade −25).`, 'bad'); break;
     case 'sermon': G.soc.morale -= 8; G.soc.radical += 10; log(`${bl}: sermões contra o governo em todos os templos (moral −8).`, 'bad'); break;
-    case 'flight': { const q = Math.min(G.res.money * 0.25, 1500); G.res.money -= q; log(`${bl}: fuga de capital — ${Math.round(q)}₴ deixaram a cidade.`, 'bad'); break; }
+    case 'flight': { const q = Math.min(Math.max(0, G.res.money) * 0.25, 1500); G.res.money -= q; log(`${bl}: fuga de capital — ${Math.round(q)}₴ deixaram a cidade.`, 'bad'); break; }
     case 'brain': { const n = Math.ceil(G.pop.engineers * 0.1); G.pop.engineers -= n; log(`${bl}: ${n} engenheiros emigraram em protesto.`, 'bad'); break; }
     case 'violence': internalCartelRaid(false); break;
   }

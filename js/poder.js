@@ -179,7 +179,7 @@ function constituentEvent() {
   const opt = (reg, label, desc, fx) => ({ label, desc, fx: () => { G.laws.regime = reg; G.revolt = 0; G.soc.radical = Math.max(0, G.soc.radical - 35); G.soc.morale += 10; G.politics.coupRisk = 0; if (reg === 'democracia') G.lastElection = G.time; fx && fx(); log(`A Assembleia Constituinte proclamou: ${DATA.laws.regime.opts[reg].name}.`, 'event'); } });
   return { title: 'Assembleia Constituinte', text: 'Os delegados dos bairros, sindicatos, quartéis e templos votam o novo regime. Seu grupo consegue inclinar a votação.', options: [
     opt('democracia', 'República democrática', 'Eleições a cada 60 dias; sindicatos e tecnocratas satisfeitos.', () => { G.politics.blocs.sindicatos.approval += 15; G.politics.blocs.tecnocratas.approval += 15; G.politics.blocs.militares.approval -= 10; }),
-    opt('comuna', 'Comuna de conselhos operários', 'Racionamento igualitário; oligarcas perdem tudo.', () => { G.politics.blocs.sindicatos.approval += 25; G.politics.blocs.oligarcas.approval -= 30; G.res.money *= 0.7; }),
+    opt('comuna', 'Comuna de conselhos operários', 'Racionamento igualitário; oligarcas perdem tudo.', () => { G.politics.blocs.sindicatos.approval += 25; G.politics.blocs.oligarcas.approval -= 30; if (G.res.money > 0) G.res.money *= 0.7; }),
     opt('tecnocracia', 'Diretório técnico', 'Engenheiros no comando; operários desconfiados.', () => { G.politics.blocs.tecnocratas.approval += 25; G.soc.morale -= 5; }),
   ] };
 }
@@ -218,7 +218,7 @@ const NEW_EVENTS = [
   { id: 'casamento', cd: 50, check: () => G.politics && G.politics.blocs.oligarcas.power > 30 && rng() < 0.03, make: () => ({ title: 'O Casamento do Século', text: 'A filha do maior industrial da cidade se casa. Ele o convida como padrinho — e espera um "presente" à altura: isenção fiscal por um ano.', options: [
     { label: 'Aceitar e conceder a isenção', desc: 'Oligarcas +20; −15% de impostos dessa classe por um tempo; corrupção +5.', fx: () => { G.politics.blocs.oligarcas.approval += 20; G.soc.corruption += 5; G.res.money -= 400; } },
     { label: 'Comparecer, mas sem favores', desc: 'Oligarcas −5.', fx: () => { G.politics.blocs.oligarcas.approval -= 5; } },
-    { label: 'Recusar com desdém público', desc: 'Sindicatos +10, oligarcas −20, fuga de capital.', fx: () => { G.politics.blocs.sindicatos.approval += 10; G.politics.blocs.oligarcas.approval -= 20; G.res.money -= Math.min(G.res.money * 0.1, 600); } },
+    { label: 'Recusar com desdém público', desc: 'Sindicatos +10, oligarcas −20, fuga de capital.', fx: () => { G.politics.blocs.sindicatos.approval += 10; G.politics.blocs.oligarcas.approval -= 20; G.res.money -= Math.min(Math.max(0, G.res.money) * 0.1, 600); } },
   ] }) },
   { id: 'veteranos', cd: 40, check: () => (G.hist.raidsRepelled || 0) >= 3 && rng() < 0.04, make: () => ({ title: 'Os Veteranos Marcham', text: 'Soldados mutilados nas defesas da cidade acampam diante do Palácio. Exigem pensões e próteses.', options: [
     { label: 'Pensão vitalícia (40₴/dia)', desc: 'Militares +15; custo permanente.', fx: () => { G.veteranPension = true; G.politics.blocs.militares.approval += 15; G.soc.morale += 3; } },

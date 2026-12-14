@@ -144,7 +144,7 @@ function economyDay() {
     if (b.tecnocratas) b.tecnocratas.approval = clamp(b.tecnocratas.approval - (B0.classTax[1] - base) * 0.06 + ((B0.dept.educacao - 100) + (B0.dept.saude - 100)) * 0.005, 0, 100);
     if (b.igreja) b.igreja.approval = clamp(b.igreja.approval + (B0.dept.social - 100) * 0.008, 0, 100);
   }
-  if (B0.classTax[2] > 30 && rng() < 0.1) { const lost = Math.round(G.res.money * 0.05); G.res.money -= lost; log(`Fuga de capitais: a nomenklatura transfere ${lost}₴ para contas em Nova Hanse.`, 'bad'); }
+  if (B0.classTax[2] > 30 && rng() < 0.1) { const lost = Math.round(Math.max(0, G.res.money) * 0.05); G.res.money -= lost; if (lost) log(`Fuga de capitais: a nomenklatura transfere ${lost}₴ para contas em Nova Hanse.`, 'bad'); }
   if (B0.classTax[0] > 22 && rng() < 0.08) { const n = Math.round(totalPop() * 0.005); G.pop.commoners = Math.max(0, G.pop.commoners - n); log(`Impostos sufocantes: ${n} operários emigram com as famílias.`, 'bad'); }
   const under = Object.keys(B0.dept).filter(k => B0.dept[k] < 60);
   if (under.length && Math.floor(G.time) % 7 === 0) G.soc.morale = clamp(G.soc.morale - under.length * 0.5, 0, 100);

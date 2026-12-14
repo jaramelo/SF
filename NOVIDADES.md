@@ -1,3 +1,10 @@
+# Update 0.23.2 — 10 cenários exóticos e correções de sinal no tesouro
+
+- **10 cenários exóticos** rodados para capturar situações anormais (logs em `_tests/logs/61`): população zero, 10 milhões de habitantes, tesouro de −1 bilhão, 1 bilhão de cada recurso, cidade sem nenhum prédio, guerra com 252 unidades, clima alternando −60/+60 °C, 10 detonações nucleares seguidas, todas as leis no extremo e zona pintada no mapa inteiro sem rede elétrica. Resultado: **10/10 estáveis, zero erros de simulação, nenhum valor não-finito**.
+- Situações anormais registradas e explicadas (não são bugs): cidade vazia dispara o fim "Êxodo"; sem prédios dispara "O Palácio caiu"; dívida monstruosa convoca os credores e o empréstimo emergencial (opção 0 aceita pelo harness) explica o salto do tesouro; a dilatação tática desacelera o relógio durante guerra.
+- **Bug real corrigido**: com tesouro negativo, "fuga de capital" e o confisco da Comuna podiam **aumentar** o dinheiro (aplicavam percentual a um saldo negativo). Agora só usam o saldo positivo como base.
+- `test_politics`, `test_poder` e `test_economy` verdes após as correções.
+
 # Update 0.23.1 — revisão de ruas, transporte e carros
 
 - **Caches entre partidas corrigidos** (bug real): serviços, trânsito, mapa de cruzamentos, lista de inimigos em combate e carros visuais podiam herdar estado da cidade anterior (ou do save anterior) quando as chaves coincidiam. Agora cada cache é preso à instância da partida.
