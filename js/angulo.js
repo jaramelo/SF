@@ -62,12 +62,6 @@ function placeAngled(type, cx, cy, ang, contractor, free) {
   G.dirtyB = true; G.pathDirty = true;
   return b;
 }
-function footTilesOf(b) {
-  if (b.tiles) return b.tiles;
-  const out = []; for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) if (inb(b.x + i, b.y + j)) out.push(idx(b.x + i, b.y + j));
-  return out;
-}
-
 // Encaixe numa rua de qualquer ângulo: fachada (+y local) virada para a via, lado comprido ao longo dela.
 function angledSnapFor(type, seg, wx, wy, gap) {
   const T0 = RTYPES()[seg.type], r = T0.width / 2, q = nearestOnPolyline(seg.pts, wx, wy);

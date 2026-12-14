@@ -206,10 +206,6 @@ function unitKindKey(u) { return u.kind === 'veh' ? 'v:' + u.bp.name : 'i:' + u.
 function orderAttack(units, target) {
   for (const u of units) { u.order = { type: 'attack', id: target.id }; u.target = target.id; u.path = null; u.repathT = 0; }
 }
-function orderAttackBuilding(units, b) {
-  for (const u of units) { u.order = { type: 'attackB', bid: b.id }; u.tgtB = b.id; u.path = null; u.repathT = 0; }
-}
-
 // ---------- Geometria / visibilidade ----------
 function smokeBlocks(ax, ay, bx, by) {
   for (const s of G.smokes) {
@@ -272,14 +268,6 @@ function detectMult(target, observerThermal) {
   if (target.flashT > 0) m *= 1.6;
   return m;
 }
-function canSee(o, t, oSight) {
-  const r = (oSight || unitSight(o)) * detectMult(t, isThermal(o));
-  const d = dist(o.x, o.y, t.x, t.y);
-  if (d > r) return false;
-  if (t.silent && d > 6 && !observerThermal) return false; // silent assault: invisible beyond ~100 m without thermal
-  return !smokeBlocks(o.x, o.y, t.x, t.y) && !losBlocked(o.x, o.y, t.x, t.y);
-}
-
 let visT = 0;
 // A visão dos prédios só muda quando um prédio muda ou a luz do dia muda de faixa:
 // fica em cache (VIS_B) e é copiada a cada atualização; só as unidades são marcadas de novo.

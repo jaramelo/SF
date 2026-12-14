@@ -11,7 +11,6 @@ const NETS = ['power', 'heat', 'water'];
 const SUB_R = 38;
 const HEAT_DEMAND = b => { const d = B[b.type]; if (!d.heat) return 0; return d.housing ? d.housing / 250 * 4 : 3; };
 
-function netArr(n) { return G.nets[n]; }
 function ensureNets() {
   if (!G.nets) G.nets = {};
   for (const n of NETS) if (!G.nets[n] || G.nets[n].length !== MAP_W * MAP_H) G.nets[n] = new Uint8Array(MAP_W * MAP_H);

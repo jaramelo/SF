@@ -46,14 +46,6 @@ function mixHex(a, b, t) {
 const MINI_COL = { 0: '#556a36', 1: '#2e4226', 2: '#34505c', 3: '#2a2a2b', 4: '#6a4536', 5: '#26292d', 6: '#5b5a57', 7: '#8d8a3e' };
 let miniTerr = null, miniKey = '';
 function terrainKey() { let s = 0; const T0 = G.terrain, st = 19; for (let i = 0; i < T0.length; i += st) s = (s * 31 + T0[i]) | 0; return seasonIdx() + ':' + s + ':' + G.roadVer; }
-function drawTerrainCache() {
-  const key = terrainKey();
-  if (key !== miniKey) { buildMiniTerrain(); miniKey = key; }
-  if (GLR) { glTerrainDraw(); drawRoadRaster(); }
-  else { const x0 = Math.max(0, Math.floor(cam.x)), y0 = Math.max(0, Math.floor(cam.y)), x1 = Math.min(MAP_W, x0 + Math.ceil(cv.width / cam.z) + 1), y1 = Math.min(MAP_H, y0 + Math.ceil(cv.height / cam.z) + 1);
-    const [dx, dy] = w2s(x0, y0); ctx.imageSmoothingEnabled = cam.z < 12; ctx.drawImage(miniTerr, x0, y0, x1 - x0, y1 - y0, dx, dy, (x1 - x0) * cam.z, (y1 - y0) * cam.z); }
-  G.terrainDirty = false;
-}
 function buildMiniTerrain() {
   if (!miniTerr) { miniTerr = document.createElement('canvas'); miniTerr.width = MAP_W; miniTerr.height = MAP_H; }
   const c = miniTerr.getContext('2d'), img = c.createImageData(MAP_W, MAP_H), D = img.data, winter = seasonIdx() === 3;
@@ -160,44 +152,7 @@ function drawBuilding(b, night) {
   }
 }
 
-function drawBuildingDetail(b, d, x, y, w, h, hp, night) {
-  const z = cam.z;
-  const lit = night && b.built && (G.power.ratio > 0.5 || d.gen) && !(d.housing && G.resCut && !isNight());
-  const winCol = lit ? 'rgba(255,190,90,0.9)' : 'rgba(20,24,28,0.75)';
-  const t = b.type;
-  if (d.housing && t !== 'favela') {
-    ctx.fillStyle = winCol;
-    const rows = Math.max(1, Math.round(hp / (z * 0.22)));
-    for (let r = 0; r < rows; r++) for (let c = 0; c < b.w * 3; c++) if (!lit || hash2(b.id * 7 + c, r) > 0.25) ctx.fillRect(x + 2 + c * (w - 4) / (b.w * 3), y + h + 2 + r * (hp - 3) / rows, Math.max(1, (w - 4) / (b.w * 3) - 2), Math.max(1, (hp - 3) / rows - 2));
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + w * 0.65, y + h * 0.15, w * 0.2, h * 0.2);
-  }
-  if (t === 'favela') {
-    const cols = ['#6b5b48', '#5a6065', '#7a4a3a', '#4b6a7a', '#8c734b'];
-    for (let i = 0; i < 9; i++) { ctx.fillStyle = cols[i % 5]; ctx.fillRect(x + (i % 3) * w / 3 + 1, y + Math.floor(i / 3) * h / 3 + 1, w / 3 - 2, h / 3 - 2); }
-  }
-  if (t === 'termeletrica') {
-    for (let i = 0; i < 2; i++) {
-      const cx = x + w * (0.3 + i * 0.4), cy = y + h * 0.4, r = w * 0.17;
-      ctx.fillStyle = '#7b7f82'; ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.8, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#3a3d40'; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.65, r * 0.5, 0, 0, 7); ctx.fill();
-    }
-    ctx.fillStyle = '#9a4b3a'; ctx.fillRect(x + w * 0.82, y + h * 0.55 - hp * 0.6, w * 0.08, hp * 0.6 + h * 0.2);
-    ctx.fillStyle = '#ddd'; ctx.fillRect(x + w * 0.82, y + h * 0.55 - hp * 0.45, w * 0.08, 2);
-  }
-  if (d.smoke && t !== 'termeletrica') { ctx.fillStyle = '#3a3d40'; ctx.fillRect(x + w * 0.75, y + h * 0.1 - hp * 0.5, w * 0.12, hp * 0.5 + h * 0.2); }
-  if (t === 'altoForno') { ctx.fillStyle = '#3b302a'; ctx.beginPath(); ctx.arc(x + w * 0.35, y + h * 0.45, w * 0.22, 0, 7); ctx.fill(); if (b.eff > 0.2) { ctx.fillStyle = 'rgba(255,120,40,0.8)'; ctx.beginPath(); ctx.arc(x + w * 0.35, y + h * 0.45, w * 0.09, 0, 7); ctx.fill(); } }
-  if (t === 'prefeitura') { ctx.strokeStyle = '#ccc'; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h / 2); ctx.lineTo(x + w / 2, y + h / 2 - hp * 1.2); ctx.stroke(); ctx.fillStyle = PAL.safety; ctx.fillRect(x + w / 2, y + h / 2 - hp * 1.2, z * 0.6, z * 0.35); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x + w * 0.1, y + h * 0.1, w * 0.8, h * 0.15); }
-  if (t === 'hospital') { ctx.fillStyle = '#c0392b'; const s = z * 0.5; ctx.fillRect(x + w / 2 - s / 2, y + h / 2 - s * 1.5, s, s * 3); ctx.fillRect(x + w / 2 - s * 1.5, y + h / 2 - s / 2, s * 3, s); }
-  if (t === 'oficina' || t === 'quartel') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x + w * 0.1, y + h + hp * 0.2, w * 0.8, hp * 0.8); ctx.fillStyle = PAL.safety; for (let i = 0; i < 8; i++) if (i % 2 === 0) ctx.fillRect(x + w * 0.1 + i * w * 0.1, y + h + hp * 0.1, w * 0.1, 2); }
-  if (t === 'minaCarvao' || t === 'minaFerro') { ctx.fillStyle = '#1b1b1c'; ctx.beginPath(); ctx.ellipse(x + w * 0.4, y + h * 0.55, w * 0.3, h * 0.25, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#8c734b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w * 0.7, y + h * 0.8); ctx.lineTo(x + w * 0.8, y + h * 0.1 - hp); ctx.lineTo(x + w * 0.9, y + h * 0.8); ctx.stroke(); ctx.lineWidth = 1; }
-  if (t === 'poco') { ctx.strokeStyle = '#d99b26'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + h * 0.8); ctx.lineTo(x + w * 0.5, y + h * 0.2 - hp * 0.5); ctx.lineTo(x + w * 0.8, y + h * 0.8); ctx.stroke(); ctx.lineWidth = 1; }
-  if (t === 'refinaria' || t === 'quimico' || t === 'ft') { for (let i = 0; i < 3; i++) { ctx.fillStyle = i % 2 ? '#9aa0a4' : '#7d8286'; ctx.beginPath(); ctx.arc(x + w * (0.2 + i * 0.25), y + h * 0.55, Math.min(w, h) * 0.16, 0, 7); ctx.fill(); } ctx.fillStyle = PAL.safety; ctx.fillRect(x, y + h - 2, w, 2); }
-  if (t === 'eta') { ctx.fillStyle = '#4a6a78'; ctx.beginPath(); ctx.arc(x + w * 0.3, y + h * 0.5, w * 0.2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x + w * 0.72, y + h * 0.5, w * 0.2, 0, 7); ctx.fill(); }
-  if (t === 'torre' || t === 'sigint' || t === 'radar') { ctx.fillStyle = '#2b2e33'; ctx.fillRect(x + w * 0.25, y + h * 0.25, w * 0.5, h * 0.5); if (t === 'sigint') { ctx.strokeStyle = '#ccc'; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h / 2); ctx.lineTo(x + w / 2, y - hp); ctx.stroke(); } if (t === 'radar') { ctx.fillStyle = '#9aa0a4'; ctx.fillRect(x + w * 0.1, y + h * 0.1, w * 0.8, h * 0.25); } }
-  if (t === 'muro') { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + w / 2 - 0.5, y, 1, h); }
-  if (t === 'deposito') { ctx.fillStyle = '#4b533e'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 3 + (i % 2) * w / 2, y + 3 + Math.floor(i / 2) * h / 2, w / 2 - 5, h / 2 - 5); }
-  if (t === 'escritorio') { ctx.fillStyle = PAL.safety; ctx.fillRect(x + w * 0.2, y + h * 0.3, w * 0.25, h * 0.2); ctx.fillRect(x + w * 0.55, y + h * 0.55, w * 0.25, h * 0.2); }
-}
+
 
 // ---------- Unidades ----------
 function sideColor(u) { if (u.side === 0) return '#66734a'; return shade(FACTIONS[u.faction || 'bandos'].color, 0.85); }

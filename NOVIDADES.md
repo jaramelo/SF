@@ -1,3 +1,12 @@
+# Update 0.26 — Limpeza da revisão: estado salvo, determinismo e código morto
+
+- **`G.sortedB` saiu do save**: era uma cópia de todos os prédios gravada junto com o estado (dobrava parte do save e, ao carregar, a simulação usava essas cópias até a próxima hora). Agora é recalculado ao carregar.
+- **`_ub`** (cache da caixa urbana) das invasões também não é mais salvo.
+- **`Math.random()` removido da simulação**: o id de incidentes em `services.js` agora usa `rng()` (regra do lockstep, que já causou dessincronia no PvP antes).
+- **12 funções mortas removidas**: editor antigo (`editorHTML`/`bindEditor`), desenhos substituídos (`drawBuildingDetail`, `drawZonedDetail`, `drawTerrainCache`), helpers sem uso (`waterDistance`, `isFlooded`, `footTilesOf`, `netArr`, `canSee`, `orderAttackBuilding`, `systemsReport`). Ficaram `nodeDegree` (usada por teste) e `fT`/`fPc` (convenção usada por testes).
+- Auditoria estática final: 73/73 módulos carregados, nenhum id de UI ausente, nenhum hook quebrado, só 3 funções sem chamada (intencionais).
+- 10 cenários de exploit (200 dias) e suítes verdes: zoneamento, pops, serviços, PvP (hashes idênticos), arquitetura, censo e "por quê".
+
 # Update 0.25 — "Por quê" nos indicadores e convenção de formato
 
 - **Cada indicador do topo agora explica o número** ao passar o mouse: tesouro mostra impostos e gastos de ontem (e dívida); população mostra sem-teto, moral e ociosos; empregos mostra ociosos, quem anda de ônibus e inalcançáveis; energia mostra redes e prédios fora da rede; aquecimento mostra quantas moradias estão sem calor; comida mostra ração, distribuição do dia e famintos; satisfação lista os **dois piores fatores** (comida, calor, lazer…).

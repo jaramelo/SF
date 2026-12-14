@@ -115,16 +115,6 @@ function disasterDay() {
     if (rng() < p) { industrialAccident(b); paceMark(); break; }
   }
 }
-// distância (em tiles) até a água num retângulo, por BFS
-function waterDistance(x0, y0, x1, y1, maxD) {
-  const W = x1 - x0 + 1, H = y1 - y0 + 1, D = new Uint8Array(W * H).fill(255), q = [];
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y) && G.terrain[idx(x, y)] === T.WATER) { D[(y - y0) * W + (x - x0)] = 0; q.push((y - y0) * W + (x - x0)); }
-  for (let qi = 0; qi < q.length; qi++) {
-    const i = q[qi], d = D[i]; if (d >= maxD) continue; const x = i % W, y = (i / W) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (D[j] > d + 1) { D[j] = d + 1; q.push(j); } }
-  }
-  return { D, W, H };
-}
 function isLevee(k) { const id = G.bgrid[k]; if (!id) return false; const b = BIDX.get(id); return !!(b && b.built && B[b.type].levee); }
 function floodDisaster(force) {
   const U = urbanBox(), x0 = clamp(Math.floor(U.x0) - 70, 0, MAP_W - 1), y0 = clamp(Math.floor(U.y0) - 70, 0, MAP_H - 1), x1 = clamp(Math.ceil(U.x1) + 70, 0, MAP_W - 1), y1 = clamp(Math.ceil(U.y1) + 70, 0, MAP_H - 1);
@@ -190,7 +180,6 @@ function industrialAccident(b) {
   G.soc.morale = Math.max(0, G.soc.morale - 3);
   G.disasterLog.push({ t: G.time, kind: 'acidente', type: b.type, dead });
 }
-function isFlooded(k) { for (const f of G.floods) if (f.k === k) return true; return false; }
 
 // ---------- trânsito de carros particulares ----------
 // parcela dos operários com carro: cresce com a riqueza; sem combustível nas bombas, quase todos deixam o carro em casa

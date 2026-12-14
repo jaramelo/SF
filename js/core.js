@@ -25,7 +25,6 @@ function runSystems(phase, dt) {
     s.ms = s.ms * 0.95 + (_now() - t0) * 0.05;
   }
 }
-function systemsReport() { return SYSTEMS.map(s => `${s.name} [${s.phase}] ${s.ms.toFixed(2)} ms`).join('\n'); }
 
 // ---------------------------------------------------------------------
 // Ponte nativa (executável Tauri) e mods em tempo de execução

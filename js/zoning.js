@@ -392,30 +392,6 @@ function drawDistricts() {
   for (const d of G.districts) { const a = acc[d.id]; if (!a) continue; const [sx, sy] = w2s(a[0] / a[2] + 0.5, a[1] / a[2] + 0.5); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(d.name, sx + 1, sy + 1); ctx.fillStyle = d.color; ctx.fillText(d.name, sx, sy); }
   ctx.restore();
 }
-function drawZonedDetail(b, d, x, y, w, h, hp, night) {
-  const z = cam.z, kind = d.zkind;
-  ctx.save();
-  if (kind === 'agr') {
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(x, y + h * i / 6); ctx.lineTo(x + w, y + h * i / 6); ctx.stroke(); }
-    ctx.fillStyle = '#6e5a48'; ctx.fillRect(x + w * 0.72, y + h * 0.08, w * 0.22, h * 0.22);
-  } else if (kind === 'ind') {
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; const n = Math.max(2, b.w * 2); for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(x + w * i / n, y + h); ctx.lineTo(x + w * (i + 0.7) / n, y + 2); ctx.lineTo(x + w * (i + 1) / n, y + h); ctx.stroke(); }
-  } else {
-    // cumeeira para casas baixas; laje com caixa d'água para prédios
-    if (d.height <= 3.5) { ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); if (w >= h) { ctx.moveTo(x + 1, y + h / 2); ctx.lineTo(x + w - 1, y + h / 2); } else { ctx.moveTo(x + w / 2, y + 1); ctx.lineTo(x + w / 2, y + h - 1); } ctx.stroke(); if (b.type === 'z_barraco') { ctx.fillStyle = 'rgba(140,70,40,0.5)'; ctx.fillRect(x + w * 0.1, y + h * 0.15, w * 0.35, h * 0.3); } }
-    else { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + w * 0.65, y + h * 0.1, w * 0.2, h * 0.15); }
-    if (kind === 'com' || kind === 'mix') { const cols = ['#b5473a', '#3a6fb5', '#c9a13b']; ctx.fillStyle = cols[(b.var || 0) % 3]; ctx.fillRect(x, y + h - Math.max(2, z * 0.12), w, Math.max(2, z * 0.12)); }
-    // janelas na fachada
-    if (z >= 10 && hp > 3) {
-      const floors = Math.max(1, Math.round(d.height / 1.4)), cols = Math.max(2, b.w * 3), fh = hp / floors;
-      for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
-        const lit = night && !G.blackout && ((b.id * 7 + f * 13 + c * 3) % 5) < 3 && (b.residents || 0) > 0;
-        ctx.fillStyle = lit ? 'rgba(255,196,110,0.85)' : 'rgba(40,52,62,0.7)';
-        ctx.fillRect(x + (c + 0.3) * w / cols, y + h + f * fh + fh * 0.3, w / cols * 0.4, fh * 0.4);
-      }
-    }
-  }
-  ctx.restore();
-}
+
 
 registerSystem({ name: 'zonas', phase: 'day', order: 30, fn: zoningDay });

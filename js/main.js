@@ -21,10 +21,10 @@ function newGame(mode, rules) {
 // vários espaços de salvamento: 'principal', 'slot1'…'slot5' e 'auto0'/'auto1' (automático)
 function saveMeta() { try { return JSON.parse(localStorage.getItem('sdf_saves_meta') || '{}'); } catch (e) { return {}; } }
 function serializeGame() {
-    const raids = G.raids.map(r => Object.assign({}, r, { units: r.units.map(u => u.id) }));
+    const raids = G.raids.map(r => Object.assign({}, r, { units: r.units.map(u => u.id), _ub: null })); // caches derivados não vão ao save
     const units = G.units.map(u => Object.assign({}, u, { raid: u.raid ? G.raids.indexOf(u.raid) : -1 }));
     const data = Object.assign({}, G, {
-      saveVersion: SAVE_VERSION, raids, units, activeEvent: null, selB: null, direct: null, res: Object.assign({}, G.res),
+      saveVersion: SAVE_VERSION, raids, units, activeEvent: null, selB: null, direct: null, sortedB: null, res: Object.assign({}, G.res),
       buildings: G.buildings.map(b => { const c = Object.assign({}, b, { path: null }); if (c.store && !Object.keys(c.store).length) c.store = null; if (c.rsv && !Object.keys(c.rsv).length) c.rsv = null; if (c.inc && !Object.keys(c.inc).length) c.inc = null; return c; }),
       uiState: (typeof cam !== 'undefined' && typeof UI !== 'undefined') ? { x: cam.x, y: cam.y, z: cam.z, cat: UI.cat } : null,
       rail: packTA(G.rail), nets: { power: packTA(G.nets.power), heat: packTA(G.nets.heat), water: packTA(G.nets.water) }, terrain: packTA(G.terrain), road: packTA(G.road), bgrid: packTA(G.bgrid), explored: packTA(G.explored), visible: [], zone: packTA(G.zone), dgrid: packTA(G.dgrid), height: null, decor: null, agents: (G.agents || []).map(a => Object.assign({}, a, { path: null })), mines: packTA(G.mines), poll: G.poll ? packTA(G.poll) : null, landVal: G.landVal ? packTA(G.landVal) : null, plaza: G.plaza ? packTA(G.plaza) : null, roadWear: G.roadWear ? packTA(G.roadWear) : null, flatEdits: G.flatEdits || [], _od: null, _tPaths: null,
@@ -60,6 +60,7 @@ function loadFromString(s) {
     for (const k in RES) if (!(k in d.res)) d.res[k] = 0; // resources added by newer versions start at zero
     G.res = makeResProxy(d.res); G.trucks = G.trucks || []; G.links = G.links || []; G.lines = G.lines || []; G.buses = G.buses || [];
     for (const b of G.buildings || []) { b.store = b.store || {}; b.rsv = b.rsv || {}; b.inc = b.inc || {}; b.path = null; }
+    G.sortedB = null; // lista ordenada de prédios é cache: recalculada na próxima hora
     if (d.uiState && typeof cam !== 'undefined') { cam.x = d.uiState.x; cam.y = d.uiState.y; cam.z = d.uiState.z || cam.z; if (typeof UI !== 'undefined' && d.uiState.cat) UI.cat = d.uiState.cat; }
     for (const u of G.units) u.raid = null;
     for (const r of G.raids) {

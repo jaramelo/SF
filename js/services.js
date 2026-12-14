@@ -194,7 +194,7 @@ function gangDay() {
 function addIncident(b, n, kind) {
   if (!b || n <= 0) return;
   G.incidents = G.incidents || [];
-  const inc = { id: G.time + Math.random(), bid: b.id, n, kind, t: G.time, picked: false, sent: false };
+  const inc = { id: G.time + rng(), bid: b.id, n, kind, t: G.time, picked: false, sent: false };
   G.incidents.push(inc); SST().incidents += 1;
   return inc;
 }

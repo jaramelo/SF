@@ -473,25 +473,6 @@ function renderModal(full) {
   }
 }
 
-function editorHTML() {
-  let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { }
-  const cur = ov.porto || {};
-  const num = (id, v) => `<input id="${id}" type="number" value="${v === undefined ? 0 : v}" style="width:100px">`;
-  return `<h2>Editor de Cenários (dados)</h2><p class="small dim">Ajusta bônus de fundação e prédios extras por modo. Valores ficam neste navegador e valem no próximo jogo novo. Para distribuir, copie para <b>data/scenarios.json</b> no repositório.</p>
-  <div class="kv"><span>Modo</span><select id="edMode"><option value="porto">Portuária</option><option value="deserto">Deserto</option><option value="zero">Cidade do zero</option><option value="campanha">Campanha</option></select></div>
-  <div class="kv"><span>Bônus: moeda (₴)</span>${num('edMoney', cur.bonus && cur.bonus.money)}</div>
-  <div class="kv"><span>Bônus: comida (t)</span>${num('edFood', cur.bonus && cur.bonus.food)}</div>
-  <div class="kv"><span>Bônus: diesel (t)</span>${num('edDiesel', cur.bonus && cur.bonus.diesel)}</div>
-  <div class="kv"><span>Prédios extras (tipos, separados por vírgula)</span><input id="edExtra" value="${esc((cur.extraBuildings || []).join(', '))}" style="width:260px" placeholder="cais, armazem"></div>
-  <div class="row"><button id="edSave" class="big">Salvar ajustes</button> <button id="edReset">Limpar ajustes</button></div><div id="edMsg" class="small good"></div>`;
-}
-function bindEditor() {
-  const b = $('modalBody');
-  const load = () => { let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { } const cur = ov[$('edMode').value] || {}; $('edMoney').value = (cur.bonus && cur.bonus.money) || 0; $('edFood').value = (cur.bonus && cur.bonus.food) || 0; $('edDiesel').value = (cur.bonus && cur.bonus.diesel) || 0; $('edExtra').value = (cur.extraBuildings || []).join(', '); };
-  $('edMode').onchange = load;
-  $('edSave').onclick = () => { let ov = {}; try { ov = JSON.parse(localStorage.getItem('sdf_scen_editor') || '{}'); } catch (e) { } ov[$('edMode').value] = { bonus: { money: +$('edMoney').value || 0, food: +$('edFood').value || 0, diesel: +$('edDiesel').value || 0 }, extraBuildings: $('edExtra').value.split(',').map(s => s.trim()).filter(Boolean) }; try { localStorage.setItem('sdf_scen_editor', JSON.stringify(ov)); } catch (e) { } $('edMsg').textContent = 'Ajustes salvos — valem no próximo jogo novo neste modo.'; };
-  $('edReset').onclick = () => { try { localStorage.removeItem('sdf_scen_editor'); } catch (e) { } $('edMsg').textContent = 'Ajustes apagados.'; load(); };
-}
 let ED2 = null;
 function editor2HTML() {
   ED2 = { seed: 4242, amp: 1, dep: 1, edits: {}, buildings: [], tool: '3', bld: 'bloco' };
