@@ -1,3 +1,12 @@
+# Update 0.23.1 — revisão de ruas, transporte e carros
+
+- **Caches entre partidas corrigidos** (bug real): serviços, trânsito, mapa de cruzamentos, lista de inimigos em combate e carros visuais podiam herdar estado da cidade anterior (ou do save anterior) quando as chaves coincidiam. Agora cada cache é preso à instância da partida.
+- **Robustez**: estação/caravana sem armazenagem própria não quebra mais a transferência de carga; linha de ônibus ou trem desativada no meio do laço não interrompe as outras linhas; caravana sem facção conhecida não quebra a mensagem.
+- **Trens**: troca de carga por estação conferida (entra/sai do estoque sem duplicar), sinalização e bloqueio de via única revisados; **trem de carga** já existia e está funcionando (`test_rail`).
+- **Ônibus**: capacidade por linha é recalculada a cada hora (sem drenar para sempre), frequência varia com pico/madrugada; o "linha vazia" investigado era linha lotada.
+- **Carros visuais**: seguem os trajetos de trânsito do dia, limitados em modo leve, e não vazam entre partidas.
+- Suítes: `test_streets`, `test_rail`, `test_metropole`, `test_comando`, `test_services` e `test_pvp` (hashes idênticos) verdes; 2 cenários de 100 dias estáveis.
+
 # Update 0.23 — Setor privado revisado e modernizado
 
 Revisão completa das empresas privadas (`enterpriseDay` em `economy.js`):

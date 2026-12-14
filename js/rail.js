@@ -113,9 +113,10 @@ function trainLoad(t) { let s = 0; for (const k in t.cargo) s += t.cargo[k]; ret
 // operação numa estação de carga: desembarca o que não é embarcado ali, depois embarca a lista da estação
 function stationExchange(t, l, s) {
   const loadList = (l.load[s.id] || []);
+  const cap0 = B[s.type].storage ? B[s.type].storage.cap : 400; // estação sem armazenagem própria usa buffer padrão
   for (const k of Object.keys(t.cargo)) {
     if (loadList.includes(k) || t.cargo[k] <= 0.01) continue;
-    const space = Math.max(0, B[s.type].storage.cap - storeUsed(s));
+    const space = Math.max(0, cap0 - storeUsed(s));
     const put = Math.min(space, t.cargo[k]);
     s.store[k] = (s.store[k] || 0) + put; RESRAW[k] = (RESRAW[k] || 0) + put;
     t.cargo[k] -= put; if (t.cargo[k] < 0.01) delete t.cargo[k];
@@ -142,7 +143,7 @@ function updateTrains(dt) {
     const t = G.trains[i];
     const l = G.lines.find(x => x.id === t.line);
     if (!l) { for (const k in t.cargo) addRes(k, t.cargo[k]); G.trains.splice(i, 1); continue; }
-    if (l.stops.some(id => !bById(id))) { l.stops = l.stops.filter(id => bById(id)); l._geo = null; if (l.stops.length < 2) { G.lines = G.lines.filter(x => x !== l); log(`${l.name} desativada: estações destruídas.`, 'bad'); return; } t.seg = 0; t.path = null; }
+    if (l.stops.some(id => !bById(id))) { l.stops = l.stops.filter(id => bById(id)); l._geo = null; if (l.stops.length < 2) { G.lines = G.lines.filter(x => x !== l); log(`${l.name} desativada: estações destruídas.`, 'bad'); continue; } t.seg = 0; t.path = null; }
     const g = lineGeom(l);
     t.stalled = l.kind === 'metro' ? !g.ok : (noDiesel || !g.ok); // metro trains are electric
     if (t.stalled) continue;
@@ -217,10 +218,10 @@ function caravansHour() {
     const post = bById(c.post);
     // caravana interceptada se inimigos rondam a alfândega
     if (post && G.units.some(u => u.alive && u.side === 1 && dist(u.x, u.y, bcx(post), bcy(post)) < 10) && rng() < 0.5) {
-      log(`Caravana de ${FACTIONS[c.fid].short} saqueada na estrada: perdemos ${c.q} de ${RES[c.k].name}.`, 'bad'); continue;
+      log(`Caravana de ${(FACTIONS[c.fid] || {}).short || 'comerciantes'} saqueada na estrada: perdemos ${c.q} de ${RES[c.k].name}.`, 'bad'); continue;
     }
     if (post) {
-      const put = Math.min(c.q, Math.max(0, B[post.type].storage.cap - storeUsed(post)));
+      const put = Math.min(c.q, Math.max(0, (B[post.type].storage ? B[post.type].storage.cap : 400) - storeUsed(post)));
       post.store[c.k] = (post.store[c.k] || 0) + put; RESRAW[c.k] = (RESRAW[c.k] || 0) + put;
       if (c.q - put > 0.01) addRes(c.k, c.q - put);
     } else addRes(c.k, c.q);

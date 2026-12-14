@@ -79,6 +79,7 @@ function parallelGeom(s, wx, wy) {
 const CARS = [];
 const CAR_COL = ['#c9c2b0', '#7a2e2a', '#3d5a6c', '#d8d0a8', '#4b5d3a', '#8a8a8a', '#2e3b55', '#a47a3a'];
 function updateCars(dt) {
+  if (CARS._g !== G) { CARS.length = 0; CARS._g = G; } // partida nova: carros da cidade anterior não vazam
   const paths = G._tPaths || [];
   const target = paths.length ? Math.min(G._lightMode ? 180 : 700, Math.round((G.trafficStat ? G.trafficStat.trips : 0) * 0.3)) : 0;
   while (CARS.length < target && paths.length) {

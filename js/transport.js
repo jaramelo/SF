@@ -164,7 +164,7 @@ function updateBuses(dt) {
     const l = G.lines.find(x => x.id === bus.line);
     const gar = bById(bus.garage);
     if (!l || !gar) { G.buses.splice(i, 1); continue; }
-    if (l.stops.some(id => !bById(id))) { l.stops = l.stops.filter(id => bById(id)); l._geo = null; if (l.stops.length < 2) { deleteLine(l.id); log(`${l.name} desativada: pontos destruídos.`, 'bad'); return; } bus.seg = 0; bus.path = null; }
+    if (l.stops.some(id => !bById(id))) { l.stops = l.stops.filter(id => bById(id)); l._geo = null; if (l.stops.length < 2) { deleteLine(l.id); log(`${l.name} desativada: pontos destruídos.`, 'bad'); continue; } bus.seg = 0; bus.path = null; }
     const g = lineGeom(l);
     const staffOk = gar.built && gar.staff > 0.2;
     bus.stalled = noDiesel || !g.ok || !staffOk;

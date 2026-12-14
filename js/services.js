@@ -14,12 +14,15 @@ const SVC_PRED = {
   leisure: d => !!d.leisure, shop: d => !!d.shop, faith: d => !!d.faith, social: d => !!(d.soup || d.shelter),
   civil: d => !!d.civil, repair: d => !!d.repair,
 };
-const REACH = {}; let svcSigCache = -1;
+const REACH = {}; let svcSigCache = -1, svcG = null;
 
 function svcSig() { let s = (G.roadVer || 0) * 1e7 + G.nextId; for (const b of G.buildings) if (b.built) s += b.id * 3; return s; }
 const SVC_LIST = {};
 function svcList(kind) { let L = SVC_LIST[kind]; if (!L || L.key !== svcSigCache || L.g !== G) L = SVC_LIST[kind] = { key: svcSigCache, g: G, list: G.buildings.filter(s => s.built && SVC_PRED[kind](B[s.type])) }; return L.list; }
-function svcRefresh() { const s = svcSig(); if (s !== svcSigCache) { svcSigCache = s; for (const k in REACH) REACH[k].key = -1; } }
+function svcRefresh() {
+  if (svcG !== G) { svcG = G; svcSigCache = -1; for (const k in REACH) REACH[k].key = -1; } // partida nova: caches não vazam
+  const s = svcSig(); if (s !== svcSigCache) { svcSigCache = s; for (const k in REACH) REACH[k].key = -1; }
+}
 function reachField(kind) {
   let F = REACH[kind];
   if (F && F.key === svcSigCache) return F;

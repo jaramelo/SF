@@ -10,10 +10,10 @@
 // =====================================================================
 
 // ---------- 29: cruzamentos ----------
-let XING = null, XING_VER = -1;
+let XING = null, XING_VER = -1, XING_G = null;
 function xingMap() {
-  if (XING && XING_VER === (G.roadVer || 0) && XING.length === MAP_W * MAP_H) return XING;
-  XING = new Uint8Array(MAP_W * MAP_H); XING_VER = G.roadVer || 0;
+  if (XING && XING_G === G && XING_VER === (G.roadVer || 0) && XING.length === MAP_W * MAP_H) return XING;
+  XING = new Uint8Array(MAP_W * MAP_H); XING_VER = G.roadVer || 0; XING_G = G;
   if (!G.streets) return XING;
   const deg = new Map();
   for (const s of G.streets.segs) { if (s.tunnel) continue; deg.set(s.a, (deg.get(s.a) || 0) + 1); deg.set(s.b, (deg.get(s.b) || 0) + 1); }

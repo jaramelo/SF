@@ -23,6 +23,7 @@ function ensureMetro() {
   if (G.autoNets === undefined) G.autoNets = { power: true, water: true }; // 0.10: energia+água acompanham ruas novas por padrão (saves antigos mantêm o que tinham)
   G.disasterLog = G.disasterLog || [];
   if (!TRAF || TRAF.length !== MAP_W * MAP_H) TRAF = new Float32Array(MAP_W * MAP_H);
+  if (ensureMetro._g !== G) { ensureMetro._g = G; TRAF.fill(0); } // partida nova: trânsito antigo não vaza
 }
 function pcell(x, y) { return clamp(Math.floor(y / PC), 0, PH - 1) * PW + clamp(Math.floor(x / PC), 0, PW - 1); }
 function pollAt(x, y) { return G.poll ? G.poll[pcell(x, y)] : 0; }
