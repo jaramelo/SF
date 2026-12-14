@@ -404,7 +404,7 @@ function falloutDay() {
   for (let i = G.fallout.length - 1; i >= 0; i--) {
     const f = G.fallout[i];
     if (G.time > f.until) { G.fallout.splice(i, 1); continue; }
-    f.x += f.wx; f.y += f.wy; // plume drifts with the prevailing wind
+    f.x = clamp(f.x + f.wx, -f.r, MAP_W + f.r); f.y = clamp(f.y + f.wy, -f.r, MAP_H + f.r); // pluma deriva com o vento, presa ao mapa
     for (const u of G.units) if (u.alive && u.kind === 'inf' && dist(u.x, u.y, f.x, f.y) < f.r) { const bb = inBuilding(u); if (!(bb && B[bb.type].bunker)) infCasualties(u, Math.max(1, Math.round(u.men * 0.02)), null); }
     for (const b of G.buildings) if (b.built && dist(bcx(b), bcy(b), f.x, f.y) < f.r && B[b.type].housing) b.sat = Math.max(0, (b.sat || 50) - 5);
   }

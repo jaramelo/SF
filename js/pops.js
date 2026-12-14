@@ -62,9 +62,11 @@ function popsDayDetail() {
       log(`Moradores deixam o ${(G.districts.find(d => d.id === +id) || {}).name || 'distrito'} em busca de bairros melhores (${Math.round(G.districtPopD[id])}).`, 'event');
     }
   }
-  // marca os prédios famintos (o desgaste fica no popsHour)
+  // marca os prédios famintos (o desgaste fica no popsHour) e propaga o calor desligado do distrito a prédios novos
   for (const b of G.buildings) {
-    if (!b.built || !B[b.type].housing) continue;
+    if (!b.built) continue;
+    if (G.dgrid && G.heatOffDistricts) { const h = G.heatOffDistricts[districtOf(b)]; if (h !== undefined) b.heatOff = !!h; }
+    if (!B[b.type].housing) continue;
     const nd = G.dgrid ? (G.districtNeeds || {})[districtOf(b)] : null;
     b.starved = !!(nd && nd.starving);
   }

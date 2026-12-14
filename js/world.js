@@ -467,6 +467,7 @@ function totalPop() { return G.pop.commoners + G.pop.engineers + (G.pop.scientis
 // Imigração mista (0.13): quem chega depende das vagas e da riqueza — elite com capital, técnicos, resto operários.
 function addImmigrants(n) {
   const P = G.pop; if (n <= 0) return;
+  if (G.mode === 'pvp') n = Math.min(n, Math.max(0, 50000 - totalPop())); // teto do PvP vale para toda entrada (ondas inclusive)
   const hasMansao = G.buildings.some(b => b.built && b.type === 'mansao');
   let eliteN = 0;
   if (hasMansao || (G.satAvg || 50) > 68) eliteN = Math.floor(n * (0.03 + (typeof wealth === 'function' ? wealth() : 0.3) * 0.07));
@@ -1281,11 +1282,15 @@ function checkEvents() {
     if (e.check()) { G.evCd[e.id] = G.time + e.cd; if (typeof eventPacingMark === 'function') eventPacingMark(); showEvent(e.make()); return; }
   }
 }
-function showEvent(ev) { G.activeEvent = ev; if (typeof uiShowEvent === 'function') uiShowEvent(ev); }
+function showEvent(ev) {
+  if (G.activeEvent) { (G.evQueue = G.evQueue || []).push(ev); return; } // nunca perde a escolha pendente
+  G.activeEvent = ev; if (typeof uiShowEvent === 'function') uiShowEvent(ev);
+}
 function resolveEvent(i) {
   const ev = G.activeEvent; if (!ev) return;
   G.activeEvent = null;
   try { ev.options[i].fx(); } catch (e) { console.error(e); }
+  if (G.evQueue && G.evQueue.length) showEvent(G.evQueue.shift()); // eventos encadeados/sobrepostos aparecem em seguida
   for (const k in G.res) if (k !== 'money') G.res[k] = Math.max(0, G.res[k]);
   G.pop.commoners = Math.max(0, Math.floor(G.pop.commoners));
 }

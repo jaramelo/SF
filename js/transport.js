@@ -73,7 +73,7 @@ function commuteAllocate(m) {
 
   let eng = G.pop.engineers;
   const L = { total, used: 0, eng, engUsed: 0, walk: 0, bus: 0, unreach: 0 };
-  for (const b of G.sortedB) {
+  for (const b of (G.sortedB || G.buildings)) { // chamada direta antes do refreshCaches não quebra
     const d = B[b.type];
     b.walkers = 0; b.riders = 0; b.unreach = false;
     if (!b.built || b.priority === 0) { b.staff = 0; b.engStaff = d.eng ? 0 : 1; continue; }

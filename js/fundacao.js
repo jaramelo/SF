@@ -144,7 +144,9 @@ function cargoDay() {
     const src = bById(r.from), dst = bById(r.to);
     if (!src || !dst) { G.cargoRoutes.splice(i, 1); continue; }
     const have = src.store[r.res] || 0;
-    const amt = Math.min(r.amount || 10, have, 12);
+    const dstCap = (typeof isStorage === 'function' && isStorage(dst) && B[dst.type].storage) ? B[dst.type].storage.cap : Infinity;
+    const space = Math.max(0, dstCap - storeUsed(dst));
+    const amt = Math.min(r.amount || 10, have, space, 12); // nunca estoura o armazém de destino
     if (amt > 0 && G.res.diesel >= amt * 0.1) { src.store[r.res] -= amt; dst.store[r.res] = (dst.store[r.res] || 0) + amt; G.res.diesel -= amt * 0.1; }
   }
 }

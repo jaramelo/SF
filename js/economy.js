@@ -114,7 +114,8 @@ function enterpriseDay() {
         b.auctionAt = G.time + 30; b.down = 0; b.up = Math.max(0, (b.up || 0) - 2);
         let val = 0; for (const k in (d.cost || {})) val += d.cost[k] * ((RES[k] && RES[k].price) || 1);
         const gain = Math.max(0, Math.round(val * 0.4 + Math.max(0, b.cash || 0)));
-        G.res.money += gain; b.cash = 30; b.condition = Math.max(20, (b.condition || 100) - 15);
+        if (!b.firmSoldOnce) { G.res.money += gain; b.firmSoldOnce = true; b.auctionGain = (b.auctionGain || 0) + gain; } // só a 1ª venda rende ao Estado; as seguintes são entre donos
+        b.cash = 30; b.condition = Math.max(20, (b.condition || 100) - 15);
         const old = b.firmOwner;
         const nt = FIRM_TYPES[(rng() * FIRM_TYPES.length) | 0];
         b.firmType = nt.id; b.firmOwner = nt.nome + ' de ' + FIRM_BUYERS[(rng() * FIRM_BUYERS.length) | 0];

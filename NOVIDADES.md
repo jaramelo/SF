@@ -1,3 +1,17 @@
+# Update 0.23.3 — 20 cenários de exploit: 6 bugs reais corrigidos
+
+Bateria de 20 cenários desenhados para vazar valor, duplicar estado ou quebrar fronteiras (`_tests/run50q.js`, 200 dias). Achou e corrigiu:
+
+- **Imigração no PvP sem teto**: ondas de imigração ignoravam o limite de 50 mil por lado (agora toda entrada respeita o teto).
+- **`commuteAllocate` quebrava** se chamada antes do `refreshCaches` (`G.sortedB` indefinido) — agora usa a lista de prédios como reserva.
+- **Eventos sobrepostos perdiam a escolha**: um evento ativo podia ser sobrescrito por outro sistema (hegemonia, escândalo, eleição…). Agora `showEvent` enfileira e a fila aparece em seguida ao resolver o atual.
+- **Calor desligado por distrito** não valia para prédios construídos depois (agora o desligamento é propagado todo dia).
+- **Rotas fixas de carga estouravam o armazém de destino** (armazenagem infinita) — limitado à capacidade.
+- **Fallout estratégico permanece para sempre derivando para fora do mapa** (3000 dias → x=6256) — a pluma agora fica presa aos limites do mapa.
+- **Leilão pagava o Estado a cada vez**: o mesmo lote vendido 10 vezes rendia 10× ao Tesouro. Agora só a primeira venda rende ao Estado; as seguintes são transações privadas entre donos.
+
+Resultado: **20/20 PASSO** após as correções; suítes afetadas verdes (zoning, metrópole, serviços, pops, política, poder, PvP com hashes idênticos, ferrovia, gestão, economia 2 e ruas).
+
 # Update 0.23.2 — 10 cenários exóticos e correções de sinal no tesouro
 
 - **10 cenários exóticos** rodados para capturar situações anormais (logs em `_tests/logs/61`): população zero, 10 milhões de habitantes, tesouro de −1 bilhão, 1 bilhão de cada recurso, cidade sem nenhum prédio, guerra com 252 unidades, clima alternando −60/+60 °C, 10 detonações nucleares seguidas, todas as leis no extremo e zona pintada no mapa inteiro sem rede elétrica. Resultado: **10/10 estáveis, zero erros de simulação, nenhum valor não-finito**.
