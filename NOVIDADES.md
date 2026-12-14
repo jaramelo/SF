@@ -1,3 +1,11 @@
+# Update 0.22 — HUD, mapa do mundo, abas e tutorial
+
+- **HUD**: botão 🌍 no topo com o **título de warlord e locais controlados** ao vivo (clique abre o mapa regional); o mapa do mundo ganhou resumo no painel (locais, facções vivas, seu título, vassalos, guerras em curso).
+- **Mapa do mundo mais bonito**: territórios com aura e contorno na cor do dono, **bússola** com "terras além" nos quatro lados e **legenda** das facções + você no rodapé do mapa regional; caravanas com dono e carga.
+- **Abas caprichadas** (só acabamento, mesmos ícones): barra lateral com separadores entre grupos, hover/active suaves; categorias de construção com sublinhado dourado na ativa; botões de aba dos modais em pílula com destaque do ativo.
+- **Tutorial atualizado** para a versão atual (10 passos): rua em lotes, energia, **mercado**, comida, moradia, zona pintada, casas que nascem sozinhas, defesa, comércio e pesquisa (fases econômicas). Painel com **barra de progresso** e contador de passos; pula a qualquer hora e refaz pela Ajuda.
+- Sem mudanças de simulação: só HUD/UI/tutorial (validação por carga + montagem de HTML; nenhum cenário rodado, a pedido).
+
 # Update 0.21 — Guerra total na cidade e no mapa, transporte completo e externo vivo
 
 Últimos itens das entrevistas (guerra, transporte, mapa externo) e fechamento das pendências conhecidas:

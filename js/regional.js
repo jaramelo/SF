@@ -453,7 +453,11 @@ function returnExpedition(e) {
 // ---------- Interface do mapa regional ----------
 function regionHTML() {
   const R = G.region, sel = R.sel;
-  let side = '';
+  const live = FAC_IDS.filter(f => !R.fac[f].collapsed);
+  let side = `<div class="kv"><span>Mundo</span><b>${Object.keys(R.nodes).length} locais · ${live.length} facções vivas</b></div>
+    <div class="kv"><span>Seu título</span><b>${esc(R.warlordTitle || 'Warlord')} · ${playerNodes().length} locais</b></div>
+    <div class="kv"><span>Vassalos</span><b>${FAC_IDS.filter(f => R.diplo[f].vassal).map(f => FACTIONS[f].short).join(', ') || 'nenhum'}</b></div>
+    <div class="kv"><span>Guerras</span><b>${FAC_IDS.filter(f => R.diplo[f].war).map(f => FACTIONS[f].short).join(', ') || 'nenhuma'}</b></div><hr>`;
   if (sel) {
     const s = RN()[sel], n = R.nodes[sel];
     const known = n.owner === 'player' || G.time < n.reconUntil;
@@ -490,7 +494,13 @@ function drawRegion() {
   const g = c.getContext('2d'), R = G.region;
   g.fillStyle = '#1a1f1b'; g.fillRect(0, 0, c.width, c.height);
   g.strokeStyle = 'rgba(120,140,120,0.08)'; for (let x = 0; x < c.width; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); } for (let y = 0; y < c.height; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
-  for (const [id, s] of Object.entries(RN())) { const o = R.nodes[id].owner; if (o) { g.globalAlpha = 0.07; g.fillStyle = o === 'player' ? '#d99b26' : FACTIONS[o].color; g.beginPath(); g.arc(s.x, s.y, 95, 0, 7); g.fill(); g.globalAlpha = 1; } }
+  for (const [id, s] of Object.entries(RN())) {
+    const o = R.nodes[id].owner; if (!o) continue;
+    const col = o === 'player' ? '#d99b26' : FACTIONS[o].color;
+    g.globalAlpha = 0.09; g.fillStyle = col; g.beginPath(); g.arc(s.x, s.y, 95, 0, 7); g.fill();
+    g.globalAlpha = 0.38; g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+    g.globalAlpha = 1;
+  }
   for (const [a, b, t] of DATA.regional.edges) {
     const A = RN()[a], Bn = RN()[b];
     g.strokeStyle = t === 'ferrovia' ? '#9aa0a4' : t === 'rio' ? '#4f7aa0' : '#6b5a44'; g.lineWidth = t === 'ferrovia' ? 2 : 3;
@@ -531,6 +541,24 @@ function drawRegion() {
     g.fillStyle = '#d99b26'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 8, y + 6); g.lineTo(x - 8, y + 6); g.fill(); g.strokeStyle = '#111'; g.stroke();
     g.fillStyle = '#ffd27a'; g.font = 'bold 11px sans-serif'; g.textAlign = 'left';
     g.fillText(`${e.units.length}u ⚔${Math.round(e.str)}`, x + 10, y - 6);
+  }
+  // bússola e "terras além": o mundo continua para os quatro lados
+  g.textAlign = 'center'; g.font = 'bold 13px sans-serif'; g.fillStyle = 'rgba(232,232,224,0.75)';
+  g.fillText('N', c.width / 2, 16); g.fillText('S', c.width / 2, c.height - 20); g.fillText('W', 12, c.height / 2); g.fillText('E', c.width - 12, c.height / 2);
+  g.font = '10px sans-serif'; g.fillStyle = 'rgba(232,232,224,0.45)';
+  g.fillText('terras além', c.width / 2, 30); g.fillText('terras além', c.width / 2, c.height - 34); g.fillText('terras além', 40, c.height / 2 + 12); g.fillText('terras além', c.width - 40, c.height / 2 + 12);
+  // legenda das facções + você
+  {
+    const items = FAC_IDS.map(f => [FACTIONS[f].short, FACTIONS[f].color]).concat([['Você', '#d99b26']]);
+    g.font = '11px sans-serif'; g.textAlign = 'left';
+    let lx = 14, ly = c.height - 12;
+    for (const [nm, col] of items) {
+      const wdt = 22 + g.measureText(nm).width;
+      if (lx + wdt > c.width - 14) { lx = 14; ly -= 14; }
+      g.fillStyle = col; g.fillRect(lx, ly - 8, 9, 9);
+      g.fillStyle = '#cfd6dc'; g.fillText(nm, lx + 12, ly);
+      lx += wdt;
+    }
   }
   document.querySelectorAll('.leaderCv').forEach(cv => { // procedural leader portrait: faction colour bust, seeded variation
     const f = cv.dataset.f, g = cv.getContext('2d'), seed = f.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);

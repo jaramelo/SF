@@ -3,6 +3,21 @@
 // APRESENTAÇÃO (0.21) — interface: modo foto (F2) e som ambiente por zona.
 // Só desenho/evento; não consome rng da simulação.
 // =====================================================================
+// HUD: etiqueta do mundo (título de warlord + locais controlados), clicável para o mapa regional
+(function hookWorldTag() {
+  window.addEventListener('load', () => {
+    const el = $('worldTag'), btn = $('btnWorld');
+    if (btn) btn.onclick = () => { if (typeof openModal === 'function') openModal('region'); };
+    if (!el) return;
+    setInterval(() => {
+      try {
+        if (typeof G === 'undefined' || !G || !G.region) return;
+        el.textContent = (G.region.warlordTitle || 'Warlord') + ' · ' + (typeof playerNodes === 'function' ? playerNodes().length : 0) + ' locais';
+      } catch (e) { /* etiqueta nunca quebra */ }
+    }, 1200);
+  });
+})();
+
 (function hookPhotoMode() {
   let on = false, hint = null;
   function toggle() {
