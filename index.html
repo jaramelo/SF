@@ -235,6 +235,55 @@
   @media (max-height:860px) { #rail { width:46px; } #rail .rg { font-size:0; height:1px; margin:3px 2px; background:#3a4046; } #rail button { font-size:0; padding:5px 2px; } #rail button i { font-size:17px; } #rail button::after { font-size:8px; } #log { max-height:170px; } #alertBar { left:62px; } }
   @media (max-width:1180px) { #buildbar { left:266px; } #log { width:250px; } }
 
+  /* ===== responsivo: a tela inteira cabe em qualquer navegador ===== */
+  #title { flex:0 0 auto; }
+  #stats { min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+  #res { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+  #rail { max-height:calc(100% - var(--hudH) - var(--resH) - 16px); overflow-y:auto; overflow-x:hidden; }
+  @media (max-width:1100px) {
+    #title { display:none; }
+    #date { min-width:0; font-size:11px; }
+    #clock { padding:0 6px; gap:4px; }
+    #controls button { min-width:26px; padding:3px 4px; }
+    #btnWorld { min-width:0 !important; } #btnWorld b { display:none; }
+    .pill { min-width:0; padding:4px 6px 6px 5px; }
+    .pill .pv small { display:none; }
+    #side { width:260px; }
+    #modalBox.region { width:96vw; }
+    .region { grid-template-columns:minmax(0, 1fr); }
+    #regionCv { max-width:100%; }
+    #soundPop { right:10px; max-width:calc(100vw - 20px); }
+  }
+  @media (max-width:900px) {
+    #buildbar, #cmdbar { left:266px; right:190px; }
+    #log { width:240px; }
+    #mini { width:170px; height:170px; }
+    #overlayBtns { bottom:184px; width:170px; }
+  }
+  @media (max-width:760px) {
+    #clock #date { display:none; }
+    #rail { width:46px; }
+    #rail .rg { font-size:0; height:1px; margin:3px 2px; background:#3a4046; }
+    #rail button { font-size:0; padding:5px 2px; } #rail button i { font-size:17px; }
+    #buildbar, #cmdbar { left:62px; right:8px; }
+    #mini, #overlayBtns { display:none; }
+    #side { width:220px; } #log { width:200px; }
+    .shop { grid-template-columns:1fr; }
+    #modalBox { width:96vw !important; padding:10px; }
+  }
+  @media (max-height:760px) {
+    #log { max-height:140px; }
+    #mini { width:180px; height:180px; }
+    #overlayBtns { bottom:194px; width:180px; }
+    #side { max-height:calc(100% - var(--hudH) - var(--resH) - 290px); }
+    #buildList { max-height:min(220px, 34vh); }
+  }
+  @media (max-height:620px) {
+    #log { display:none; }
+    #mini { width:140px; height:140px; }
+    #overlayBtns { bottom:152px; width:140px; }
+  }
+
   /* ===== 0.3 Clareza: alertas, dicas, painel ===== */
   #alertBar { position:fixed; top:calc(var(--hudH) + var(--resH) + 8px); left:92px; z-index:5; display:flex; flex-direction:column; gap:3px; max-width:230px; }
   .ach { display:flex; align-items:center; gap:6px; padding:3px 8px 3px 5px; background:var(--glass); border:1px solid #3a4046; border-left:3px solid #8a9399; border-radius:3px; font-size:11.5px; cursor:pointer; box-shadow:0 1px 6px rgba(0,0,0,0.5); }

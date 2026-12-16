@@ -1,3 +1,11 @@
+# Update 0.27 — HUD responsiva: cabe inteira em qualquer navegador
+
+- **Topo com rolagem**: os indicadores e a barra de recursos nunca mais são cortados (rolam horizontalmente); em telas estreitas o título some, a data encurta, o selo do mundo vira só o ícone 🌍 e os botões de velocidade encolhem.
+- **Trilho de menus** com altura máxima e rolagem própria (não estoura para baixo da tela).
+- **Painéis adaptáveis**: em janelas baixas (≤760 px) o log, o minimapa, as camadas e o painel lateral encolhem; abaixo de 620 px o log some. Abaixo de 900 px a barra de obras recua para não cobrir o minimapa; abaixo de 760 px o minimapa some e o trilho vira só ícones.
+- **Modais**: o mapa regional vira uma coluna em telas menores, a oficina idem, e qualquer modal fica em 96vw com rolagem.
+- Verificado no navegador embutido a 1000×700 medindo cada elemento da HUD contra a janela: **nenhum elemento cortado** (topo, barra de recursos, trilho, barra de obras, painel, log, minimapa, camadas, alertas).
+
 # Update 0.26 — Limpeza da revisão: estado salvo, determinismo e código morto
 
 - **`G.sortedB` saiu do save**: era uma cópia de todos os prédios gravada junto com o estado (dobrava parte do save e, ao carregar, a simulação usava essas cópias até a próxima hora). Agora é recalculado ao carregar.
