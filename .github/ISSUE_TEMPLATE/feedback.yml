@@ -1,0 +1,36 @@
+name: Feedback ou ideia
+description: Sugestão, equilíbrio, opinião ou elogio sobre o jogo.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Ideia / mecânica nova
+        - Equilíbrio
+        - Interface / usabilidade
+        - Áudio / visual
+        - Tutorial / clareza
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: texto
+    attributes:
+      label: Seu feedback
+      description: Conte o que incomodou, o que faltou ou o que funcionou bem.
+      placeholder: "A parte de..."
+    validations:
+      required: true
+  - type: textarea
+    id: sugestao
+    attributes:
+      label: Sugestão (opcional)
+      description: Como você resolveria ou melhoraria?
+  - type: input
+    id: contato
+    attributes:
+      label: Contato (opcional)
+      placeholder: "e-mail ou Discord"

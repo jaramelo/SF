@@ -1,0 +1,41 @@
+name: Relatar bug
+description: Algo quebrou, travou ou se comportou estranho no jogo.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pelo relato. O jeito mais rápido: abra o jogo, aperte **F8**, preencha e clique em **Copiar relatório** (ou **Abrir issue no GitHub**) e cole aqui.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      description: Aparece no relatório do F8 (ex.: 0.29).
+      placeholder: "0.29"
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+      description: Inclua o contexto técnico gerado pelo jogo (F8 → Copiar relatório).
+      placeholder: "Ao tentar construir uma rua..."
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para repetir
+      placeholder: |
+        1. Abrir o modo Cidade do zero
+        2. Escolher a ferramenta de traço livre
+        3. ...
+  - type: input
+    id: tela
+    attributes:
+      label: Tamanho da janela / navegador
+      placeholder: "1366x768, Chrome"
+  - type: markdown
+    attributes:
+      value: "Se houver salvo, você pode arrastar o arquivo do save (Galeria de cidades → Exportar) aqui."

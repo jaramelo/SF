@@ -1,43 +1,60 @@
 # Soberania de Ferro — A Era das Cidades-Estado
 
-City-builder pós-colapso + RTS tático + oficina de blindados, em português, single-player.
+City-builder pós-colapso + RTS tático + oficina de blindados, em português.
+Governe uma Cidade-Estado de ferro depois do colapso das três superpotências:
+construa, alimente, pesquise, entrincheire-se e defenda o Palácio.
 
-## Jogar pelo navegador (link)
+## Jogar agora
 
-Com o GitHub Pages ativo neste repositório, o jogo abre direto pelo link publicado, sem instalar nada:
+**https://jaramelo.github.io/SF/** — abre direto no navegador, sem instalar nada (saves no `localStorage`).
 
-```
-https://<usuario>.github.io/<repositorio>/
-```
+- **Modos**: Campanha (O Inverno de Karaganda), Cidade do zero, Portuária, Deserto e PvP (duas cidades no mesmo mapa).
+- **No ar desde**: 20+ atualizações documentadas em `NOVIDADES.md` (combate, nuclear, warlordismo, economia, pops, HUD).
+- **Desktop**: `release/SoberaniaDeFerro/SoberaniaDeFerro.exe` (Windows, Tauri) ou gerado com `node tools/build-desktop.js`.
 
-É a mesma build web do repositório (`index.html` + `js/`). Saves ficam no `localStorage` do navegador.
+## Relatar bug ou mandar feedback
 
-### Rodar localmente sem servidor de produção
+- **Dentro do jogo**: tecla **F8** (ou o botão 🐞 no topo / no menu inicial) → copiar, baixar `.txt` ou abrir uma issue já preenchida.
+- **GitHub Issues**: https://github.com/jaramelo/SF/issues (templates de Bug e Feedback).
+- O relatório automático inclui versão, modo, dia, seed, população, tesouro e os últimos 20 eventos.
+
+## Controles rápidos
+
+- Mouse: construir, selecionar e comandar; **Ctrl** livre, **Shift** fila de destinos, **Alt** patrulha, clique direito move/ataca, **H** parar, **Q** recuar.
+- **1–5** velocidades (8x/16x) · **Espaço** pausa · **F1** ajuda · **F3** HUD compacta · **F8** relato.
+- Menus: **I** Painel · **E** Orçamento · **Y** Moradores · **L** Serviços · **P** Sociologia · **G** Governo · **K** Gabinete · **U** Pesquisa · **O** Oficina · **T** Comércio · **M** Militar · **R** Região.
+
+## Rodar localmente
 
 ```powershell
 python -m http.server 8791 --bind 127.0.0.1
 # abrir http://127.0.0.1:8791/
 ```
 
-### Arquivo HTML único (opcional)
+## Builds
 
 ```powershell
-node tools/build-single.js   # gera single/index.html com tudo embutido
+node tools/build-data.js       # recompila data/*.json em js/data.bundle.js
+node tools/build-single.js     # arquivo único single/index.html
+node tools/build-desktop.js    # exe Tauri em release/SoberaniaDeFerro/
 ```
 
-## Build desktop (Windows)
+## Testes
 
 ```powershell
-node tools/build-data.js      # recompila os dados (após editar data/*.json)
-node tools/build-desktop.js   # executável Tauri em release/SoberaniaDeFerro/
-node tools/build-desktop.js --dev   # cópia web atualizada em release/Dev/, sem cargo
+cd ..\_tests
+node test_zoning.js ..\soberania-de-ferro
+node test_pvp.js
+node fuzz_all.js 120 2
 ```
 
 ## Estrutura
 
-- `data/*.json` — conteúdo do jogo (prédios, armas, facções, pesquisa...).
+- `data/*.json` — conteúdo do jogo (prédios, armas, facções, pesquisa, leis...).
 - `js/` — simulação, render WebGL2, interface e sistemas.
 - `mods/` — mods JSON mesclados na compilação dos dados.
-- `tools/` — builds de dados, desktop e arquivo único.
+- `tools/` — build e servidor de relay multiplayer.
 
-Documentação completa do projeto: `CONTEXTO_IA.md` e `ARQUITETURA.md`.
+## Documentação
+
+`NOVIDADES.md` (histórico de versões) · `CONTEXTO_IA.md` (arquitetura completa) · `ARQUITETURA.md` · `MULTIPLAYER.md` · `PUBLICAR.md` (como publicar no itch.io/GameJolt).

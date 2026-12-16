@@ -1,3 +1,11 @@
+# Update 0.29 — Página de divulgação e canal de feedback
+
+- **Relato de bug/feedback dentro do jogo** (F8, botão 🐞 no topo e no menu inicial, ou Ajuda): tipo, título, descrição, contato opcional e **contexto técnico automático** (versão, modo, dia, seed, população, tesouro, regime, prédios, unidades, tela e os últimos 20 eventos). Dá para **copiar**, **baixar .txt**, **guardar no dispositivo** ou **abrir uma issue do GitHub já preenchida**.
+- **README reescrito**: link jogável, controles, canal de feedback, builds e testes.
+- **PUBLICAR.md**: página pronta para colar no **itch.io** e no **GameJolt** (título, resumo, descrição longa, tags, uploads HTML5/exe, capa e divulgação).
+- **Templates de issue** no repositório (Bug e Feedback).
+- `test_relato.js` verde; validado no navegador embutido (modal, campos, salvar, F8, topo sem corte e sem erros no console).
+
 # Update 0.28 — HUD: comércio descobrível, avisos suaves e abas recolhíveis
 
 - **Comprar no exterior ficou óbvio**: clicar em qualquer recurso da faixa de estoques abre o Comércio já focado nele (banner "Procurando: X", facções que vendem o recurso aparecem primeiro e os botões do recurso ficam destacados). O tooltip diz "sem estoque: clique para comprar no exterior".
