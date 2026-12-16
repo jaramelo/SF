@@ -1,3 +1,10 @@
+# Update 0.32.1 — Auditoria com 4 bots em paralelo
+
+- **4 bots jogaram em paralelo por 240 dias** (pop/Povoado, status/Povoado, domínio/Povoado e pop/Campanha), cada um gravando **log completo de tudo que faz**: ruas (e falhas), prédios, minas, compras/vendas com valor em ₴, recrutamentos, ônibus, caminhões, foco militar, expedições, leis, orçamento, escolhas de evento, anomalias e erros (arquivos em `_tests/logs/bots/`).
+- **Nenhuma exceção, NaN/Infinito ou duplicação** apareceu nos logs. As anomalias registradas eram esperadas: exército acima do teto quando a população despenca (o teto cai com ela) e tesouro negativo durante crises.
+- **Bug real encontrado e corrigido**: a importação automática de recursos comprava todo dia sem olhar o caixa e levava o Estado à falência em silêncio (−205₴/dia). Agora só importa com pelo menos 100₴ em caixa.
+- `test_economy`: duas asserções sensíveis a tempo/sorteio foram tornadas robustas (o abrigo antiaéreo é detectado durante o alerta; a onda de refugiados aceita tamanho menor) e a suíte voltou a passar.
+
 # Update 0.32 — Rebalance da manutenção de rede (descoberto por um bot jogador)
 
 - **Manutenção de rede recalibrada**: a cobrança por distância da 0.17 chegava a ~680₴/dia numa vila de 150 habitantes e dominava o orçamento (falência em semanas). Agora é um custo suave: base pequena por tile + penalidade de distância limitada a partir de 40 tiles de distância da fonte. Rede longa ainda pesa, mas não falencia.

@@ -219,6 +219,7 @@ function autoImportDay() {
   G.autoImpCd = G.autoImpCd || {};
   for (const k of crit) {
     if (!RES[k] || (G.res[k] || 0) > (k === 'medicine' ? 2 : 5)) continue;
+    if ((G.res.money || 0) < 100) continue; // sem caixa: importação automática para (não falir em silêncio)
     if (G.time < (G.autoImpCd[k] || 0)) continue;
     const fid = Object.keys(FACTIONS).find(f => FACTIONS[f].sells && FACTIONS[f].sells[k] && G.factions[f] && G.factions[f].rel >= -30 && !(G.region && G.region.diplo[f] && (G.region.diplo[f].embargo || G.region.diplo[f].war)));
     if (!fid) continue;
