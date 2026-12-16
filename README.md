@@ -14,9 +14,10 @@ construa, alimente, pesquise, entrincheire-se e defenda o Palácio.
 
 ## Relatar bug ou mandar feedback
 
-- **Dentro do jogo**: tecla **F8** (ou o botão 🐞 no topo / no menu inicial) → copiar, baixar `.txt` ou abrir uma issue já preenchida.
-- **GitHub Issues**: https://github.com/jaramelo/SF/issues (templates de Bug e Feedback).
-- O relatório automático inclui versão, modo, dia, seed, população, tesouro e os últimos 20 eventos.
+- **Dentro do jogo**: tecla **F8** (ou o botão 🐞 no topo / no menu inicial) → copiar, baixar `.txt`, guardar no navegador ou abrir uma issue já preenchida.
+- **GitHub Issues** (onde o feedback chega): https://github.com/jaramelo/SF/issues (templates de Bug e Feedback).
+- O relatório automático inclui versão, modo, dia, seed, população, tesouro e os últimos 20 eventos. Nada é enviado sozinho: sem servidor, o jogador conclui a issue ou manda o texto.
+- Configurando `RELATO_EMAIL` em `js/relato.js`, o jogo também oferece "Enviar por e-mail" com o relato pronto.
 
 ## Controles rápidos
 

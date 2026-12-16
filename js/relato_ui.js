@@ -7,7 +7,7 @@
 function relatoHTML() {
   const L = relatoLista();
   return `<h2>Relatar bug ou enviar feedback</h2>
-  <div class="small dim">Sem servidor: o relato fica com você. Copie, baixe um .txt ou abra uma issue já preenchida no GitHub. O contexto técnico (versão, dia, seed, últimos eventos) vai junto se marcado.</div>
+  <div class="small dim">Sem servidor: nada é enviado sozinho. <b>Copiar</b> põe no seu clipboard (cole no Discord, Reddit, e-mail…), <b>Baixar</b> gera um arquivo, <b>Abrir issue</b> leva ao GitHub do projeto já preenchido (precisa concluir lá) e <b>Guardar</b> fica só neste navegador. O contexto técnico (versão, dia, seed, últimos eventos) vai junto se marcado.</div>
   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
     <select id="rlType">${Object.keys(RELATO_TIPOS).map(k => `<option value="${k}">${RELATO_TIPOS[k]}</option>`).join('')}</select>
     <input id="rlTitle" placeholder="Título curto (ex.: rua em curva) " style="flex:1;min-width:220px">
@@ -21,6 +21,7 @@ function relatoHTML() {
     <button id="rlCopy">Copiar relatório</button>
     <button id="rlDownload">Baixar .txt</button>
     <button id="rlIssue" class="big">Abrir issue no GitHub</button>
+    ${RELATO_EMAIL ? '<button id="rlMail">Enviar por e-mail</button>' : ''}
     <button id="rlSave">Guardar neste dispositivo</button>
   </div>
   <div id="rlMsgOut" class="small good" style="margin-top:6px"></div>
@@ -54,8 +55,14 @@ function bindRelato() {
     guardar();
     try { window.open(url, '_blank'); out('Issue aberta em nova aba (se o navegador permitir).'); } catch (e) { out('Abra manualmente: ' + url.slice(0, 120)); }
   };
+  const ml = body.querySelector('#rlMail');
+  if (ml) ml.onclick = () => {
+    const t = gerar();
+    try { window.location.href = 'mailto:' + RELATO_EMAIL + '?subject=' + encodeURIComponent('[Relato] ' + (val('rlTitle') || 'Soberania de Ferro')) + '&body=' + encodeURIComponent(t.slice(0, 2000)); }
+    catch (e) { out('Sem cliente de e-mail: use Copiar ou Baixar.'); }
+  };
   const sv = body.querySelector('#rlSave');
-  if (sv) sv.onclick = () => out(guardar() ? 'Relato guardado neste dispositivo.' : 'Sem armazenamento disponível.');
+  if (sv) sv.onclick = () => out(guardar() ? 'Relato guardado neste dispositivo (só neste navegador).' : 'Sem armazenamento disponível.');
 }
 (function hookRelato() {
   const rm = window.renderModal;

@@ -6,6 +6,7 @@
 // =====================================================================
 const GAME_VERSION = '0.29';
 const RELATO_REPO = 'https://github.com/jaramelo/SF';
+const RELATO_EMAIL = ''; // preencha com seu e-mail para habilitar "Enviar por e-mail" no relato
 const RELATO_TIPOS = { bug: 'Bug', ideia: 'Ideia', balanco: 'Balanço', outro: 'Feedback' };
 
 function relatoContext() {

@@ -81,6 +81,17 @@ https://www.indiedb.com/ → “Submit your game”. Mesmo texto, categoria Stra
 6. Discord de city builders/Paradox-like e devs brasileiros
 7. Bluesky/X com #ScreenshotSaturday
 
+## Onde os feedbacks chegam
+
+O jogo não tem servidor: o relato (F8) só chega até você por um destes caminhos:
+
+1. **GitHub Issues** (principal): https://github.com/jaramelo/SF/issues — o botão "Abrir issue no GitHub" do jogo já leva o texto preenchido; o jogador precisa concluir o envio.
+2. **E-mail**: preencha `RELATO_EMAIL` em `js/relato.js` para habilitar o botão "Enviar por e-mail" (abre o cliente de e-mail do jogador com o relato pronto).
+3. **Discord / Reddit / grupos**: o jogador usa "Copiar relatório" e cola onde você estiver presente.
+4. **Guardar neste dispositivo**: fica só no navegador dele (não chega a você) — serve para não perder o texto antes de enviar.
+
+Dica: publique um convite de Discord no README e na página do itch.io para centralizar o feedback informal.
+
 ## Checklist de feedback
 
 - [ ] Link jogável na primeira linha do post
