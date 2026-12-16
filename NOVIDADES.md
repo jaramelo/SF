@@ -1,3 +1,10 @@
+# Update 0.28 — HUD: comércio descobrível, avisos suaves e abas recolhíveis
+
+- **Comprar no exterior ficou óbvio**: clicar em qualquer recurso da faixa de estoques abre o Comércio já focado nele (banner "Procurando: X", facções que vendem o recurso aparecem primeiro e os botões do recurso ficam destacados). O tooltip diz "sem estoque: clique para comprar no exterior".
+- **Som de aviso menos irritante**: o sino de eventos virou dois tons suaves e graves (volume menor), o de problema ficou mais discreto, e há a opção **"Avisos sonoros"** no painel de som (lembrada entre sessões).
+- **Abas recolhíveis**: cada grupo do trilho (Cidade, Sociedade, Indústria, Guerra) pode ser recolhido clicando no título, e o bloco de camadas também — com o estado lembrado entre sessões. Menos poluição na tela.
+- Validado no navegador embutido: clique no recurso abre o comércio filtrado (3 botões destacados no teste com comida), grupos recolhem/expandem, camadas recolhem, aviso sonoro liga/desliga e persiste, sem erros no console.
+
 # Update 0.27 — HUD responsiva: cabe inteira em qualquer navegador
 
 - **Topo com rolagem**: os indicadores e a barra de recursos nunca mais são cortados (rolam horizontalmente); em telas estreitas o título some, a data encurta, o selo do mundo vira só o ícone 🌍 e os botões de velocidade encolhem.

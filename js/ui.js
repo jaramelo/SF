@@ -140,7 +140,7 @@ function updateTop() {
   ].join('');
   // estoques: ícone + valor; esmaecido se zerado, vermelho se acabando
   const RICON = { food: '🍞', coal: '⛏', iron: '🪨', crude: '🛢', concrete: '🧱', steel: '🔩', rha: '🛡', ligas: '⚙', diesel: '⛽', nafta: '🧪', explosives: '💥', fertilizer: '🌱', ammo: '🎯', electronics: '📟', medicine: '💊', narcotics: '🌿', goods: '📦' };
-  $('res').innerHTML = RES_BAR.map(k => { const v = G.res[k] || 0; return `<div class="rs ${v <= 0.05 ? 'zero' : v < 10 ? 'low' : ''}" title="${esc(RES[k].name)}: ${v.toFixed(1)} t"><i>${RICON[k] || '▪'}</i><b>${fmt(v, v < 10 ? 1 : 0)}</b><span class="dim">${RES[k].short}</span></div>`; }).join('');
+  $('res').innerHTML = RES_BAR.map(k => { const v = G.res[k] || 0; return `<div class="rs ${v <= 0.05 ? 'zero' : v < 10 ? 'low' : ''}" data-res="${k}" title="${esc(RES[k].name)}: ${v.toFixed(1)} t${v <= 0.05 ? ' — sem estoque: clique para comprar no exterior' : ' — clique para negociar'}"><i>${RICON[k] || '▪'}</i><b>${fmt(v, v < 10 ? 1 : 0)}</b><span class="dim">${RES[k].short}</span></div>`; }).join('');
   document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', (+b.dataset.speed === 0 && G.paused) || (+b.dataset.speed === G.speed && !G.paused)));
   $('btnHeat').classList.toggle('on', G.overlay === 'heat'); $('btnSupply').classList.toggle('on', G.overlay === 'supply'); $('btnLog').classList.toggle('on', G.overlay === 'log'); $('btnBus').classList.toggle('on', G.overlay === 'bus'); $('btnNets').classList.toggle('on', G.overlay === 'nets'); $('btnSat').classList.toggle('on', G.overlay === 'sat');
   // alerta de ataque
@@ -638,8 +638,12 @@ function bindMil() {
 }
 
 function tradeHTML() {
-  let h = `<h2>Comércio e Diplomacia Regional</h2><p class="small dim">Caravanas compram/vendem lotes (10 t, ou 1 unidade para itens de precisão). Preços dependem da relação, inflação e regime.</p><div class="factions">`;
-  for (const fid in FACTIONS) {
+  const want = UI.tradeRes;
+  let h = `<h2>Comércio e Diplomacia Regional</h2><p class="small dim">Caravanas compram/vendem lotes (10 t, ou 1 unidade para itens de precisão). Preços dependem da relação, inflação e regime.</p>`;
+  if (want) h += `<div class="row"><b>Procurando: ${RES[want].name}</b> <button data-cleartrade="1">limpar</button> <span class="small dim">Facções que vendem este recurso aparecem primeiro. Clique em qualquer recurso da faixa de estoques para vir direto aqui.</span></div>`;
+  h += `<div class="factions">`;
+  const order = Object.keys(FACTIONS).sort((a, b) => want ? ((FACTIONS[b].sells[want] ? 1 : 0) + (FACTIONS[b].buys[want] ? 0.5 : 0)) - ((FACTIONS[a].sells[want] ? 1 : 0) + (FACTIONS[a].buys[want] ? 0.5 : 0)) : 0);
+  for (const fid of order) {
     if (FACTIONS[fid].raider) continue; // tribos, gangues e PMC não comerciam
     const F = FACTIONS[fid], st = G.factions[fid];
     h += `<div class="fac"><h4 style="color:${F.color}">${F.name}</h4><p class="small">${F.desc}</p>
@@ -647,8 +651,8 @@ function tradeHTML() {
       <div class="kv"><span>Força militar</span><b>${(st.strength * 100).toFixed(0)}%</b></div>
       ${st.tribute > G.time ? `<div class="small warn">Trégua por tributo: ${(st.tribute - G.time).toFixed(0)} d</div>` : ''}`;
     const sells = Object.keys(F.sells), buys = Object.keys(F.buys);
-    if (sells.length) h += `<div class="small"><b>Vende:</b></div>` + sells.map(r => `<button data-f="${fid}" data-r="${r}" data-b="1">${RES[r].short} ×${tradeAmount(r)} — ${fmt(tradePrice(fid, r, true) * tradeAmount(r))}₴</button>`).join('');
-    if (buys.length) h += `<div class="small"><b>Compra:</b></div>` + buys.map(r => `<button data-f="${fid}" data-r="${r}" data-b="0">${RES[r].short} ×${tradeAmount(r)} — ${fmt(tradePrice(fid, r, false) * tradeAmount(r))}₴</button>`).join('');
+    if (sells.length) h += `<div class="small"><b>Vende:</b></div>` + sells.map(r => `<button class="${want === r ? 'hl' : ''}" data-f="${fid}" data-r="${r}" data-b="1">${RES[r].short} ×${tradeAmount(r)} — ${fmt(tradePrice(fid, r, true) * tradeAmount(r))}₴</button>`).join('');
+    if (buys.length) h += `<div class="small"><b>Compra:</b></div>` + buys.map(r => `<button class="${want === r ? 'hl' : ''}" data-f="${fid}" data-r="${r}" data-b="0">${RES[r].short} ×${tradeAmount(r)} — ${fmt(tradePrice(fid, r, false) * tradeAmount(r))}₴</button>`).join('');
     if (fid !== 'bandos') h += `<div class="row"><button data-trib="${fid}">Pagar tributo (${fmt(300 + G.time * 6)}₴)</button></div>`;
     else h += `<div class="row">${['krivoy', 'rionegro', 'comuna', 'hanse'].map(t => `<button data-hire="${t}">Contratar contra ${FACTIONS[t].short} (600₴)</button>`).join('')}</div>`;
     h += '</div>';
@@ -657,6 +661,7 @@ function tradeHTML() {
 }
 function bindTrade() {
   const b = $('modalBody');
+  const clr = b.querySelector('[data-cleartrade]'); if (clr) clr.onclick = () => { UI.tradeRes = null; renderModal(); };
   b.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { doTrade(el.dataset.f, el.dataset.r, el.dataset.b === '1'); renderModal(); });
   b.querySelectorAll('[data-trib]').forEach(el => el.onclick = () => { payTribute(el.dataset.trib); renderModal(); });
   b.querySelectorAll('[data-hire]').forEach(el => el.onclick = () => { hireBandos(el.dataset.hire); renderModal(); });

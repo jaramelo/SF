@@ -357,6 +357,7 @@
   <label class="chk"><input type="checkbox" id="chkMarkers" checked> Marcadores de guerra</label>
   <label class="chk"><input type="checkbox" id="chkFps"> Medidor de FPS/ms</label>
   <label class="chk"><input type="checkbox" id="chkHud"> HUD compacta (F3)</label>
+  <label class="chk"><input type="checkbox" id="chkNotify"> Avisos sonoros</label>
   <div class="small dim" id="moodTag"></div>
 </div>
 <div id="raidBar"></div>
@@ -400,6 +401,9 @@
 <style>body.hud-compact #log,body.hud-compact #mini,body.hud-compact #overlayBtns,body.hud-compact #groupBar,body.hud-compact #forecastDiv{display:none!important}
 body.hud-compact #worldTag{display:none}
 #res.short .rs:nth-child(n+7){display:none} #resbar #resMore{padding:0 6px;font-size:13px}
+#res .rs{cursor:pointer} #res .rs:hover{background:#2a3036} #res .rs:hover b{color:#fff}
+#modalBody button.hl{border-color:var(--safety);box-shadow:0 0 0 1px var(--safety);color:#ffe39a}
+#rail .rg,#overlayBtns .ovl{cursor:pointer;user-select:none}
 body.foto #top,body.foto #resbar,body.foto #rail,body.foto #buildbar,body.foto #side,body.foto #log,body.foto #overlayBtns,body.foto #mini,body.foto #cmdbar,body.foto #groupBar,body.foto #alertBar,body.foto #tipCard,body.foto #battleBar,body.foto #raidBar,body.foto #tutPanel,body.foto #pinPanel,body.foto #fpsMeter{display:none!important}
 #mainMenu{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,10,12,0.25),rgba(4,6,8,0.72))}#mainMenu.show{display:flex}.mmBox{text-align:center;background:rgba(20,23,27,0.92);border:1px solid var(--concrete);box-shadow:0 10px 40px #000;padding:26px 34px;max-width:92vw}.mmBox h1{font-size:34px;letter-spacing:4px;color:#e8e2d0;margin:0}.mmSub{color:var(--safety);letter-spacing:2px;margin:2px 0 18px}.mmBtns{display:flex;flex-direction:column;gap:8px;min-width:240px}.mmBtns button{font-size:15px;padding:9px 12px;width:100%}.mmBtns button:disabled{opacity:0.45}.mmFoot{margin-top:14px}</style>
 <div id="modal"><div id="modalBox" class="box"><button id="modalClose">✕</button><div id="modalBody"></div></div></div>

@@ -63,9 +63,9 @@ const SFX = {
   place() { if (!gate('place', 120)) return; tone('sine', 110, 48, 0.32, 0.5); noiseHit('lowpass', 500, 0.8, 0.22, 0.25); },
   road() { if (gate('road', 150)) noiseHit('bandpass', 1200, 1.2, 0.25, 0.22); },
   demolish() { if (!gate('demo', 200)) return; noiseHit('lowpass', 700, 0.6, 0.7, 0.5); tone('sine', 70, 35, 0.6, 0.4); },
-  good() { if (!gate('good', 400)) return; const t = AUDIO.ctx.currentTime; tone('triangle', 660, 660, 0.18, 0.12, null, t); tone('triangle', 990, 990, 0.3, 0.12, null, t + 0.11); },
-  bad() { if (!gate('bad', 600)) return; const t = AUDIO.ctx.currentTime; tone('square', 392, 392, 0.16, 0.06, null, t); tone('square', 294, 294, 0.3, 0.06, null, t + 0.15); },
-  event() { if (!gate('event', 800)) return; const t = AUDIO.ctx.currentTime; tone('sine', 880, 880, 1.2, 0.12, null, t); tone('sine', 1320, 1320, 0.8, 0.04, null, t); tone('sine', 587, 587, 1.4, 0.07, null, t + 0.18); },
+  good() { if (!gate('good', 400)) return; const t = AUDIO.ctx.currentTime; tone('triangle', 660, 660, 0.18, 0.06, null, t); tone('triangle', 990, 990, 0.3, 0.06, null, t + 0.11); },
+  bad() { if (!gate('bad', 600)) return; const t = AUDIO.ctx.currentTime; tone('triangle', 392, 370, 0.22, 0.035, null, t); tone('sine', 294, 280, 0.35, 0.025, null, t + 0.14); },
+  event() { if (!gate('event', 1200)) return; const t = AUDIO.ctx.currentTime; tone('triangle', 523.25, 523.25, 0.5, 0.045, null, t); tone('sine', 783.99, 783.99, 0.7, 0.025, null, t + 0.12); },
   siren() {
     if (!gate('siren', 4000)) return;
     const c = AUDIO.ctx, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
@@ -92,7 +92,11 @@ const SFX = {
     else tone('sine', 440, 430, 0.4, 0.02, null, t);
   },
 };
-function sfx(name, ...a) { if (!AUDIO.ctx || AUDIO.set.mute || AUDIO.ctx.state !== 'running' || !SFX[name]) return; try { SFX[name](...a); } catch (e) { /* áudio nunca derruba o jogo */ } }
+function sfx(name, ...a) {
+  if (!AUDIO.ctx || AUDIO.set.mute || AUDIO.ctx.state !== 'running' || !SFX[name]) return;
+  if (AUDIO.set.notify === false && (name === 'event' || name === 'bad' || name === 'good')) return; // avisos sonoros desligados
+  try { SFX[name](...a); } catch (e) { /* áudio nunca derruba o jogo */ }
+}
 function speakTxt(txt) {
   if (!AUDIO.set.voice || typeof speechSynthesis === 'undefined') return;
   try { const u = new SpeechSynthesisUtterance(txt); u.lang = (typeof sdfLang !== 'undefined' && sdfLang === 'en') ? 'en-US' : 'pt-BR'; u.rate = 1.15; u.pitch = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* voice is best-effort */ }
@@ -244,4 +248,5 @@ window.addEventListener('load', () => {
   setInterval(() => { if (mood) mood.textContent = AUDIO.mus ? 'Trilha agora: ' + AUDIO.mus.mood : 'Clique no jogo para ligar o som.'; }, 1000);
   mu.onchange = () => { AUDIO.set.mute = mu.checked; audioApply(); audioSave(); sync(); };
   const vcEl = $('chkVoice'); if (vcEl) vcEl.onchange = () => { AUDIO.set.voice = vcEl.checked; audioSave(); if (vcEl.checked) speakTxt('Ordens faladas ligadas'); };
+  const ntEl = $('chkNotify'); if (ntEl) { ntEl.checked = AUDIO.set.notify !== false; ntEl.onchange = () => { AUDIO.set.notify = ntEl.checked; audioSave(); if (ntEl.checked) sfx('event'); }; }
 });
