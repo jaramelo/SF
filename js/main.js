@@ -51,7 +51,7 @@ function loadGame(slot) {
 function loadFromString(s) {
   if (!s) { log('Nenhum jogo salvo.', 'bad'); return; }
   try {
-    const d = migrateSave(JSON.parse(s));
+    const d = migrateSave(sanitizeData(JSON.parse(s))); // save vem de arquivo/snapshot: nada de __proto__
     d.terrain = unpackTA(d.terrain, Uint8Array); d.road = unpackTA(d.road, Uint8Array); d.bgrid = unpackTA(d.bgrid, Int32Array);
     d.explored = unpackTA(d.explored, Uint8Array); d.visible = new Uint8Array(MAP_W * MAP_H);
     d.zone = unpackTA(d.zone, Uint8Array); d.dgrid = unpackTA(d.dgrid, Uint8Array); d.mines = unpackTA(d.mines, Uint8Array); if (d.poll) d.poll = unpackTA(d.poll, Uint8Array); if (d.landVal) d.landVal = unpackTA(d.landVal, Uint8Array); if (d.plaza) d.plaza = unpackTA(d.plaza, Uint8Array); if (d.roadWear) d.roadWear = unpackTA(d.roadWear, Uint8Array);

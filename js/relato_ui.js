@@ -53,7 +53,7 @@ function bindRelato() {
   if (iss) iss.onclick = () => {
     const url = relatoIssueUrl(val('rlType'), val('rlTitle'), gerar());
     guardar();
-    try { window.open(url, '_blank'); out('Issue aberta em nova aba (se o navegador permitir).'); } catch (e) { out('Abra manualmente: ' + url.slice(0, 120)); }
+    try { window.open(url, '_blank', 'noopener'); out('Issue aberta em nova aba (se o navegador permitir).'); } catch (e) { out('Abra manualmente: ' + url.slice(0, 120)); }
   };
   const ml = body.querySelector('#rlMail');
   if (ml) ml.onclick = () => {

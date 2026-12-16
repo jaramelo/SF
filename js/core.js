@@ -37,9 +37,21 @@ function mergeInto(target, over) {
     const v = over[k];
     if (v === null) { if (Array.isArray(target)) continue; delete target[k]; continue; }
     if (v && typeof v === 'object' && !Array.isArray(v) && v.$append && Array.isArray(target[k])) { target[k].push(...v.$append); continue; }
+    if (DANGEROUS_KEYS.has(k)) continue; // mods/saves não podem mexer em prototypes
     if (v && typeof v === 'object' && !Array.isArray(v) && target[k] && typeof target[k] === 'object' && !Array.isArray(target[k])) { mergeInto(target[k], v); continue; }
     target[k] = v;
   }
+}
+// saneamento de dados não confiáveis (save importado, snapshot do PvP, mods)
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function sanitizeData(o, depth) {
+  if (!o || typeof o !== 'object' || (depth || 0) > 40) return o;
+  if (Array.isArray(o)) { for (const v of o) sanitizeData(v, (depth || 0) + 1); return o; }
+  for (const k of Object.keys(o)) {
+    if (DANGEROUS_KEYS.has(k)) { delete o[k]; continue; }
+    sanitizeData(o[k], (depth || 0) + 1);
+  }
+  return o;
 }
 const RUNTIME_MODS = [];
 function applyRuntimeMods(packs) {

@@ -1,3 +1,13 @@
+# Update 0.30 — Segurança digital: saneamento de dados, relay endurecido e política
+
+- **Prototype pollution corrigida**: mods JSON podiam injetar `__proto__` aninhado e atingir `Object.prototype` na mesclagem (`mergeInto`). Agora chaves `__proto__`/`constructor`/`prototype` são ignoradas, e saves importados e snapshots do PvP passam por `sanitizeData` antes de migrar/carregar.
+- **Relay multiplayer endurecido** (`tools/mp-server.js`): limites de tamanho de mensagem e de buffer, teto de salas, tamanho do nome da sala, limite de mensagens por segundo por conexão, derrubada de frames inválidos/grandes e opção `MP_ALLOW_ORIGIN` para restringir a origem.
+- **`noopener`** em links abertos pelo jogo.
+- **Revisão sem segredos**: nenhum `eval`/`new Function`, nenhuma chave/token no repositório, sem `postMessage` exposto; logs do boletim são escapados.
+- **SECURITY.md**: como reportar, modelo de ameaça (save importado, snapshot PvP, mods, relay), o que está protegido, limites por desenho (PvP confia no par; relay vê o tráfego; localStorage não é cofre) e recomendações operacionais (2FA, wss://, não rodar relay como admin).
+- **Relay não cai mais por causa de um jogador**: o smoke test pegou um `ECONNRESET` não tratado derrubando o servidor quando um cliente fechava abrupto; agora todo socket tem tratador de erro e o limite de salas cheias é fechado com segurança.
+- Testes: `check_security.js` novo (8 checagens de poluição/saneamento), `check_save.js` e `test_arch` verdes, e smoke do relay com dois jogadores trocando mensagem, terceiro recusado e servidor de pé depois.
+
 # Update 0.29 — Página de divulgação e canal de feedback
 
 - **Relato de bug/feedback dentro do jogo** (F8, botão 🐞 no topo e no menu inicial, ou Ajuda): tipo, título, descrição, contato opcional e **contexto técnico automático** (versão, modo, dia, seed, população, tesouro, regime, prédios, unidades, tela e os últimos 20 eventos). Dá para **copiar**, **baixar .txt**, **guardar no dispositivo** ou **abrir uma issue do GitHub já preenchida**.
