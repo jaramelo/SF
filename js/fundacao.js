@@ -306,7 +306,8 @@ function netUpkeepDay() {
   let cost = 0;
   for (const net of NETS) {
     const dist = netDistField(net), arr = G.nets[net];
-    for (let k = 0; k < arr.length; k++) { if (!arr[k]) continue; const d = dist[k]; cost += d > 9000 ? 0.0008 : d > 20 ? 0.0008 + (d - 20) * 0.004 : 0.0008; }
+    // custo suave: base por tile + penalidade de distância limitada (rede longa incomoda, não falencia)
+    for (let k = 0; k < arr.length; k++) { if (!arr[k]) continue; const d = dist[k]; cost += 0.0004 + (d > 40 && d < 9000 ? Math.min(0.0016, (d - 40) * 0.00004) : 0); }
   }
   cost = Math.round(cost * 10) / 10;
   G._netUpkeepDay = cost;

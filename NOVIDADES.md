@@ -1,3 +1,9 @@
+# Update 0.32 — Rebalance da manutenção de rede (descoberto por um bot jogador)
+
+- **Manutenção de rede recalibrada**: a cobrança por distância da 0.17 chegava a ~680₴/dia numa vila de 150 habitantes e dominava o orçamento (falência em semanas). Agora é um custo suave: base pequena por tile + penalidade de distância limitada a partir de 40 tiles de distância da fonte. Rede longa ainda pesa, mas não falencia.
+- O achado veio de um **bot jogador de verdade** (`_tests/bot_run.js`, fora do repositório): ele constrói, pinta zonas, liga redes, comercia, fortifica o Palácio, recruta, defende, conquista locais, gerencia orçamento e resolve eventos, com três objetivos (população máxima, domínio do mapa, status máximos) e relatório final de métricas.
+- Nos três objetivos o bot cresce (picos de 400–1000 habitantes no Povoado) mas o Palácio ainda cai para incursões por volta do dia 50–80: o combate defensivo é limítrofe para a IA simples. O bot serve como régua de balanceamento e já encontrou o problema de custo de rede.
+
 # Update 0.31 — Começo pequeno: modo Povoado
 
 - **Novo modo "Povoado"** no Novo Jogo: começa com cinco casas, uma fonte d'água, um mercado e o kit de fundação, com zona residencial pintada ao longo de ruas curtas e hortas. População ~150, trégua de 35 dias, marcos do modo livre.
