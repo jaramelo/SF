@@ -27,7 +27,7 @@ function tutEnsurePanel() {
   tutPanel = document.createElement('div');
   tutPanel.id = 'tutPanel';
   tutPanel.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:14;background:rgba(20,23,27,0.93);border:1px solid var(--safety,#c9a13b);color:#e8e2d0;padding:8px 14px;max-width:560px;text-align:center;font-size:13px;box-shadow:0 4px 18px #000';
-  tutPanel.innerHTML = '<div id="tutTxt"></div><div style="height:5px;background:#2c3237;margin:7px 0 5px"><div id="tutBar" style="height:5px;width:0;background:linear-gradient(90deg,#c9a13b,#ffd27a);transition:width .25s"></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="tutCount" class="dim"></span><button id="tutSkip">Pular tutorial</button></div>';
+  tutPanel.innerHTML = '<div class="dim" style="font-size:11px;margin-bottom:4px">Loop da cidade: casas → trabalhadores → empregos → impostos → serviços → satisfação → mais moradores.</div><div id="tutTxt"></div><div style="height:5px;background:#2c3237;margin:7px 0 5px"><div id="tutBar" style="height:5px;width:0;background:linear-gradient(90deg,#c9a13b,#ffd27a);transition:width .25s"></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="tutCount" class="dim"></span><button id="tutSkip">Pular tutorial</button></div>';
   document.body.appendChild(tutPanel);
   tutPanel.querySelector('#tutSkip').onclick = () => { G.tutSkip = true; tutPanel.style.display = 'none'; };
 }

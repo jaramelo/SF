@@ -11,7 +11,7 @@ function newGame(mode, rules) {
   if (typeof applyRules === 'function') applyRules(rules);
   G.sel = []; G.selB = null; G.aimX = 0; G.aimY = 0;
   rebuildUID();
-  centerOnPalace(mode === 'zero' ? 10 : 6);
+  centerOnPalace(mode === 'zero' || mode === 'vila' ? 10 : 6);
   G.terrainDirty = true;
   computeVisibility();
   UI.bp = null;

@@ -165,7 +165,7 @@ function initGame(seed, mode, genOpts) {
     return b;
   };
   G.mode = mode;
-  if (mode === 'zero') buildEmptyStart(P); else if (mode === 'deserto') { buildEmptyStart(P); G.weatherOffset = 18; } else if (mode === 'pvp') { buildEmptyStart(P, [185, 250], 0); buildEmptyStart(P, [420, 250], 1); } else buildStartCity(P);
+  if (mode === 'zero') buildEmptyStart(P); else if (mode === 'deserto') { buildEmptyStart(P); G.weatherOffset = 18; } else if (mode === 'pvp') { buildEmptyStart(P, [185, 250], 0); buildEmptyStart(P, [420, 250], 1); } else if (mode === 'vila') buildVillageStart(P); else buildStartCity(P);
   if (mode === 'porto') buildPortExtras(P);
   for (const b of G.buildings) { b.built = true; b.progress = 1; }
   for (const b of G.buildings) autoConnect(b, false);
@@ -186,11 +186,12 @@ function initGame(seed, mode, genOpts) {
   const stopsIni = G.buildings.filter(b => b.type === 'ponto').map(b => b.id);
   if (stopsIni.length >= 2) { const errL = createLine(stopsIni); if (errL) console.warn('linha inicial:', errL); }
   if (G.lines[0]) G.lines[0].name = 'Linha 1 — Mina';
-  if (mode === 'zero' || mode === 'deserto' || mode === 'pvp') { // colonos, estoques de fundação e trégua inicial
+  if (mode === 'zero' || mode === 'deserto' || mode === 'pvp' || mode === 'vila') { // colonos, estoques de fundação e trégua inicial
     G.pop.commoners = 300; G.pop.engineers = 20;
     const extra = { money: 5000, concrete: 520, steel: 300, diesel: 320, food: 460, goods: 60 }; // cabe no pátio + armazém iniciais
     for (const k in extra) { if (k === 'money') G.res.money += extra[k]; else addRes(k, extra[k]); }
     syncRes(); G.nextRaidDay = 35;
+    if (mode === 'vila') { G.pop.commoners = 140; G.pop.engineers = 10; } // povoado: começo pequeno
   }
   if (mode === 'pvp') { // second human city-state: lite parallel economy (own treasury, population, morale)
     G.p1 = { pop: { commoners: 320, engineers: 20, scientists: 0, prisoners: 0, veterans: 0, wounded: 0, traumatized: 0 }, soc: { morale: 52, health: 70 }, res: { money: 6000 }, laws: Object.assign({}, LAW_DEFAULT), budget: { classTax: { 0: 15, 1: 15, 2: 15 }, sectorTax: { ind: 12, com: 12, agr: 12 }, dept: {}, district: {} }, research: { done: {}, current: null, progress: {}, points: 0 } };
@@ -204,12 +205,13 @@ function initGame(seed, mode, genOpts) {
   spawnInf('milicia', 0, bcx(pf) + 4, bcy(pf) + 3.5);
   spawnInf('milicia', 0, bcx(qt) + 2, bcy(qt) + 4);
   if (mode === 'pvp') { const pf1 = G.buildings.find(b => b.type === 'prefeitura' && b.owner === 1); if (pf1) { spawnInf('milicia', 1, bcx(pf1) - 4, bcy(pf1) + 3.5); spawnInf('milicia', 1, bcx(pf1) - 2, bcy(pf1) + 6); } }
-  if (mode !== 'zero' && mode !== 'deserto') { spawnInf('regulares', 0, bcx(pf) - 3, bcy(pf) + 3.5); spawnInf('regulares', 0, bcx(pf) - 5, bcy(pf) + 5.5); spawnInf('exo', 0, bcx(qt) + 2, bcy(qt) + 2); spawnVehicle(G.blueprints[0], 0, bcx(qt) - 2, bcy(qt) + 4); }
-  revealAround(CITY_C[0] - 10, CITY_C[1], (mode === 'zero' || mode === 'deserto') ? 140 : 115);
+  if (mode !== 'zero' && mode !== 'deserto' && mode !== 'vila') { spawnInf('regulares', 0, bcx(pf) - 3, bcy(pf) + 3.5); spawnInf('regulares', 0, bcx(pf) - 5, bcy(pf) + 5.5); spawnInf('exo', 0, bcx(qt) + 2, bcy(qt) + 2); spawnVehicle(G.blueprints[0], 0, bcx(qt) - 2, bcy(qt) + 4); }
+  revealAround(CITY_C[0] - 10, CITY_C[1], (mode === 'zero' || mode === 'deserto' || mode === 'vila') ? 140 : 115);
   initRegion();
   initPolitics();
   initResearch(false);
-  if (mode === 'zero' || mode === 'deserto') {
+  if (mode === 'vila') log('POVOADO: cinco casas, uma fonte e um mercado. O loop é curto: moradores trabalham, pagam impostos, recebem serviços e a cidade cresce. Pinte zonas ao longo das ruas.', 'event');
+  else if (mode === 'zero' || mode === 'deserto') {
     log('CIDADE DO ZERO: 320 colonos acampados junto ao Palácio. Trace ruas, pinte zonas e construa moradia antes do inverno.', 'event');
     log('Dica: geradores a diesel bastam no começo; a mina de carvão fica a ~1,6 km a oeste (jazida escura). Saqueadores só devem aparecer depois do dia 35.', 'info');
     if (mode === 'deserto') log('DESERTO: calor permanente castiga lavouras e gargantas — ETA, sombra e água valem ouro aqui.', 'event');
@@ -308,6 +310,24 @@ function buildEmptyStart(P, C, owner) {
   place('postoSaude', CX + 9, CY + 3); place('quartel', CX - 16, CY - 6);
   place('favela', CX + 10, CY - 6); place('favela', CX + 14, CY - 6);
 }
+// ---------- Cenário "Povoado" (começo pequeno): o loop completo em miniatura ----------
+// Reusa o kit de fundação e acrescenta o que faz o ciclo visível: cinco casas ao
+// longo de uma rua, zona residencial pintada, hortas e um mercado (no kit).
+function buildVillageStart(P) {
+  buildEmptyStart(P);
+  const [CX, CY] = CITY_C;
+  const street = (x0, y0, x1, y1) => addStreet([x0, y0], [x1, y1], null, 'rua', { free: true });
+  street(CX - 28, CY + 10.5, CX + 28, CY + 10.5);
+  street(CX + 0.5, CY - 14, CX + 0.5, CY + 28);
+  for (let i = 0; i < 5; i++) { // cinco casas, com folga de encaixe
+    let hb = null;
+    for (const [dx, dy] of [[-18 + i * 8, 12.5], [-18 + i * 8, 13.5], [-18 + i * 8 + 1, 12.5], [-18 + i * 8 - 1, 12.5], [-18 + i * 8, 14.5]]) { if (!canPlace('z_casa', CX + dx, CY + dy, true, 0).ok) continue; hb = P('z_casa', CX + dx, CY + dy); if (hb) break; }
+  }
+  for (let x = CX - 24; x <= CX + 24; x += 2) for (let y = CY + 11; y <= CY + 18; y += 2) paintZone(x, y, 1, 5); // zona residencial
+  P('z_horta', CX + 20, CY + 2); P('z_horta', CX + 20, CY - 3); // comida de subsistência
+  P('ponto', CX - 2, CY + 10.5, null, 6); // parada de ônibus inicial
+}
+
 function buildPortExtras(P) { // river port scenario: wharves on the west bank, straddling land and water
   const riverX = y => 362 + 34 * Math.sin(y / 62) + 11 * Math.sin(y / 21 + 1.3);
   let placed = 0;
@@ -1057,12 +1077,12 @@ const CAMP_MILESTONES = [
   { id: 'c_50k', text: 'Metrópole operária: 50.000 habitantes', check: () => totalPop() >= 50000 },
   { id: 'c_100k', text: 'Megacidade: 100.000 habitantes', check: () => totalPop() >= 100000 },
 ];
-function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') ? MILESTONES : OBJECTIVES; }
+function objectivesFor() { return G && (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp' || G.mode === 'vila') ? MILESTONES : OBJECTIVES; }
 function checkObjectives() {
   const OBJ = objectivesFor();
-  for (const o of OBJ) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log((G.mode === 'zero' ? 'MARCO ALCANÇADO: ' : 'OBJETIVO CUMPRIDO: ') + o.text, 'good'); }
-  if (G.mode !== 'zero' && G.mode !== 'deserto' && G.mode !== 'pvp') for (const o of CAMP_MILESTONES) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log('MARCO ALCANÇADO: ' + o.text, 'good'); }
-  if (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp') return;
+  for (const o of OBJ) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log(((G.mode === 'zero' || G.mode === 'vila') ? 'MARCO ALCANÇADO: ' : 'OBJETIVO CUMPRIDO: ') + o.text, 'good'); }
+  if (G.mode !== 'zero' && G.mode !== 'deserto' && G.mode !== 'pvp' && G.mode !== 'vila') for (const o of CAMP_MILESTONES) if (!G.objectivesDone[o.id] && o.check()) { G.objectivesDone[o.id] = true; log('MARCO ALCANÇADO: ' + o.text, 'good'); }
+  if (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp' || G.mode === 'vila') return;
   if (!G.scenarioWon && OBJECTIVES.every(o => G.objectivesDone[o.id])) {
     G.scenarioWon = true;
     showEvent({ title: 'Cenário concluído: O Inverno de Karaganda', text: `A Cidade-Estado sobreviveu ao inverno, reacendeu o aço e provou que pode se defender — em ${Math.floor(G.time)} dias, com ${Math.round(totalPop())} habitantes, ${fmt(G.hist.steelMade)} t de aço e ${G.hist.raidsRepelled} ataques repelidos. O jogo continua em modo Sandbox: expanda sua hegemonia — ou degenere tentando.`, options: [{ label: 'Continuar governando (sandbox)', fx: () => { } }] });

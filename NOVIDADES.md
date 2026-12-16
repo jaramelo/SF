@@ -1,3 +1,10 @@
+# Update 0.31 — Começo pequeno: modo Povoado
+
+- **Novo modo "Povoado"** no Novo Jogo: começa com cinco casas, uma fonte d'água, um mercado e o kit de fundação, com zona residencial pintada ao longo de ruas curtas e hortas. População ~150, trégua de 35 dias, marcos do modo livre.
+- O tutorial guiado já cobre esse loop e agora abre com a **cadeia explicada**: "casas → trabalhadores → empregos → impostos → serviços → satisfação → mais moradores".
+- Cidade inicial do Povoado montada sobre a mesma base do "Cidade do zero" (sem duplicar), só acrescentando o que torna o ciclo visível.
+- Testes: 100 dias do modo sem erro (população cresce de 150 para 500+), `test_arch` e `test_zoning` verdes.
+
 # Update 0.30 — Segurança digital: saneamento de dados, relay endurecido e política
 
 - **Prototype pollution corrigida**: mods JSON podiam injetar `__proto__` aninhado e atingir `Object.prototype` na mesclagem (`mergeInto`). Agora chaves `__proto__`/`constructor`/`prototype` são ignoradas, e saves importados e snapshots do PvP passam por `sanitizeData` antes de migrar/carregar.

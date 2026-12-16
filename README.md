@@ -8,7 +8,7 @@ construa, alimente, pesquise, entrincheire-se e defenda o Palácio.
 
 **https://jaramelo.github.io/SF/** — abre direto no navegador, sem instalar nada (saves no `localStorage`).
 
-- **Modos**: Campanha (O Inverno de Karaganda), Cidade do zero, Portuária, Deserto e PvP (duas cidades no mesmo mapa).
+- **Modos**: Campanha (O Inverno de Karaganda), Cidade do zero, Povoado (começo pequeno), Portuária, Deserto e PvP (duas cidades no mesmo mapa).
 - **No ar desde**: 20+ atualizações documentadas em `NOVIDADES.md` (combate, nuclear, warlordismo, economia, pops, HUD).
 - **Desktop**: `release/SoberaniaDeFerro/SoberaniaDeFerro.exe` (Windows, Tauri) ou gerado com `node tools/build-desktop.js`.
 

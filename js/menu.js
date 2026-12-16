@@ -28,7 +28,7 @@ function showMainMenu() {
   if (info) {
     if (slot) {
       const m = saveMeta()[slot];
-      info.textContent = `Save mais recente: ${m.mode === 'zero' ? 'Cidade do zero' : m.mode === 'porto' ? 'Portuária' : m.mode === 'deserto' ? 'Deserto' : m.mode === 'pvp' ? 'PvP' : 'Campanha'} · dia ${m.day} · ${Math.round(m.pop).toLocaleString('pt-BR')} hab.`;
+      info.textContent = `Save mais recente: ${m.mode === 'zero' ? 'Cidade do zero' : m.mode === 'vila' ? 'Povoado' : m.mode === 'porto' ? 'Portuária' : m.mode === 'deserto' ? 'Deserto' : m.mode === 'pvp' ? 'PvP' : 'Campanha'} · dia ${m.day} · ${Math.round(m.pop).toLocaleString('pt-BR')} hab.`;
       if (btn) btn.textContent = 'Continuar';
     } else info.textContent = 'Nenhum save encontrado — comece um Novo jogo.';
   }
