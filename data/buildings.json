@@ -4039,5 +4039,80 @@
     "height": 3,
     "color": "#5a6070",
     "desc": "Pista civil de carga: frete aéreo acelera caravanas e melhora preços de comércio internacional."
+  },
+  "torreMG": {
+    "name": "Torre de Metralhadora Pesada",
+    "cat": "def",
+    "w": 1,
+    "h": 1,
+    "cost": {
+      "concrete": 14,
+      "steel": 6
+    },
+    "days": 1.5,
+    "hp": 1200,
+    "tower": true,
+    "mgTower": true,
+    "sight": 22,
+    "height": 3,
+    "color": "#55584f",
+    "desc": "Ninho elevado de metralhadora pesada: cadencia alta contra infantaria. Gasta municao dos estoques."
+  },
+  "canhaoAT": {
+    "name": "Canhao Antitanque BS-3 100 mm",
+    "cat": "def",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 18,
+      "steel": 10
+    },
+    "days": 2,
+    "hp": 900,
+    "tower": true,
+    "atGun": true,
+    "sight": 24,
+    "height": 2.5,
+    "color": "#4f534a",
+    "desc": "Peca de 100 mm enterrada: mira veiculos primeiro e tem alta penetracao. Gasta municao."
+  },
+  "bateriaSAM": {
+    "name": "Bateria SAM de Misseis",
+    "cat": "def",
+    "w": 2,
+    "h": 2,
+    "cost": {
+      "concrete": 16,
+      "steel": 12,
+      "electronics": 4
+    },
+    "days": 3,
+    "hp": 700,
+    "aaBattery": true,
+    "sam": true,
+    "sight": 30,
+    "height": 3,
+    "color": "#4a5258",
+    "desc": "Misseis guiados contra helicopteros, jatos e drones: muito mais letal que a ZU-23, mas cara."
+  },
+  "centroDefesa": {
+    "name": "Centro de Comando da Guarda",
+    "cat": "def",
+    "w": 3,
+    "h": 3,
+    "cost": {
+      "concrete": 30,
+      "steel": 15,
+      "electronics": 6
+    },
+    "days": 3,
+    "hp": 1600,
+    "sight": 26,
+    "command": true,
+    "workers": 10,
+    "power": 1,
+    "height": 4,
+    "color": "#4e5048",
+    "desc": "Coordena a defesa: torres num raio amplo atiram mais rapido e mais forte, e a guarnicao do Palacio resiste mais."
   }
 }

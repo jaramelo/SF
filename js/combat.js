@@ -885,8 +885,9 @@ function antiAir(dt) {
     if (a.side === 1) for (const b of G.buildings) {
       const d0 = B[b.type]; if (!b.built || !(d0.aaBattery || d0.tower)) continue;
       const R = d0.aaBattery ? AA_BATTERY_R : mToTiles(1200), d = dist(bcx(b), bcy(b), a.x, a.y); if (d > R || (b.store.ammo || 0) < 0.003) continue;
+      const sam = !!d0.sam;
       b.store.ammo = Math.max(0, b.store.ammo - dt / 300); if (rng() < 0.4 * dt * 4) fxTracer(bcx(b), bcy(b), a.x + rnd(-0.6, 0.6), a.y + rnd(-0.6, 0.6), '#ffe9a0', 0.08);
-      if (rng() < (d0.aaBattery ? 0.8 : 0.12) * 0.35 * air * dt * (1 - d / R * 0.5)) airHit(a, rnd(8, 16), d0.aaBattery ? 'bateria ZU-23' : 'torre de guarda');
+      if (rng() < (d0.aaBattery ? (sam ? 0.95 : 0.8) : 0.12) * 0.35 * air * dt * (1 - d / R * 0.5)) airHit(a, rnd(8, 16) * (sam ? 2 : 1), sam ? 'bateria SAM' : d0.aaBattery ? 'bateria ZU-23' : 'torre de guarda');
     }
   }
   // baterias também derrubam drones FPV
@@ -1533,21 +1534,37 @@ function updateTowers(dt) {
     if (!b.built || !B[b.type].tower) continue;
     b.cd -= dt; if (b.cd > 0) continue;
     if ((b.store.ammo || 0) < 0.003) continue; // sem munição no ninho
-    const cx = b.x + 0.5, cy = b.y + 0.5, R = mToTiles(1200);
-    let best = null, bd = R;
-    for (const e of G.units) if (e.alive && e.side === 1 && e.seen0) { const d = dist(cx, cy, e.x, e.y); if (d < bd) { bd = d; best = e; } }
-    if (!best) continue;
-    b.cd = 0.6;
-    b.store.ammo -= 1 / 400;
-    const fake = { kind: 'bld', x: cx, y: cy, vet: 0, moving: false, side: 0, crew: 1, maxCrew: 1, id: -b.id, kills: 0, flashT: 0 };
-    const wd = WEAPONS.kord;
-    const p = clamp(0.4 * (1 - 0.5 * bd / R) * sizeFactor(best), 0.05, 0.9);
-    fxTracer(cx, cy, best.x, best.y, '#ffd27a', 0.07);
-    if (rng() < p) {
-      if (best.kind === 'inf') infCasualties(best, Math.floor(0.5 + rng()), null);
-      else armorHit(best, cx, cy, wd.ammo.AP, bd);
+    const d = B[b.type], cx = b.x + b.w / 2, cy = b.y + b.h / 2, R = mToTiles(1200);
+    // Centro de Comando da Guarda: torres por perto atiram mais rápido e mais forte
+    let cmd = 0; for (const o of G.buildings) if (o.built && B[o.type].command && dist(bcx(o), bcy(o), cx, cy) < 22) cmd++;
+    cmd = Math.min(2, cmd);
+    let best = null, bd = R, bs = -1e18;
+    for (const e of G.units) {
+      if (!e.alive || e.side !== 1 || !e.seen0) continue;
+      const dd = dist(cx, cy, e.x, e.y); if (dd > R) continue;
+      let sc = -dd;
+      if (d.atGun) sc += e.kind === 'veh' ? 80 : e.kind === 'inf' ? 8 : 0; // canhão AT: veículo primeiro
+      else sc += e.kind === 'inf' ? 30 : e.kind === 'veh' ? 12 : 0;        // ninhos de MG: infantaria primeiro
+      if (sc > bs) { bs = sc; best = e; bd = dd; }
     }
-    if (best.kind === 'inf') best.supp = Math.min(100, best.supp + 12);
+    if (!best) continue;
+    b.cd = (d.atGun ? 2.0 : 0.8) / (1 + 0.15 * cmd);
+    b.store.ammo -= 1 / 400;
+    fxTracer(cx, cy, best.x, best.y, d.atGun ? '#ffb070' : '#ffd27a', 0.07);
+    if (d.atGun) {
+      const p = clamp(0.55 * (1 + 0.12 * cmd) * (1 - 0.4 * bd / R) * sizeFactor(best), 0.1, 0.93);
+      if (rng() < p) {
+        if (best.kind === 'veh') armorHit(best, cx, cy, { kind: 'ke', pen: 320 * (1 + 0.15 * cmd), inf: 0.6, blast: 0.7, bld: 70 }, bd);
+        else if (best.kind === 'inf') { infCasualties(best, 1, null); best.supp = Math.min(100, best.supp + 20); }
+      }
+    } else {
+      const p = clamp(0.4 * (1 + 0.2 * cmd) * (1 - 0.5 * bd / R) * sizeFactor(best), 0.05, 0.93);
+      if (rng() < p) {
+        if (best.kind === 'inf') infCasualties(best, Math.floor(1 + rng() * (1 + cmd * 0.5)), null);
+        else armorHit(best, cx, cy, WEAPONS.kord.ammo.AP, bd);
+      }
+      if (best.kind === 'inf') best.supp = Math.min(100, best.supp + 16);
+    }
   }
 }
 

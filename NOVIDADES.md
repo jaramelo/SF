@@ -1,3 +1,14 @@
+# Update 0.36 — Defesa em camadas: vence raid sem exército enorme
+
+Quatro defesas novas que fazem a cidade se defender com estrutura, não só com gente:
+
+- **Torre de Metralhadora Pesada** (1×1): ninho elevado, cadência alta e prioridade contra infantaria.
+- **Canhão Antitanque BS-3 100 mm** (2×2): prioriza veículos e tem alta penetração (320 mm, +15% por Centro de Comando).
+- **Bateria SAM de Mísseis** (2×2): contra aeronaves, ~2× o dano da ZU-23 e chance bem maior de acerto.
+- **Centro de Comando da Guarda** (3×3): torres num raio amplo atiram mais rápido (+15%/nível) e mais forte (+20%/nível, até 2), e a **guarnição do Palácio** passa a segurar até −70% de dano (era −55% sem ele).
+- Torres agora escolhem o alvo pela função (AT contra blindados, MG contra infantaria) e o Palácio tem proteção real por tropas por perto.
+- Teste novo `test_defesa.js` (4 checagens: MG abate esquadrão, AT fere blindado, comando reduz 450→300 de dano, SAM atinge aeronave); `test_comando`, `test_services`, `test_pvp` (hashes idênticos) e cenário de 100 dias verdes.
+
 # Update 0.35 — Água distribuída e guarnição do Palácio
 
 - **Poço e captação abastecem moradias**: além de produzir o recurso água, o poço agora fornece 400 moradores pela rede (antes só a ETA tinha capacidade de abastecimento, então cidade sem ETA ficava com água em 0% nas casas). ETA segue com 2.200.
