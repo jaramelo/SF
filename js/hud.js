@@ -3,22 +3,26 @@
 // HUD (0.24): modo compacto (F3) e barra de recursos curta. Menos painéis
 // ao mesmo tempo; tudo reversível e lembrado entre sessões.
 // =====================================================================
-Object.assign(UI, { hudCompact: false, resShort: false });
+// Densidade em 3 níveis (pesquisa de HUD: divulgação progressiva e faixas de prioridade):
+// 0 completa · 1 compacta (esconde referência: log, minimapa, camadas) · 2 mínima (só o essencial)
+Object.assign(UI, { hudLevel: 0, hudCompact: false, resShort: false });
 function applyHud() {
+  UI.hudCompact = UI.hudLevel >= 1;
   try {
     if (typeof document !== 'undefined' && document.body) {
-      document.body.classList.toggle('hud-compact', !!UI.hudCompact);
+      document.body.classList.toggle('hud-compact', UI.hudLevel >= 1);
+      document.body.classList.toggle('hud-min', UI.hudLevel >= 2);
       const r = document.getElementById('res');
       if (r && r.classList) r.classList.toggle('short', !!UI.resShort);
     }
   } catch (e) { /* HUD nunca derruba o jogo */ }
-  try { localStorage.setItem('sdf_hud', JSON.stringify({ c: !!UI.hudCompact, r: !!UI.resShort })); } catch (e) { /* sem armazenamento */ }
+  try { localStorage.setItem('sdf_hud', JSON.stringify({ l: UI.hudLevel, r: !!UI.resShort })); } catch (e) { /* sem armazenamento */ }
 }
 function toggleHud(key) {
-  if (key === 'res') UI.resShort = !UI.resShort; else UI.hudCompact = !UI.hudCompact;
+  if (key === 'res') UI.resShort = !UI.resShort; else UI.hudLevel = (UI.hudLevel + 1) % 3;
   applyHud();
   const chk = typeof document !== 'undefined' ? document.getElementById('chkHud') : null;
-  if (chk) chk.checked = UI.hudCompact;
+  if (chk) chk.checked = UI.hudLevel >= 1;
 }
 // grupos recolhíveis do trilho e das camadas (lembrados entre sessões)
 function hudCollapseState() { try { return JSON.parse(localStorage.getItem('sdf_collapse') || '{}'); } catch (e) { return {}; } }
@@ -56,7 +60,9 @@ function hudSetupResourceLinks() {
 }
 
 (function hudBoot() {
-  try { const s = JSON.parse(localStorage.getItem('sdf_hud') || '{}'); UI.hudCompact = !!s.c; UI.resShort = !!s.r; } catch (e) { /* sem armazenamento */ }
+  let salvo = false;
+  try { const s = JSON.parse(localStorage.getItem('sdf_hud') || '{}'); if (s.l !== undefined) { UI.hudLevel = s.l; salvo = true; } UI.resShort = !!s.r; } catch (e) { /* sem armazenamento */ }
+  if (!salvo && typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 1100) UI.resShort = true; // tela estreita: barra curta por padrão
   window.addEventListener('load', () => {
     applyHud();
     const rb = document.getElementById('resbar');

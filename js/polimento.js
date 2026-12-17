@@ -48,7 +48,7 @@ function debtDay() {
   if (G.loan && G.time >= G.loan.due) loanDue();
   if (m >= 0) { G.debtDays = 0; return; }
   const debt = -m;
-  G.res.money -= debt * 0.012; // juros de 1,2% ao dia
+  G.res.money -= debt * 0.004; // juros de 0,4% ao dia: aperta, mas dá tempo de reagir
   if (debt > 300) {
     s.morale = Math.max(0, s.morale - 1); s.loyalty = Math.max(0, s.loyalty - 1);
     if (G.politics) G.politics.blocs.sindicatos.approval -= 1.5;
@@ -63,9 +63,9 @@ function debtDay() {
   if (debt > 1500 && !G.activeEvent && !G.loan && (G.evCd.credores || 0) <= G.time) { G.evCd.credores = G.time + 20; showEvent(creditorEvent(debt)); }
 }
 function creditorEvent(debt) {
-  const amt = Math.round(Math.max(2000, debt * 1.2) / 100) * 100;
-  return { title: 'Os Credores Batem à Porta', text: `A dívida pública chegou a ${Math.round(debt)}₴ e os funcionários estão sem salário. Banqueiros de Nova Hanse oferecem um empréstimo de ${amt}₴, a pagar ${Math.round(amt * 1.3)}₴ em 30 dias.`, options: [
-    { label: `Aceitar o empréstimo (+${amt}₴)`, desc: 'Se não pagar em 30 dias: Hanse −30, moral −10 e a dívida volta com multa.', fx: () => { G.res.money += amt; G.loan = { amount: Math.round(amt * 1.3), due: G.time + 30 }; } },
+  const amt = Math.round(Math.min(8000, Math.max(2000, debt * 1.1)) / 100) * 100;
+  return { title: 'Os Credores Batem à Porta', text: `A dívida pública chegou a ${Math.round(debt)}₴ e os funcionários estão sem salário. Banqueiros de Nova Hanse oferecem um empréstimo de ${amt}₴, a pagar ${Math.round(amt * 1.15)}₴ em 30 dias.`, options: [
+    { label: `Aceitar o empréstimo (+${amt}₴)`, desc: 'Se não pagar em 30 dias: Hanse −30, moral −10 e a dívida volta com multa.', fx: () => { G.res.money += amt; G.loan = { amount: Math.round(amt * 1.15), due: G.time + 30 }; } },
     { label: 'Vender bens do Estado', desc: 'Liquidação de estoques: metade do aço e do concreto vira dinheiro.', fx: () => { const v = Math.round((G.res.steel || 0) * 0.5 * (RES.steel.price || 15) + (G.res.concrete || 0) * 0.5 * (RES.concrete.price || 5)); G.res.steel *= 0.5; G.res.concrete *= 0.5; G.res.money += v; log(`Liquidação: +${v}₴.`, 'event'); } },
     { label: 'Recusar e cortar gastos', desc: 'Moral −6; sindicatos −10.', fx: () => { G.soc.morale -= 6; if (G.politics) G.politics.blocs.sindicatos.approval -= 10; } },
   ] };

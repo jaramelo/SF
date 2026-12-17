@@ -593,9 +593,8 @@ function scheduleRaids() {
   if (G.time > 30 && G.factions.hanse.rel < -25) w.hanse = 1.2;
   // agressores sem Estado: tribos (mais no frio), gangues (favelas e moral baixa), PMC contratada por um vizinho hostil
   if (G.time > 14) w.tribos = 1 + (seasonIdx() === 3 ? 1 : 0);
-  const fav = G.buildings.filter(b => b.type === 'favela').length;
-  const gp = typeof gangPressure === 'function' ? gangPressure() : 0; // crime alto e pouca polícia engordam as gangues
-  if (G.time > 8 && (fav > 0 || G.soc.morale < 40 || gp > 0.5)) w.gangues = clamp(0.4 + fav * 0.25 + (G.soc.morale < 40 ? 0.8 : 0) + gp, 0, 3.5);
+  // gangues não são exército invasor: ficam no sistema de crime/polícia (G.gangs), não nas incursões.
+  // Ataques à cidade vêm só de invasões de facções armadas.
   if (G.time > 30 && ['krivoy', 'rionegro', 'hanse'].some(f => G.factions[f] && G.factions[f].rel < -20)) w.pmc = 1;
   for (const f in w) if (facState(f).tribute > G.time || regionBlocksRaid(f)) delete w[f];
   for (const f in w) if (G.region && G.region.fac[f] && G.region.fac[f].hungry) w[f] *= 1.6;

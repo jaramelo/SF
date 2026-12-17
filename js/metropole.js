@@ -20,7 +20,7 @@ function ensureMetro() {
   if (!G.poll || G.poll.length !== PW * PH) G.poll = new Uint8Array(PW * PH);
   else if (!(G.poll instanceof Uint8Array)) G.poll = Uint8Array.from(G.poll);
   G.floods = G.floods || [];
-  if (G.autoNets === undefined) G.autoNets = { power: true, water: true }; // 0.10: energia+água acompanham ruas novas por padrão (saves antigos mantêm o que tinham)
+  if (G.autoNets === undefined) G.autoNets = { power: true, water: true, heat: true }; // energia+água+calor acompanham ruas novas (sem calor, o inverno mata mesmo com caldeira)
   G.disasterLog = G.disasterLog || [];
   if (!TRAF || TRAF.length !== MAP_W * MAP_H) TRAF = new Float32Array(MAP_W * MAP_H);
   if (ensureMetro._g !== G) { ensureMetro._g = G; TRAF.fill(0); } // partida nova: trânsito antigo não vaza

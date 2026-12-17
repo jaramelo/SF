@@ -1,3 +1,13 @@
+# Update 0.33 — Dívida, inverno, gangues, HUD em níveis, Povoado de verdade e menu limpo
+
+- **Dívida menos punitiva**: juros da dívida pública caem de 1,2% para 0,4%/dia; o empréstimo emergencial dos credores foi limitado (máx. 8.000₴) e a devolução caiu de 1,3× para 1,15×.
+- **Inverno**: a rede de calor agora acompanha as ruas novas por padrão (junto de energia e água). Antes, casas longe da caldeira congelavam mesmo com caldeira funcionando.
+- **Gangues não são mais exército invasor**: saíram das incursões (`w.gangues`); continuam no sistema de crime/polícia (`G.gangs`). Ataques à cidade vêm só de invasões de facções.
+- **HUD em 3 densidades** (F3 cicla): completa → compacta (esconde log, minimapa, camadas, grupos) → mínima (só o essencial). Baseada em pesquisa de HUD: divulgação progressiva, faixas de prioridade e consistência. Em telas estreitas a barra de recursos já nasce curta.
+- **Povoado de verdade**: o cenário pequeno não reusa mais o kit do "Cidade do zero" — é um vilarejo próprio (21 prédios: palácio, 5 casas, fonte, mercado, horta, 1 gerador, caldeira, logística mínima) com zona pintada.
+- **Menu limpo**: a cidade gerada não aparece mais atrás do menu inicial (fundo opaco e câmera parada).
+- Testes: censo/HUD, metrópole, polimento (dívida), comando, zoneamento, menu e 100 dias do Povoado verdes.
+
 # Update 0.32.1 — Auditoria com 4 bots em paralelo
 
 - **4 bots jogaram em paralelo por 240 dias** (pop/Povoado, status/Povoado, domínio/Povoado e pop/Campanha), cada um gravando **log completo de tudo que faz**: ruas (e falhas), prédios, minas, compras/vendas com valor em ₴, recrutamentos, ônibus, caminhões, foco militar, expedições, leis, orçamento, escolhas de evento, anomalias e erros (arquivos em `_tests/logs/bots/`).

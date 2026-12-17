@@ -314,18 +314,29 @@ function buildEmptyStart(P, C, owner) {
 // Reusa o kit de fundação e acrescenta o que faz o ciclo visível: cinco casas ao
 // longo de uma rua, zona residencial pintada, hortas e um mercado (no kit).
 function buildVillageStart(P) {
-  buildEmptyStart(P);
   const [CX, CY] = CITY_C;
+  const put = (type, x, y, extra) => { // encaixa perto do ponto pedido (avenidas herdadas ocupam o centro)
+    for (let r = 0; r <= 16; r++) for (let a = 0; a < 6.28; a += 0.35) {
+      const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r);
+      if (canPlace(type, px, py, true, 0).ok) return P(type, px, py, extra);
+    }
+    console.warn('povoado: sem lugar para', type); return null;
+  };
   const street = (x0, y0, x1, y1) => addStreet([x0, y0], [x1, y1], null, 'rua', { free: true });
-  street(CX - 28, CY + 10.5, CX + 28, CY + 10.5);
-  street(CX + 0.5, CY - 14, CX + 0.5, CY + 28);
-  for (let i = 0; i < 5; i++) { // cinco casas, com folga de encaixe
-    let hb = null;
-    for (const [dx, dy] of [[-18 + i * 8, 12.5], [-18 + i * 8, 13.5], [-18 + i * 8 + 1, 12.5], [-18 + i * 8 - 1, 12.5], [-18 + i * 8, 14.5]]) { if (!canPlace('z_casa', CX + dx, CY + dy, true, 0).ok) continue; hb = P('z_casa', CX + dx, CY + dy); if (hb) break; }
-  }
-  for (let x = CX - 24; x <= CX + 24; x += 2) for (let y = CY + 11; y <= CY + 18; y += 2) paintZone(x, y, 1, 5); // zona residencial
-  P('z_horta', CX + 20, CY + 2); P('z_horta', CX + 20, CY - 3); // comida de subsistência
-  P('ponto', CX - 2, CY + 10.5, null, 6); // parada de ônibus inicial
+  street(CX - 24, CY + 12.5, CX + 24, CY + 12.5);
+  street(CX - 14.5, CY - 16, CX - 14.5, CY + 20);
+  // núcleo mínimo: palácio, obras, logística e estoque
+  put('prefeitura', CX - 8, CY - 10); put('escritorio', CX + 8, CY - 6); put('distribuicao', CX + 9, CY + 2);
+  put('armazem', CX - 10, CY + 2); put('patio', CX - 14, CY - 6); put('silo', CX - 9, CY - 8); put('tanque', CX - 12, CY + 9);
+  // energia, água e calor: o kit de sobrevivência
+  put('gerador', CX + 6, CY - 11); put('subestacao', CX + 2, CY - 3);
+  put('pocoAgua', CX + 14, CY + 6); put('reservatorio', CX + 18, CY + 9); put('eta', CX + 17, CY + 2);
+  put('caldeira', CX - 12, CY + 16);
+  // a vida do povoado: mercado, horta e cinco casas
+  put('mercado', CX + 10, CY + 16); put('z_horta', CX + 20, CY + 16);
+  for (let i = 0; i < 5; i++) put('z_casa', CX - 18 + i * 7, CY + 15);
+  for (let x = CX - 22; x <= CX + 22; x += 2) for (let y = CY + 11; y <= CY + 18; y += 2) paintZone(x, y, 1, 4);
+  put('ponto', CX - 4, CY + 12.5, null, 6);
 }
 
 function buildPortExtras(P) { // river port scenario: wharves on the west bank, straddling land and water
