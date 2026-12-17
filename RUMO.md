@@ -68,3 +68,17 @@
 
 ### 1.0 â€” LanÃ§amento no itch.io
 - TraduÃ§Ã£o para inglÃªs, Ã­cone e instalador, pÃ¡gina no itch.io.
+
+## Alvos de balanceamento vindos dos bots (0.32)
+
+32 execuções completas do bot jogador (5 táticas × modos Povoado/Campanha, 300 dias). Nenhuma venceu o alvo estrito; marco de 1.000 habitantes alcançado várias vezes (picos 1.486–1.721). Em comum nas melhores: satisfação final acima da mediana e calor alto. O que mata todas, por ordem:
+
+1. **Bens de consumo** zerados no fim (0–17%) — cadeia de bens e distribuição às lojas.
+2. **Saúde** (0–15%) — medicamentos e postos/hospital escalando com a população.
+3. **Água** (9–34%) — poços/ETA/rede escalando.
+4. **Calor/carvão** — mina e reserva antes do inverno, com alerta antecipado.
+5. **Serviços acima da arrecadação** — custo dos serviços vs. imposto em cidade pequena.
+6. **Exército acima do teto** quando a população cai (custo insustentável).
+7. **Incursões** escalando mais rápido que a defesa do Palácio.
+
+Análise detalhada: jogos/_tests/logs/bots/ANALISE.md (fora do repositório).
