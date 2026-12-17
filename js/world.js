@@ -472,6 +472,11 @@ function clearRubble(x, y) {
 
 function damageBuilding(b, dmg, attackerSide) {
   if (!b || b.hp <= 0) return;
+  if (b.type === 'prefeitura' && !b.owner && attackerSide && attackerSide !== 0) { // guarnição protege o Palácio
+    let guard = 0;
+    for (const u of G.units) if (u.alive && u.side === 0 && u.kind !== 'drone' && dist(u.x, u.y, bcx(b), bcy(b)) < 14) guard += u.kind === 'inf' ? u.men : 2;
+    if (guard > 0) dmg *= clamp(1 - guard * 0.01, 0.45, 1);
+  }
   b.hp -= dmg;
   if (B[b.type].explosive && b.hp < b.maxHp * 0.3 && rng() < 0.04 * (dmg / 50)) {
     log(`${B[b.type].name} pegou fogo e explodiu!`, 'bad');

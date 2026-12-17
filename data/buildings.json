@@ -1932,7 +1932,8 @@
       48,
       40
     ],
-    "poco": true
+    "poco": true,
+    "water": 400
   },
   "reservatorio": {
     "name": "Reservatório de Água",

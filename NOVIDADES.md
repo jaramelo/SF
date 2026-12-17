@@ -1,3 +1,9 @@
+# Update 0.35 — Água distribuída e guarnição do Palácio
+
+- **Poço e captação abastecem moradias**: além de produzir o recurso água, o poço agora fornece 400 moradores pela rede (antes só a ETA tinha capacidade de abastecimento, então cidade sem ETA ficava com água em 0% nas casas). ETA segue com 2.200.
+- **Guarnição protege o Palácio**: o dano de atacantes ao Palácio é reduzido conforme soldados leais por perto (raio de 14 tiles), até −55%. Manter tropas em casa agora tem efeito real em vez de só contar no placar de força.
+- `test_metropole`, `test_economy`, `test_services` e `test_pvp` (hashes idênticos) verdes.
+
 # Update 0.34 — Balanceamento guiado pelos bots: bens, saúde, serviços, exército e incursões
 
 Atacando os alvos que 32 execuções do bot jogador expuseram (`RUMO.md`):
