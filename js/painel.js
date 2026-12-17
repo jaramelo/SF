@@ -54,6 +54,10 @@ function globalAlerts() {
   const fav = G.buildings.filter(b => b.type === 'favela').length;
   if (fav > 0 && totalPop() > 0) out.push({ id: 'g_favela', icon: '⛺', title: `${fav} favela${fav > 1 ? 's' : ''}`, sev: 1, tip: 'Há gente sem moradia. Construa blocos habitacionais ou pinte zonas residenciais junto às ruas.', cat: 'hab' });
   if (G.soc.morale < 30) out.push({ id: 'g_morale', icon: '😠', title: 'Moral baixa', sev: 2, tip: 'Com moral baixa a produção cai e surgem protestos. Melhore comida, calor, serviços e leis (Sociologia / Governo).', open: 'soc' });
+  const carvao = G.res.coal || 0;
+  if (carvao < 30 && G.buildings.some(b => b.built && (B[b.type].heatOut || (B[b.type].in && B[b.type].in.coal)))) out.push({ id: 'g_coal', icon: '⛏', title: `Carvão baixo (${Math.round(carvao)} t): calor em risco`, sev: carvao < 10 ? 3 : 2, tip: 'Sem carvão a caldeira e a termelétrica param e o inverno mata. Abra uma Mina de Carvão numa jazida (Indústria) ou compre briquete/carvão de quem vende (Comércio).', cat: 'ind' });
+  const vazias = G.buildings.filter(b => b.built && B[b.type].shop && (b.store.goods || 0) < 0.5).length;
+  if (vazias) out.push({ id: 'g_goods', icon: '📦', title: `${vazias} loja(s) sem bens de consumo`, sev: 1, tip: 'Sem bens as casas perdem satisfação. Produza em oficinas/fábricas, importe de Nova Hanse (Comércio) ou reduza o consumo.', open: 'trade' });
   if (G.labor.total > 50 && G.labor.idle / G.labor.total > 0.45) out.push({ id: 'g_unemp', icon: '🪑', title: `${Math.round(G.labor.idle / G.labor.total * 100)}% ociosos`, sev: 0, tip: 'Muita gente sem trabalho. Construa indústrias e serviços ou ligue os bairros às fábricas por ônibus.', cat: 'ind' });
   return out;
 }

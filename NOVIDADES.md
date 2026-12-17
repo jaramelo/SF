@@ -1,3 +1,15 @@
+# Update 0.34 — Balanceamento guiado pelos bots: bens, saúde, serviços, exército e incursões
+
+Atacando os alvos que 32 execuções do bot jogador expuseram (`RUMO.md`):
+
+- **Bens de consumo e remédios**: a importação automática agora compra bens quando as lojas estão vazias e o estoque zerado, e o limiar de remédios subiu (2 → 6 t), segurando a satisfação.
+- **Alertas acionáveis**: aviso de **carvão baixo (calor em risco)** com atalho para a indústria e de **lojas sem bens**, com link para o comércio.
+- **Custo dos serviços proporcional à cidade**: a verba de cada departamento escala com a população (0,55× em vilarejo → 1,15× em metrópole), para o custo fixo de serviços não estrangular cidades pequenas.
+- **Exército insustentável**: com o exército bem acima do teto e o Tesouro no vermelho, soldados excedentes são dispensados todo dia (voltam à população civil) em vez de falir o Estado.
+- **Incursões**: a escalada tardia foi limitada (máx. 2,2×) para a defesa conseguir acompanhar; a rampa inicial suave dos primeiros 30 dias foi mantida.
+- **Caldeira mais eficiente**: 5 t de carvão por dia em vez de 8, esticando a reserva no inverno.
+- `test_economy`, `test_comando` e `test_metropole` verdes; 2 cenários de 100 dias estáveis.
+
 # Update 0.33 — Dívida, inverno, gangues, HUD em níveis, Povoado de verdade e menu limpo
 
 - **Dívida menos punitiva**: juros da dívida pública caem de 1,2% para 0,4%/dia; o empréstimo emergencial dos credores foi limitado (máx. 8.000₴) e a devolução caiu de 1,3× para 1,15×.

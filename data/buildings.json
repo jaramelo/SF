@@ -450,7 +450,7 @@
     "hp": 600,
     "workers": 10,
     "in": {
-      "coal": 8
+      "coal": 5
     },
     "power": 0.4,
     "height": 4,

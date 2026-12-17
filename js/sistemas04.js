@@ -215,10 +215,12 @@ function eventsJsonDay() {
 function autoImportDay() {
   if (!s04on()) return;
   const crit = new Set(['food', 'diesel', 'medicine']);
+  // bens de consumo: lojas vazias e estoque zerado = casas infelizes; importa enquanto der
+  if ((G.res.goods || 0) < 5 && G.buildings.some(b => b.built && B[b.type].shop && (b.store.goods || 0) < 1)) crit.add('goods');
   for (const b of G.buildings) if (b.built && b.starved && b.lack) crit.add(b.lack);
   G.autoImpCd = G.autoImpCd || {};
   for (const k of crit) {
-    if (!RES[k] || (G.res[k] || 0) > (k === 'medicine' ? 2 : 5)) continue;
+    if (!RES[k] || (G.res[k] || 0) > (k === 'medicine' ? 6 : 5)) continue;
     if ((G.res.money || 0) < 100) continue; // sem caixa: importação automática para (não falir em silêncio)
     if (G.time < (G.autoImpCd[k] || 0)) continue;
     const fid = Object.keys(FACTIONS).find(f => FACTIONS[f].sells && FACTIONS[f].sells[k] && G.factions[f] && G.factions[f].rel >= -30 && !(G.region && G.region.diplo[f] && (G.region.diplo[f].embargo || G.region.diplo[f].war)));

@@ -604,7 +604,7 @@ function scheduleRaids() {
   G.forceRaid = null;
   if (!fid) { let tot = 0; for (const f in w) tot += w[f]; let r = rng() * tot; for (const f in w) { r -= w[f]; if (r <= 0) { fid = f; break; } } }
   if (!fid) fid = 'bandos';
-  const s = (0.7 + G.time / 24) * facState(fid).strength * (G.time < 30 ? clamp(0.4 + G.time / 75, 0.4, 1) : 1); // early raids start weaker, full strength from day 30
+  const s = Math.min(2.2, 0.7 + G.time / 36) * facState(fid).strength * (G.time < 30 ? clamp(0.4 + G.time / 75, 0.4, 1) : 1); // early raids start weaker; late escalation is capped so defense can keep up
   const edge = FACTIONS[fid].edge === '?' ? pick(['N', 'S', 'W']) : FACTIONS[fid].edge;
   const comp = raidComposition(fid, s);
   const lead = G.cov.sigint > 0 ? rnd(2.2, 3) : rnd(0.3, 1);

@@ -32,9 +32,11 @@ function districtMult(b) {
 function deptMult(b) { const B0 = ensureBudget(), dp = deptOf(b.type); if (!dp) return 1; return (B0.dept[dp] / 100) * districtMult(b); }
 function deptCostDay() {
   const B0 = ensureBudget(), D = ECO().depts, by = {};
+  // o custo fixo de um serviço não pode estrangular uma cidade pequena: escala com o tamanho
+  const escala = clamp(0.55 + totalPop() / 2500, 0.55, 1.15);
   for (const b of G.buildings) {
     if (!b.built) continue; const dp = deptOf(b.type); if (!dp) continue;
-    const c = D[dp].cost * Math.max(1, b.w * b.h / 4) * (B0.dept[dp] / 100) * districtMult(b);
+    const c = D[dp].cost * Math.max(1, b.w * b.h / 4) * (B0.dept[dp] / 100) * districtMult(b) * escala;
     by[dp] = (by[dp] || 0) + c;
   }
   // só a malha urbana é conservada pelo Estado: rodovias herdadas cruzando 8 km de campo não entram na conta

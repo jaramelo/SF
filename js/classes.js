@@ -95,5 +95,16 @@ function classesDay() {
     }
     if (deserted >= 5) log(`Deserções: ${deserted} soldados sem soldo abandonaram as fileiras (alguns com o equipamento).`, 'bad');
   }
+  // exército acima do teto com o Tesouro no vermelho: dispensa os excedentes em vez de falir
+  const cap = soldierCap(), sc = soldierCount();
+  if (sc > cap * 1.15 && G.res.money < 0) {
+    let disp = 0;
+    for (const u of G.units) {
+      if (!u.alive || u.side !== 0 || u.kind !== 'inf' || u.merc || u.penal) continue;
+      if (u.men > 1 && rng() < 0.5) { u.men--; P.commoners++; disp++; }
+      if (soldierCount() <= cap) break;
+    }
+    if (disp) log(`Desmobilização: ${disp} soldados dispensados (exército ${sc} acima do teto ${cap} e Tesouro no vermelho).`, 'event');
+  }
 }
 registerSystem({ name: 'classes', phase: 'day', order: 58, fn: classesDay });
