@@ -236,10 +236,12 @@ function buildStartCity(P) {
   const [CX, CY] = CITY_C;
   const place = (type, x, y, extra, radius) => {
     const d = B[type];
-    let best = null;
+    let best = null, bestDep = -1;
     for (let r = 0; r <= (radius || 12); r++) for (let a = 0; a < 6.28; a += 0.35) {
       const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r);
-      if (canPlace(type, px, py, true, 0).ok) { best = [px, py]; break; }
+      const cp = canPlace(type, px, py, true, 0); if (!cp.ok) continue;
+      if (d.deposit === undefined) { best = [px, py]; break; }
+      if (cp.deposit > bestDep + 1e-6) { best = [px, py]; bestDep = cp.deposit; } // mina herdada fica sobre o veio, não na borda dele
     }
     if (!best) { console.warn('prédio inicial sem lugar:', type, x, y); return null; }
     return P(type, best[0], best[1], extra);

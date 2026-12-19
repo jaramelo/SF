@@ -200,10 +200,26 @@ function netsBlast(x, y, r) {
   for (let ty = Math.floor(y - r); ty <= y + r; ty++) for (let tx = Math.floor(x - r); tx <= x + r; tx++) {
     if (!inb(tx, ty) || dist(tx + 0.5, ty + 0.5, x, y) > r) continue;
     const k = idx(tx, ty);
-    for (const n of NETS) if (G.nets[n][k] && rng() < 0.6) { G.nets[n][k] = 0; hit++; }
+    for (const n of NETS) if (G.nets[n][k] && rng() < 0.6) { G.nets[n][k] = 0; hit++; (G.netBroken || (G.netBroken = [])).push([n, k, G.time]); }
   }
   if (hit) { G.netVer++; if (G.time - (G.netHitLog || -9) > 0.5) { G.netHitLog = G.time; log('Explosão rompeu linhas/tubulações: verifique as redes de energia, calor e água.', 'bad'); } }
 }
+
+// manutenção: trechos rompidos por explosão são religados no dia seguinte (0,05 t de aço cada), longe de inimigos
+const NET_FIX_STEEL = 0.05;
+function repairNetsDay() {
+  if (!G.netBroken || !G.netBroken.length) return;
+  const foes = G.units.filter(u => u.alive && u.side === 1); // equipes não entram onde ainda há combate (20 tiles)
+  let fixed = 0; const keep = [];
+  for (const e of G.netBroken) {
+    const x = e[1] % MAP_W, y = (e[1] / MAP_W) | 0;
+    if (G.time - e[2] < 1 || (G.res.steel || 0) < NET_FIX_STEEL || foes.some(u => Math.abs(u.x - x) < 20 && Math.abs(u.y - y) < 20)) { keep.push(e); continue; }
+    if (!G.nets[e[0]][e[1]]) { /* o cano já existia ali, inclusive sob prédio construído depois */ G.nets[e[0]][e[1]] = 1; G.res.steel -= NET_FIX_STEEL; fixed++; }
+  }
+  G.netBroken = keep;
+  if (fixed) { G.netVer++; log(`Manutenção religou ${fixed} trecho(s) de linhas e tubulações rompidos.`, 'good'); }
+}
+registerSystem({ name: 'reparo_redes', phase: 'day', order: 12, fn: repairNetsDay });
 
 // ---------- Renderização ----------
 function drawNets(overlay) {

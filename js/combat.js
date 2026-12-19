@@ -201,7 +201,7 @@ function orderRetreat(units) {
   }
 }
 function setStance(units, s) { for (const u of units) u.stance = s; }
-const STANCE_NAME = { defensiva: 'defensiva (atira sem sair do lugar)', agressiva: 'agressiva (persegue até ~400 m)', segurar: 'segurar fogo' };
+const STANCE_NAME = { defensiva: 'defensiva (atira e sai ao encontro de invasores a até ~560 m do posto)', agressiva: 'agressiva (persegue até ~400 m)', segurar: 'segurar fogo' };
 function unitKindKey(u) { return u.kind === 'veh' ? 'v:' + u.bp.name : 'i:' + u.type; }
 function orderAttack(units, target) {
   for (const u of units) { u.order = { type: 'attack', id: target.id }; u.target = target.id; u.path = null; u.repathT = 0; }
@@ -727,6 +727,7 @@ function updateRaids(dt) {
     r.units = r.units.filter(u => u.alive && !u.gone);
     const thr = { bandos: 0.35, rionegro: 0.5, krivoy: 0.62, comuna: 0.85, hanse: 0.45, tribos: 0.4, gangues: 0.3, pmc: 0.45 }[r.faction] || 0.6;
     if (!r.retreat && r.value0 > 0 && r.lost / r.value0 > thr) { r.retreat = true; log(`${FACTIONS[r.faction].short} está recuando!`, 'good'); }
+    if (!r.retreat && G.time - r.day > 4) { r.retreat = true; log(`${FACTIONS[r.faction].short} sem suprimentos: a coluna se retira.`, 'good'); } // unidade sem rota não fica acampada para sempre
     if (r.units.length === 0) r.done = true;
   }
   for (const r of G.raids.filter(r => r.done)) {
@@ -1067,9 +1068,10 @@ function thinkPlayer(u, best) {
   const o = u.order;
   if (!o) {
     // defesa de zona: ocioso que não está segurando fogo vai ao encontro de invasores avistados a até GUARD_R do seu posto
-    if (!best && u.stance !== 'segurar' && u.kind !== 'drone' && G.raids.some(r => r.spawned && !r.done)) {
+    const pvp = G.mode === 'pvp' && !(G.pvpDiplo && G.time < (G.pvpDiplo.napUntil || 0)); // no PvP (fora da trégua) a ameaça também é o exército do outro jogador
+    if (!best && u.stance !== 'segurar' && u.kind !== 'drone' && !hasIndirect(u) && (pvp || G.raids.some(r => r.spawned && !r.done))) {
       const a = u.anchor || [u.x, u.y]; let g = null, gd = GUARD_R;
-      for (const e of enemiesOf(u)) if (e.alive && e.raid && e.kind !== 'air' && seenBySide(e, 0)) { const d = dist(e.x, e.y, a[0], a[1]); if (d < gd) { gd = d; g = e; } }
+      for (const e of enemiesOf(u)) if (e.alive && (e.raid || pvp) && e.kind !== 'air' && seenBySide(e, u.side)) { const d = dist(e.x, e.y, a[0], a[1]); if (d < gd) { gd = d; g = e; } }
       if (g) { u.anchor = a; if (!u.path || u.pathI >= u.path.length || (u.repathT = (u.repathT || 0) - 0.4) <= 0) { u.path = findPath(u, g.x, g.y, 6000); u.pathI = 0; u.repathT = 3; } u.chasing = true; return; }
     }
     // postura agressiva: persegue inimigos avistados, mas sem se afastar mais de ~25 tiles de onde estava
@@ -1129,7 +1131,7 @@ function thinkEnemy(u, best) {
     }
     const U = r._ub || (r._ub = urbanBox());
     const away = u.x < U.x0 - 22 || u.x > U.x1 + 22 || u.y < U.y0 - 22 || u.y > U.y1 + 22;
-    if (u.vet >= 1 && u.retreating && !G.units.some(e => e.alive && e.side === 0 && dist(e.x, e.y, u.x, u.y) < 10)) { // recuo em ordem: veterano reagrupa em vez de debandar
+    if (u.vet >= 1 && u.retreating && !r.retreat && !G.units.some(e => e.alive && e.side === 0 && dist(e.x, e.y, u.x, u.y) < 10)) { // recuo em ordem: veterano reagrupa em vez de debandar
       u.retreating = false; u.fallback = false; u.morale = Math.max(u.morale, 35); u.path = null;
       if (u.seen0) fxText(u.x, u.y - 0.7, 'REAGRUPOU', '#a6e3a1');
       return;

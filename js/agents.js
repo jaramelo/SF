@@ -150,12 +150,14 @@ function assignJobs(only) { // only(a): optional cohort filter for the expensive
   }
 }
 function assignServices(only) { // only(a): optional cohort filter (smoothed over 3 days)
+  const near = new Map(); // moradores da mesma casa têm a mesma loja/escola mais próxima: uma busca por moradia
   for (const a of G.agents) {
     if (only && !only(a)) continue;
     const h = bById(a.home);
     a.shop = 0; a.school = 0; if (!h) continue;
-    const s = svcNear(h, s => B[s.type].shop || B[s.type].leisure, SHOP_R * 1.5); if (s) a.shop = s.id;
-    if (a.ageG === 'c') { const e = svcNear(h, s => B[s.type].school, SCHOOL_R); if (e) a.school = e.id; }
+    let n = near.get(h.id);
+    if (!n) { const s = svcNear(h, s => B[s.type].shop || B[s.type].leisure, SHOP_R * 1.5), e = svcNear(h, s => B[s.type].school, SCHOOL_R); n = [s ? s.id : 0, e ? e.id : 0]; near.set(h.id, n); }
+    a.shop = n[0]; if (a.ageG === 'c') a.school = n[1];
   }
 }
 
@@ -217,7 +219,7 @@ function socialDay() {
   syncAgents(); assignHomes();
   const cohort = a => (a.id % 3) === (Math.floor(G.time) % 3); // spread the daily peak over 3 days, keeping yesterday's assignments for the rest
   assignJobs(cohort); assignServices(cohort);
-  const W = agentW(), crowd = housingMult() > 1 ? 10 : 0, groups = {};
+  const W = agentW(), crowd = housingMult() > 1 ? 10 : 0, groups = {}, sfx = secretFx();
   let addicts = 0;
   for (const a of G.agents) {
     const home = bById(a.home), sat = home ? (home.sat !== undefined ? home.sat : 50) : 15;
@@ -228,7 +230,7 @@ function socialDay() {
       if (rng() < p) a.vice = rng() < 0.55 ? 1 : 2;
     } else if (a.vice && rng() < 0.012 * (a.job ? 1.6 : 0.5) * (G.cov && G.cov.clinics ? 1.5 : 1)) a.vice = 0;
     if (a.vice === 2) addicts++;
-    const target = 100 - sat + (unemp ? 20 : 0) + (home ? 0 : a.sheltered ? 10 : 25) + crowd + (100 - PL_approval(a.bloc)) / 4 - (a.cls === 2 ? 25 : 0) - faithBonus(a, home) + secretFx().griev - (a.fed ? 5 : 0) + classTaxGriev(a);
+    const target = 100 - sat + (unemp ? 20 : 0) + (home ? 0 : a.sheltered ? 10 : 25) + crowd + (100 - PL_approval(a.bloc)) / 4 - (a.cls === 2 ? 25 : 0) - faithBonus(a, home) + sfx.griev - (a.fed ? 5 : 0) + classTaxGriev(a);
     a.griev = clamp(a.griev + (clamp(target, 0, 100) - a.griev) * 0.1, 0, 100);
     a.crim = a.jail > G.time ? 0 : a.ageG === 'a' ? clamp(0.02 + (a.cls === 0 ? 0.05 : 0) + (unemp ? 0.12 : 0) + (home ? 0 : a.sheltered ? 0.06 : 0.15) + (a.vice === 2 ? 0.25 : a.vice ? 0.06 : 0) + G.soc.blackMarket / 500 + (a.gang ? 0.15 : 0) - policeCovAt(home || squat()) * 0.12 * (SVC().deterrence[G.laws.penal] || 1), 0, 0.9) : 0.01;
     a.bloc = blocOf(a);

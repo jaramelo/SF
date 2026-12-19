@@ -401,7 +401,7 @@ function sideAction(a) {
     case 'demolish': if (G.selB) { demolish(G.selB); G.selB = null; } break;
     case 'workPause': if (G.selB) { const e2 = toggleWorkPause(G.selB); if (e2) log(e2, 'bad'); } break;
     case 'privatize': if (G.selB) { const e2 = privatizeBuilding(G.selB); if (e2) log(e2, 'bad'); else G.selB = null; } break;
-    case 'repair': if (G.selB && G.res.steel >= 10) { G.res.steel -= 10; G.selB.condition = Math.min(100, G.selB.condition + 30); } else log('Aço insuficiente.', 'bad'); break;
+    case 'repair': if (G.selB && G.res.steel >= 10) { G.res.steel -= 10; G.selB.condition = Math.min(100, G.selB.condition + 30); if (G.selB.broken && G.selB.condition >= 55) { G.selB.priority = G.selB.broken.prio || 2; delete G.selB.broken; G.dirtyB = true; } } else log('Aço insuficiente.', 'bad'); break;
     case 'shop': openModal('shop'); break;
     case 'connect': if (G.selB) { const r = autoConnect(G.selB, true); if (r === -1) log('Não há caminho livre até a malha viária (raio 45).', 'bad'); else if (r === -2) log('Concreto insuficiente para a estrada.', 'bad'); else if (r > 0) log(`${r} tiles de estrada de terra construídos.`, 'good'); } break;
     case 'direct': if (sel[0]) enterDirect(sel[0]); break;

@@ -43,10 +43,8 @@ node tools/build-desktop.js    # exe Tauri em release/SoberaniaDeFerro/
 ## Testes
 
 ```powershell
-cd ..\_tests
-node test_zoning.js ..\soberania-de-ferro
-node test_pvp.js
-node fuzz_all.js 120 2
+node tests/run_all.js              # todas as suítes (headless, ~15 min)
+node tests/test_zoning.js .        # uma suíte
 ```
 
 ## Estrutura

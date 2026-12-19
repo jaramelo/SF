@@ -420,7 +420,7 @@ body.menu-open > :not(#mainMenu):not(#modal):not(canvas):not(script),body.menu-o
 /* HUD 0.37: título só no menu (libera a barra para os indicadores); objetivos param acima das Camadas */
 #title{display:none!important}
 #side{max-height:calc(100% - var(--hudH) - var(--resH) - 370px)}
-#stats{scrollbar-width:none}#stats::-webkit-scrollbar{display:none}.pill{flex:0 0 auto}
+#stats{scrollbar-width:none;justify-content:safe center}#stats::-webkit-scrollbar{display:none}.pill{flex:0 0 auto}
 @media (max-width:1800px){.pill{min-width:0;padding:4px 8px 6px 7px}.pill .pv small{display:none}} /* só ícone + valor; o rótulo fica na dica */
 body.menu-open #mini{visibility:hidden!important}
 </style>

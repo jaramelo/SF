@@ -125,3 +125,33 @@ Referência: todos os `.md` + bom senso de game design. Lidos: polimento, profun
 - **Bug:** havia dois tutoriais com o mesmo contador `G.tutStep`. A lista por dia (`TUT04`, `sistemas04.js`) avançava sozinha e fazia o tutorial central pular passos. Ela foi removida.
 - **Menu:** o cenário aparece ao fundo e o HUD e os avisos da partida ficam escondidos (`body.menu-open`). Ganhou layout lateral e a versão no rodapé; "Continuar" sem save some; o botão de feedback ficou no mesmo estilo dos outros.
 - **HUD:** o título do jogo sai da barra (fica só no menu). Abaixo de 1800 px, os indicadores mostram só ícone e valor (o rótulo fica na dica), sem barra de rolagem. O tutorial fica abaixo da barra de recursos e o painel de objetivos para acima das Camadas.
+
+## Fechamento da 0.37 (19/12/2026)
+
+Itens da revisão pré-lançamento:
+
+- **Tráfego determinístico:** as rotas ficam no par O-D, não no cache de `roadPath` que os moradores visuais enchem. Os caches de tráfego não vão mais ao save. Teste em `test_metropole`.
+- **Defesa de zona:**
+  - artilharia (tiro indireto) não sai do lugar;
+  - no PvP, fora da trégua, reage também ao exército rival;
+  - o texto da postura "defensiva" explica o raio.
+  - Testes em `test_defesa`.
+- **Campanha morria no 1º inverno (dia 70–80).** Três causas:
+  1. A mina herdada estava na borda da jazida (10% sobre carvão → 46% do nominal). O `place` dos cenários agora escolhe o lugar com mais jazida.
+  2. Explosões rompiam a tubulação para sempre (só uma linha no log). Agora a manutenção religa no dia seguinte, longe de inimigos, inclusive sob prédios construídos depois.
+  3. A cobertura de calor é de ~45% porque o bot não estende canos. É limitação do bot; o jogador estende.
+  - Resultado: o bot passa o 1º inverno e volta a crescer (1.400 hab. no dia 130). O 2º inverno ainda dói, pela cobertura de calor.
+- **Desempenho a 100 mil:** busca de loja/escola uma vez por moradia (não por morador), e `secretFx` uma vez por dia.
+- **Testes no repositório:** `tests/` + `node tests/run_all.js`. Os 31 passam.
+- **Interface:**
+  - conferida em 1366×768, 1600×900 e 1920×1080;
+  - barra de indicadores com `safe center`, sem cortar o 1º indicador;
+  - modal de Novo jogo e painel MP funcionam com o menu novo.
+
+**Achado, não corrigido** (entra na etapa de cenários): o `place` dos cenários não sai do laço externo ao achar lugar. Cada prédio inicial vai para o último anel livre do raio, não para o mais próximo do ponto planejado.
+
+**Validação de escala:** cidade sintética de 50 mil por 12 dias, sem erros nem NaN. Nenhuma partida real passou de ~1.600 habitantes.
+- **Mais duas causas da queda da campanha:**
+  - Uma incursão com unidade sem rota nunca terminava (uma unidade parada a 14 tiles da cidade). Agora a incursão recua após 4 dias.
+  - O botão Reparar subia a condição mas não tirava a marca de "quebrado". A termelétrica ficava desligada o inverno todo esperando peças. Corrigido no botão e na rotina diária.
+- **Resultado final no bot:** a campanha passa os 200 dias (dois invernos) e o Povoado tem pico de 951.

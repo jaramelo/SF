@@ -1,3 +1,36 @@
+# Update 0.37 — População única, cidade que cresce, defesa que reage e HUD limpo
+
+**População e classes num só sistema**
+- Moradores = operários + engenheiros + cientistas + elite (todas as idades); soldados, veteranos e feridos estão dentro deles. Fim das contas duplas (jovens, nascimentos repetidos, aposentadorias fantasma).
+- Mortes saem das classes na proporção certa e entram no placar de mortes; o golpe militar virou crise jogável (não fim de jogo seco).
+
+**Crescimento até cidades grandes**
+- Imigração preenche vagas: além da taxa base, entra até 20%/dia das vagas de emprego que têm moradia livre.
+- Demanda residencial também nasce de vagas de emprego sem casa (modelo RCI).
+- Doença calibrada (~0,1%/dia com cobertura parcial; antes até 0,6%).
+- Cidade de 100 mil: simulação de 4,4 → 2,75 ms por passo (tráfego e serviços dos moradores mais leves).
+
+**Defesa**
+- Defesa de zona: unidades ociosas (fora de "segurar fogo") saem ao encontro de invasores avistados a até ~560 m do posto e voltam depois. Artilharia fica atirando de longe; no PvP vale contra o exército rival fora da trégua.
+- Sem nenhuma torre, nenhuma incursão de força máxima derruba mais o Palácio (antes 1 T-72 bastava).
+- Manutenção religa no dia seguinte as linhas e tubulações rompidas por explosões (0,05 t de aço por trecho), inclusive sob prédios.
+- Incursão acampada há mais de 4 dias recua por falta de suprimentos (antes uma unidade sem rota ficava parada ao lado da cidade para sempre); veterano não "reagrupa" mais no meio de uma retirada geral.
+- Prédio quebrado que já foi reparado (botão Reparar ou manutenção) volta a operar na hora, sem ficar esperando peças — a termelétrica não fica mais desligada o inverno inteiro.
+
+**Resultado no bot jogador (mesma semente):** a campanha agora atravessa 200 dias e dois invernos (antes caía no dia 70–80); o Povoado chega a ~950 habitantes (antes 212).
+
+**Cenários**
+- A mina de carvão herdada da campanha (e da Portuária) agora fica sobre o veio: rendia 46% do nominal por estar na borda da jazida.
+
+**Menu inicial e HUD**
+- Menu lateral sobre o cenário vivo, sem avisos da partida por cima, com versão no rodapé.
+- HUD: título só no menu; indicadores sem cortes (ícone + valor abaixo de 1800 px, rótulo na dica); tutorial abaixo dos recursos; objetivos não invadem as Camadas.
+- Corrigido: um segundo tutorial avançava o contador por dia e fazia o tutorial guiado pular passos.
+
+**Técnico**
+- As suítes de teste agora vivem no repositório (`tests/`, `node tests/run_all.js`).
+- Tráfego determinístico (não depende do cache de rotas dos moradores visuais) — importante para o PvP em lockstep.
+
 # Update 0.36 — Defesa em camadas: vence raid sem exército enorme
 
 Quatro defesas novas que fazem a cidade se defender com estrutura, não só com gente:

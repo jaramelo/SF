@@ -4,7 +4,7 @@
 // GitHub e armazenamento local. Sem servidor: o jogador copia, baixa ou
 // abre uma issue já preenchida.
 // =====================================================================
-const GAME_VERSION = '0.36'; // manter igual ao topo do NOVIDADES.md
+const GAME_VERSION = '0.37'; // manter igual ao topo do NOVIDADES.md
 const RELATO_REPO = 'https://github.com/jaramelo/SF';
 const RELATO_EMAIL = ''; // preencha com seu e-mail para habilitar "Enviar por e-mail" no relato
 const RELATO_TIPOS = { bug: 'Bug', ideia: 'Ideia', balanco: 'Balanço', outro: 'Feedback' };

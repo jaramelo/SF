@@ -71,6 +71,7 @@ function repairSteel(b) { return clamp(Math.sqrt(b.w * b.h) * 1.6, 2, 14); }
 function breakdownDay() {
   for (const b of G.buildings) {
     const d = B[b.type]; if (!b.built || !d.workers || !(d.out || d.modes || d.gen)) continue;
+    if (b.broken && (b.condition || 0) >= 55) { b.priority = b.broken.prio || 2; delete b.broken; G.dirtyB = true; log(`${d.name} voltou a operar (já reparado).`, 'good'); continue; } // reparo manual/outro já trocou as peças
     if (b.broken) {
       // conserto: equipe de manutenção usa aço e eletrônicos (ou o dobro de aço)
       const steel = repairSteel(b), elec = steel * 0.25;

@@ -214,11 +214,12 @@ function trafficHour() {
   const od = G._od; if (!od.length) return;
   let wsum = 0; for (const o of od) wsum += o.w;
   const K = Math.min(80, od.length), jobC = {};
-  let fresh = 8; // rota nova custa ~4 ms numa cidade de 100 mil: no máximo 8 por hora, o resto usa o cache de roadPath
+  let fresh = 8; // rota nova custa ~4 ms numa cidade de 100 mil: no máximo 8 por hora
   for (let s = 0; s < K; s++) {
     let r = rng() * wsum, o = od[0]; for (const q of od) { r -= q.w; if (r <= 0) { o = q; break; } }
-    if (!(rcacheVer === G.roadVer && RCACHE.has(o.a * 100003 + o.b)) && fresh-- <= 0) continue;
-    const path = roadPath(o.a, o.b); if (!path || path.length < 2) continue;
+    // a rota fica no próprio par O-D (refeito por dia/malha): não depende do cache de roadPath, que os moradores visuais também enchem
+    if (o.p === undefined) { if (fresh-- <= 0) continue; o.p = roadPath(o.a, o.b); }
+    const path = o.p; if (!path || path.length < 2) continue;
     G._tPaths.push({ path, w: 0, job: o.job });
   }
   const w = G._tPaths.length ? trips / G._tPaths.length : 0; // o volume total de viagens se reparte entre as amostras válidas
