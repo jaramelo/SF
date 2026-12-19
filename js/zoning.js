@@ -30,7 +30,7 @@ function zoneDemand() {
   const idle = G.labor ? G.labor.idle : 0;
   const hungry = G.lastFoodRatio !== undefined && G.lastFoodRatio < 0.95 ? 60 : 0;
   G.zdem = {
-    res: clamp((homeless + (G.cov.favelaCap || 0) * 0.5) / 3 + attract + vacancy * 0.004, 0, 100), // shack dwellers and upgraders also demand housing
+    res: clamp((homeless + (G.cov.favelaCap || 0) * 0.5) / 3 + attract + vacancy * 0.004 + Math.max(0, jobVacancies() * famPerJob() - vacancy) / 4, 0, 100), // vagas de emprego sem moradia também pedem casas (RCI) // shack dwellers and upgraders also demand housing
     com: clamp(unserved / 12, 0, 100),
     ind: clamp(idle / 4, 0, 100),
     agr: clamp(hungry + idle / 12, 0, 100),

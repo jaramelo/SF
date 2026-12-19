@@ -90,3 +90,22 @@ Referência: todos os `.md` + bom senso de game design. Lidos: polimento, profun
 **Balanço:** nos primeiros 20 dias, a simulação passiva de 80 dias cresce igual à anterior (1.406 × 1.396 no dia 10).
 
 **Ainda separado:** a população do jogador 2 no PvP (`sistemas04.js`, `G.p1`) tem os nascimentos próprios.
+
+## Crescimento até 100 mil (19/12/2026)
+
+**Diagnóstico** (bot jogador, campanha e Povoado, mesma semente):
+- **Teto estrutural:** a imigração era só ~0,2% da população por dia. Sair de 1.330 para 100 mil levaria ~2.000 dias de jogo (~100 h reais).
+- **Ovo e galinha:** a demanda residencial nascia só dos sem-teto; vaga de emprego não puxava moradia.
+- **Doença:** mortes por doença de até 0,6%/dia matavam a moral. A campanha começa com 40–60% de água e 13–20% de saúde.
+
+**Mudanças:**
+- **Imigração** = a porcentagem de antes + 20%/dia das vagas casadas (moradia livre com emprego), × atratividade (`world.js`, `jobVacancies`, `famPerJob`).
+- **Demanda residencial** recebe as vagas de emprego sem moradia (modelo RCI, `zoning.js`).
+- **Doença:** ~0,1%/dia com cobertura pela metade; ~0,3%/dia no colapso.
+- **Tráfego:** no máximo 8 rotas novas por hora (o resto vem do cache). Cidade de 100 mil: de 4,4 para 2,75 ms por passo; `trafficHour` de 145 para 49 ms por hora.
+
+**Resultado:**
+- **Povoado:** sobrevive 200 dias, chega a 619 habitantes (pico 641). Antes morria no dia 83, com pico de 212.
+- **Campanha:** ainda cai no dia 70, mas por defesa (o Palácio é destruído) e por carvão no inverno. Esses ficam para as próximas etapas.
+
+**Pendente de desempenho a 100 mil:** picos de 100–270 ms (`commuteAllocate` ~65 ms/h; `moradores_dia` ~470 ms/dia).

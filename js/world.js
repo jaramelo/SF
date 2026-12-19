@@ -500,6 +500,10 @@ function damageBuilding(b, dmg, attackerSide) {
   }
 }
 
+// vagas de emprego abertas (prédios ativos sem equipe completa)
+function jobVacancies() { return G.buildings.reduce((a, b) => { const d = B[b.type]; return a + (b.built && b.priority > 0 && d.workers ? Math.round(d.workers * (1 - (b.staff || 0))) : 0); }, 0); }
+// moradores que cada vaga traz (o trabalhador e a família)
+function famPerJob() { return 1 / Math.max(0.35, (G.demo ? G.demo.a : 0.62) * 0.9); }
 function totalPop() { return G.pop.commoners + G.pop.engineers + (G.pop.scientists || 0) + (G.pop.elite || 0); }
 // Imigração mista (0.13): quem chega depende das vagas e da riqueza — elite com capital, técnicos, resto operários.
 function addImmigrants(n) {
@@ -870,18 +874,18 @@ function dailyUpdate() {
     const d = Math.floor(unheated * 0.035 * Math.min(2, (-8 - temp) / 10) * shelterF);
     if (d) { deaths += d; G.dayStats.coldDeaths += d; G.hist.coldDeaths = (G.hist.coldDeaths || 0) + d; log(`Frio de ${temp.toFixed(0)} °C: ${d} pessoas morreram congeladas em casas sem aquecimento.`, 'bad'); }
   }
-  const disease = (1 - waterR) * 0.004 + (1 - healthR) * 0.0015 + (s.health < 40 ? 0.002 : 0);
+  const disease = (1 - waterR) * 0.0015 + (1 - healthR) * 0.0006 + (s.health < 40 ? 0.001 : 0); // ~0,1%/dia com cobertura pela metade; ~0,3% no colapso
   const dd = Math.floor(pop * disease * (0.5 + rng()));
   if (dd) { deaths += dd; if (dd > 3) log(`Disenteria e infecções: ${dd} mortos (água sem tratamento, poucos hospitais).`, 'bad'); }
   killPop(deaths);
 
   // --- Crescimento, migração, fuga de cérebros (fluxo normal: vagas+moradia puxam, miséria empurra)
-  const jobsVac = G.buildings.reduce((a, b) => { const d = B[b.type]; return a + (b.built && b.priority > 0 && d.workers ? Math.round(d.workers * (1 - (b.staff || 0))) : 0); }, 0);
+  const jobsVac = jobVacancies();
   const housingVac = Math.max(0, (G.cov.housingCap || 0) - pop);
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
   // nascimentos, envelhecimento e mortes naturais: só em demoDay (profundidade.js)
-  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { addImmigrants(n); if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
+  if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2), fill = Math.min(housingVac, jobsVac * famPerJob()) * 0.2 * clamp(pull - push, 0, 1); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + fill + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { addImmigrants(n); if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
   else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { removePop(n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
     if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); addImmigrants(n); G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
