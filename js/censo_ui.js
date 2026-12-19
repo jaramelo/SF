@@ -8,19 +8,17 @@ function censoHTML() {
   const c = censo();
   const n = typeof fP === 'function' ? fP : v => Math.round(v).toLocaleString('pt-BR'); // convenção única de formato (porque_ui.js)
   const row = (l, v, fonte) => `<div class="kv"><span title="${esc(fonte)}">${l}</span><b>${n(v)}</b></div>`;
-  const pct = v => c.ativos > 0 ? Math.round(v / c.ativos * 100) + '%' : '—';
+  const pct = v => c.piramide.adultos > 0 ? Math.round(v / c.piramide.adultos * 100) + '%' : '—';
   return `<h2>Censo</h2><div class="small dim">População em pessoas, arredondada. Passe o mouse no nome para ver de onde vem cada número.</div><div class="cols">
     <div><h4>População</h4>
-      ${row('Ativos (podem trabalhar)', c.ativos, 'commoners + engenheiros + cientistas + elite (totalPop)')}
-      ${row('Jovens (sem trabalho ainda)', c.jovens, 'coorte de nascimentos, amadurece com o tempo')}
-      ${row('Estimada total', c.populacao, 'ativos + jovens')}
+      ${row('Moradores', c.populacao, 'operários + engenheiros + cientistas + elite (totalPop), todas as idades')}
       <h4>Força de trabalho</h4>
-      ${row('Disponível', c.trabalho.disponivel, 'laborPool: ativos × taxa legal, + creche/prisão, − soldados, feridos e veteranos')}
+      ${row('Disponível', c.trabalho.disponivel, 'laborPool: adultos × taxa legal, + creche/prisão, − soldados, feridos e veteranos')}
       ${row('Empregada', c.trabalho.empregado, 'quem foi alocado a vagas')}
       ${row('Ociosa', c.trabalho.ocioso, 'disponível sem vaga')}
       <h4>Moradia</h4>
       ${row('Capacidade', c.moradia.capacidade, 'soma das vagas habitacionais')}
-      ${row('Sem teto', c.moradia.sem_teto, 'ativos − capacidade')}
+      ${row('Sem teto', c.moradia.sem_teto, 'moradores − capacidade')}
     </div>
     <div><h4>Classes (por emprego)</h4>
       ${row('Operários', c.classes.operario, 'trabalhadores de produção')}
@@ -28,15 +26,15 @@ function censoHTML() {
       ${row('Militares sob armas', c.classes.militar, 'soldados ativos')}
       ${row('Comerciantes', c.classes.comerciante, 'lojas e térreos comerciais')}
       ${row('Elite / oligarcas', c.classes.elite, 'donos de mansões e capital')}
-      <div class="kv"><span>Soma das classes</span><b>${n(c.classeSoma)} (${pct(c.classeSoma)} dos ativos)</b></div>
+      <div class="kv"><span>Soma das classes</span><b>${n(c.classeSoma)} (${pct(c.classeSoma)} dos adultos)</b></div>
     </div>
     <div><h4>Pirâmide estimada</h4>
-      ${row('Crianças', c.piramide.criancas, 'fração etária do dia demográfico × ativos')}
-      ${row('Adultos', c.piramide.adultos, 'fração etária × ativos')}
-      ${row('Idosos', c.piramide.idosos, 'fração etária × ativos')}
+      ${row('Crianças', c.piramide.criancas, 'fração etária (G.demo) × moradores')}
+      ${row('Adultos', c.piramide.adultos, 'fração etária × moradores')}
+      ${row('Idosos', c.piramide.idosos, 'fração etária × moradores')}
       <h4>Contingente</h4>
-      ${row('Dependentes', c.contingente.dependentes, 'famílias fora da força de trabalho (indicador, não soma)')}
-      ${row('Desamparados', c.contingente.desamparados, 'dependentes sem provedor')}
+      ${row('Dependentes', c.contingente.dependentes, 'crianças + idosos (já incluídos nos moradores)')}
+      ${row('Desamparados', c.contingente.desamparados, 'famílias de soldados mortos sem provedor (já incluídas)')}
       ${row('Veteranos', c.contingente.veteranos, 'mutilados em serviço')}
       ${row('Feridos', c.contingente.feridos, 'em recuperação')}
       ${row('Presos', c.contingente.presos, 'cumprindo pena')}

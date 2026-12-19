@@ -8,8 +8,6 @@
 // =====================================================================
 
 function ensureFund() {
-  const P = G.pop;
-  if (P.youth === undefined) P.youth = 0;
   if (!G.ledger) G.ledger = [];
   if (!G.priceShock) G.priceShock = {};
   if (!G.cargoRoutes) G.cargoRoutes = [];
@@ -31,14 +29,9 @@ function eventPacingOk() {
 }
 function eventPacingMark() { if (typeof G !== 'undefined' && G) G._lastBigEvent = G.time; }
 
-// ---------- S1: coortes etárias (jovens maturam; adultos viram dependentes) ----------
+// ---------- S1: idades ficam em G.demo (demoDay); aqui só o modo leve ----------
 function popsDay() {
   ensureFund();
-  const P = G.pop;
-  const matured = Math.floor((P.youth || 0) * 0.01);
-  if (matured > 0) { P.youth -= matured; P.commoners += matured; }
-  const retired = Math.floor(P.commoners * 0.0012);
-  if (retired > 0) P.commoners -= retired; // aposentado vira dependente (conta no agregado de classes.js)
   G._lightMode = totalPop() > 80000;
 }
 

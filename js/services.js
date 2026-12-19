@@ -208,7 +208,7 @@ function ambulanceHour() {
       if (h && svcDispatch('amb', h, b, inc)) inc.sent = true;
     }
     if (G.time - inc.t > 0.5 && !inc.picked) { // ninguém veio: parte morre na rua
-      const dead = Math.round(inc.n * 0.35); G.pop.commoners = Math.max(0, G.pop.commoners - dead); G.dayStats.deaths += dead; G.pop.wounded += inc.n - dead; SST().diedWaiting += dead;
+      const dead = killPop(Math.round(inc.n * 0.35)); G.pop.wounded += inc.n - dead; SST().diedWaiting += dead;
       if (dead) log(`Sem socorro a tempo (${inc.kind}): ${dead} mortos.`, 'bad');
       inc.picked = true;
     }
@@ -257,7 +257,7 @@ function fireHour(h) {
     if (b.hp <= 0) {
       const res = b.residents || 0, civ = civilCovAt(b);
       const dead = Math.round(res * 0.04 * (1 - civ * 0.7)), hurt = Math.round(res * 0.08);
-      if (dead) { G.pop.commoners = Math.max(0, G.pop.commoners - dead); G.dayStats.deaths += dead; }
+      if (dead) killPop(dead);
       if (hurt) addIncident(b, hurt, 'incêndio');
       log(`${B[b.type].name} destruído pelo fogo.${dead ? ` ${dead} mortos.` : ''}`, 'bad');
       SST().burned++;

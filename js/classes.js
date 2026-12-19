@@ -31,13 +31,15 @@ function classesDay() {
   ensureClasses();
   const P = G.pop, s = G.soc;
 
-  // dependentes por lar (~0,42 por morador adulto contado)
-  P.dependents = Math.round((P.commoners + P.engineers + (P.scientists || 0) + (P.elite || 0)) * 0.42);
+  // dependentes = crianças + idosos da pirâmide (G.demo): parte da população, não gente a mais
+  const D = G.demo || { c: 0.22, a: 0.62, i: 0.16 };
+  P.dependents = Math.round(totalPop() * (D.c + D.i));
 
-  // dependentes desamparados: envelhecem para a força de trabalho; auxílio os alimenta
+  // desamparados: famílias de soldados mortos, já contadas nos commoners; crescem e saem dessa condição
+  P.unsupported = Math.min(P.unsupported || 0, P.commoners);
   if (P.unsupported > 0) {
     const grown = Math.floor(P.unsupported * 0.04);
-    if (grown > 0) { P.unsupported -= grown; P.commoners += grown; }
+    if (grown > 0) P.unsupported -= grown;
     const law = G.laws.assistencia;
     if (law === 'ampla' || law === 'minima') {
       const per = law === 'ampla' ? 0.03 : 0.015;
@@ -50,8 +52,8 @@ function classesDay() {
     } else {
       const gone = Math.floor(P.unsupported * 0.05);
       const died = Math.floor(P.unsupported * 0.02);
-      P.unsupported -= gone + died;
-      if (died >= 10) { G.dayStats.deaths += died; G.hist.deaths7 += died; log(`${died} dependentes sem provedor morreram sem auxílio.`, 'bad'); }
+      P.unsupported -= gone + died; removePop(gone); killPop(died);
+      if (died >= 10) { log(`${died} dependentes sem provedor morreram sem auxílio.`, 'bad'); }
       else if (gone >= 30) log(`${gone} famílias desamparadas partiram para cidades rivais.`, 'bad');
     }
   }
@@ -71,7 +73,7 @@ function classesDay() {
   for (const b of G.buildings) if (b.built && b.groundShop) comerciante += 2; // térreo comercial em bloco residencial emprega
   const militar = soldierCount();
   const tecnico = P.engineers + (P.scientists || 0);
-  const operario = Math.max(0, Math.floor(P.commoners * 0.62) - militar - comerciante);
+  const operario = Math.max(0, Math.floor(P.commoners * D.a) - militar - comerciante);
   G.classes = { operario, tecnico, militar, comerciante: Math.round(comerciante), elite: P.elite || 0, dependentes: P.dependents };
 
   // desigualdade: concentração de renda (elite/técnicos) contra a base
@@ -90,7 +92,7 @@ function classesDay() {
       if (!u.alive || u.side !== 0 || u.kind !== 'inf' || u.merc || u.penal) continue;
       if (rng() < 0.3) {
         const d = Math.min(Math.max(0, u.men - 1), 1 + ((rng() * 3) | 0));
-        if (d > 0) { u.men -= d; P.commoners += d; deserted += d; }
+        if (d > 0) { u.men -= d; deserted += d; } // volta à vida civil: já mora nos commoners
       }
     }
     if (deserted >= 5) log(`Deserções: ${deserted} soldados sem soldo abandonaram as fileiras (alguns com o equipamento).`, 'bad');
@@ -101,7 +103,7 @@ function classesDay() {
     let disp = 0;
     for (const u of G.units) {
       if (!u.alive || u.side !== 0 || u.kind !== 'inf' || u.merc || u.penal) continue;
-      if (u.men > 1 && rng() < 0.5) { u.men--; P.commoners++; disp++; }
+      if (u.men > 1 && rng() < 0.5) { u.men--; disp++; }
       if (soldierCount() <= cap) break;
     }
     if (disp) log(`Desmobilização: ${disp} soldados dispensados (exército ${sc} acima do teto ${cap} e Tesouro no vermelho).`, 'event');

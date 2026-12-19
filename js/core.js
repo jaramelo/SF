@@ -88,7 +88,7 @@ function unpackTA(x, Ctor) {
   if (x.rle) { const a = new Ctor(x.n); let p = 0; for (let i = 0; i < x.rle.length; i += 2) { a.fill(x.rle[i], p, p + x.rle[i + 1]); p += x.rle[i + 1]; } return a; }
   return x;
 }
-const SAVE_VERSION = 17;
+const SAVE_VERSION = 18;
 // MIGRATIONS[n] converte um save da versão n para n+1
 const MIGRATIONS = {
   1: d => { // pré-logística → fase 1
@@ -141,6 +141,10 @@ const MIGRATIONS = {
   4: d => { // fase 4 → fase 5 (necessidades e educação)
     d.pop.scientists = d.pop.scientists || 0;
     for (const b of d.buildings) if (b.type === 'escola') b.acc = 0;
+    return d;
+  },
+  17: d => { // população unificada: jovens fora do total voltam aos commoners (idades só em G.demo)
+    if (d.pop) { d.pop.commoners = (d.pop.commoners || 0) + Math.round(d.pop.youth || 0); delete d.pop.youth; d.pop.unsupported = Math.min(d.pop.unsupported || 0, d.pop.commoners); }
     return d;
   },
 };

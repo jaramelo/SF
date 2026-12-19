@@ -115,7 +115,7 @@ function demoDay() {
   const D = G.demo || (G.demo = { c: 0.22, a: 0.62, i: 0.16 }), pop = Math.max(1, totalPop()), Y = yearDays();
   const homes = G.cov && G.cov.housingCap ? clamp(G.cov.housingCap / pop, 0.3, 1.2) : 1;
   const vacancy = G.cov && G.cov.housingCap ? clamp((G.cov.housingCap - pop) / Math.max(1, pop), 0, 0.6) : 0; // espaço por família: casa vaga puxa natalidade
-  const birthsPerYear = 0.018 * clamp(G.soc.health / 60, 0.4, 1.3) * clamp(G.soc.morale / 50, 0.4, 1.4) * homes * (0.7 + vacancy * 1.1) * (G.laws.jornada === 'j8' ? 1.1 : 0.9);
+  const birthsPerYear = 0.018 * clamp(G.soc.health / 60, 0.4, 1.3) * clamp(G.soc.morale / 50, 0.4, 1.4) * homes * (0.7 + vacancy * 1.1) * (G.laws.jornada === 'j8' ? 1.1 : 0.9) * ((G.lastFoodRatio === undefined ? 1 : G.lastFoodRatio) < 0.9 ? 0.3 : 1);
   const births = pop * D.a * birthsPerYear * 2 / Y; // ~por adulto
   const deaths = pop * D.i * 0.06 / Y * (G.soc.health < 40 ? 1.6 : 1);
   G.demoAcc = (G.demoAcc || 0) + births; const nb = Math.floor(G.demoAcc); G.demoAcc -= nb;
@@ -158,7 +158,7 @@ function leisureDay() { if (!G.agents) return; for (const a of G.agents) if (a.l
   const rz = replaceZoned;
   replaceZoned = function (b, type, anchor, built) {
     const res = b.residents || 0, nb = rz.apply(this, arguments);
-    if (nb && !built && res > 5 && B[b.type].housing) { G.evicted = (G.evicted || 0) + res; if (rng() < 0.3) log(`Reforma: ${Math.round(res)} moradores despejados enquanto ${B[type].name} é construído.`, 'event'); }
+    if (nb && !built && res > 5 && B[b.type].housing) { if (rng() < 0.3) log(`Reforma: ${Math.round(res)} moradores despejados enquanto ${B[type].name} é construído.`, 'event'); }
     return nb;
   };
 })();

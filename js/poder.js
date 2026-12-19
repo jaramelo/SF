@@ -438,9 +438,6 @@ function setSiegeMode(eid, mode) { const e = G.region.exped.find(x => x.id === e
   };
   const tn = transferNode;
   transferNode = function (id, owner, garrison) { const r = tn(id, owner, garrison); if (owner === 'player' && id !== 'capital') { const prev = rNode(id).origOwner; G.region.occ = G.region.occ || {}; G.region.occ[id] = { unrest: 35 + (HOSTILITY[prev] || 0), policy: 'branda' }; } return r; };
-  // golpe por conspiração acumulada vira golpe jogável (em vez de fim de jogo instantâneo)
-  const go = gameOver;
-  gameOver = function (reason) { if (typeof reason === 'string' && reason.startsWith('Golpe de Estado: o Alto Comando') && !G.coup) { startCoup('O Alto Comando perdeu a paciência.'); return; } return go(reason); };
 })();
 registerSystem({ name: 'poder_dia', phase: 'day', order: 16, fn: () => { if (G.veteranPension) G.res.money -= 40; if (!dramaOn()) return; revoltDay(); notablesDay(); } });
 registerSystem({ name: 'ocupacao', phase: 'day', order: 21, fn: occupationDay });

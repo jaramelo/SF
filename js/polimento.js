@@ -10,19 +10,15 @@
 // =====================================================================
 
 // ---------- carregadores ----------
-// Até ~500 m de um armazém, depósito, quartel ou do Palácio, operários ociosos levam material
+// Até ~500 m de um armazém, depósito ou do Palácio que TENHA o material, operários ociosos levam material
 // nas costas, em carroças e carros pequenos. Caminhões continuam mais rápidos e alcançam longe.
 const PORTER_R = 30;
-function porterSource(b) { const d = B[b.type]; return b.built && (b.type === 'prefeitura' || d.barracks || (d.storage && (d.storage.accepts === '*' || [].concat(d.storage.accepts || []).length))); }
+function porterSource(b) { return isStorage(b); } // Palácio, armazéns e depósitos: só leva o que está fisicamente ali
 function ammoCap(d) { return d.aaBattery ? 3 : d.tower ? 2 : 0; }
 function porterHour() {
   const src = G.buildings.filter(porterSource); if (!src.length) return;
   let cap = 2 + Math.max(0, (G.labor && G.labor.idle) || 0) * 0.01; // t/h de toda a cidade
-  const near = b => { let best = null, bd = PORTER_R; for (const s of src) { const d = dist(bcx(s), bcy(s), bcx(b), bcy(b)); if (d < bd) { bd = d; best = s; } } return best; };
-  const take = (s, k, q) => {
-    if (s.type === 'deposito') return takeLocal(s, k, q); // depósito avançado: só o que o caminhão trouxe
-    const t = Math.min(q, Math.max(0, G.res[k] || 0)); if (t > 0) G.res[k] -= t; return t;
-  };
+  const near = (b, k) => { let best = null, bd = PORTER_R; for (const s of src) { if ((s.store[k] || 0) < 0.01) continue; const d = dist(bcx(s), bcy(s), bcx(b), bcy(b)); if (d < bd) { bd = d; best = s; } } return best; };
   const jobs = [];
   for (const b of G.buildings) {
     const d = B[b.type];
@@ -31,13 +27,13 @@ function porterHour() {
   }
   for (const b of jobs) {
     if (cap <= 0.01) break;
-    const s = near(b); if (!s) continue;
     const per = Math.min(0.8, cap);
-    if (b.built) { const q = take(s, 'ammo', Math.min(per, ammoCap(B[b.type]) - (b.store.ammo || 0))); if (q > 0) { b.store.ammo = (b.store.ammo || 0) + q; cap -= q; b.porterT = G.time; } continue; }
+    if (b.built) { const s = near(b, 'ammo'); const q = s ? takeLocal(s, 'ammo', Math.min(per, ammoCap(B[b.type]) - (b.store.ammo || 0))) : 0; if (q > 0) { b.store.ammo = (b.store.ammo || 0) + q; cap -= q; b.porterT = G.time; } continue; }
     let left = per;
     for (const k in b.need) {
       const def = b.need[k] - (b.store[k] || 0) - Math.max(0, (b.inc && b.inc[k]) || 0); if (def <= 0.001 || left <= 0) continue;
-      const q = take(s, k, Math.min(def, left)); if (q > 0) { b.store[k] = (b.store[k] || 0) + q; left -= q; cap -= q; b.porterT = G.time; }
+      const s = near(b, k); if (!s) continue;
+      const q = takeLocal(s, k, Math.min(def, left)); if (q > 0) { b.store[k] = (b.store[k] || 0) + q; left -= q; cap -= q; b.porterT = G.time; }
     }
   }
 }
@@ -89,7 +85,15 @@ function loanDue() {
 // ---------- construção privada compra material do Estado ----------
 // As obras que surgem sozinhas nas zonas são de particulares: o material sai dos armazéns,
 // mas o Estado recebe o preço de mercado por ele.
-function privateSale(b) { if (!b || !b.need) return; let v = 0; for (const k in b.need) v += b.need[k] * ((RES[k] && RES[k].price) || 5); G.res.money += v * 0.9; G.privateSales = (G.privateSales || 0) + v * 0.9; }
+// O dinheiro sai do caixa das empresas das zonas (rateio); sem caixa, o material sai de graça (subsídio implícito).
+function privateSale(b) {
+  if (!b || !b.need) return;
+  let v = 0; for (const k in b.need) v += b.need[k] * ((RES[k] && RES[k].price) || 5);
+  const firms = G.buildings.filter(f => f !== b && (f.cash || 0) > 0), pool = firms.reduce((a, f) => a + f.cash, 0);
+  const paid = Math.min(v * 0.9, pool); if (paid <= 0) return;
+  for (const f of firms) f.cash *= 1 - paid / pool;
+  G.res.money += paid; G.privateSales = (G.privateSales || 0) + paid;
+}
 (function hookZones() {
   const sz = spawnZoned; spawnZoned = function (code) { const b = sz(code); privateSale(b); return b; };
   const rz = replaceZoned; replaceZoned = function (b, type, anchor, built) { const nb = rz(b, type, anchor, built); if (!built) privateSale(nb); return nb; };

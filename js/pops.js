@@ -33,7 +33,7 @@ function popsDayDetail() {
   // reabilitação: clínicas devolvem veteranos ao trabalho aos poucos
   if (G.cov && G.cov.clinics > 0 && P.veterans > 0) {
     const n = Math.min(P.veterans, Math.max(1, Math.floor(P.veterans * 0.02 + G.cov.clinics * 0.1)));
-    P.veterans -= n; P.commoners += n;
+    P.veterans -= n; // veteranos já moram nos commoners: reabilitar só os devolve ao trabalho
     if (rng() < 0.2) log(`${n} veterano(s) reabilitado(s) voltaram ao trabalho.`, 'good');
   }
   // templos rivais no mesmo distrito corroem a coesão
@@ -53,7 +53,7 @@ function popsDayDetail() {
     nd.starving = nd.food < 0.4 && fr < 0.9; // sem loja E armazém curto: fome no bairro
     if (nd.starving) {
       const n = Math.floor((st.pop || 0) * 0.0008);
-      if (n > 0) { G.pop.commoners = Math.max(0, G.pop.commoners - n); G.dayStats.deaths += n; G.hist.deaths7 += n; }
+      if (n > 0) killPop(n);
       nd.starveDays = (nd.starveDays || 0) + 1;
       if (nd.starveDays === 3) log(`FOME LOCALIZADA no ${(G.districts.find(d => d.id === +id) || {}).name || 'distrito'}: sem loja e com o armazém curto, moradores definham.`, 'bad');
     } else nd.starveDays = 0;

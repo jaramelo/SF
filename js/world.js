@@ -489,7 +489,7 @@ function damageBuilding(b, dmg, attackerSide) {
     if (d.housing && b.built) {
       const occ = Math.min(1, totalPop() / Math.max(1, G.cov.housingCap || 1));
       const dead = Math.floor(d.housing * occ * 0.12 * (1 - civilCovAt(b) * 0.6) * (G.alert && bunkerAt(b) ? 0.3 : 1));
-      if (dead > 0) { G.pop.commoners = Math.max(0, G.pop.commoners - dead); G.dayStats.deaths += dead; log(`${d.name} desabou: ${dead} civis mortos sob os escombros.`, 'bad'); G.soc.despair += 4; }
+      if (dead > 0) { killPop(dead); log(`${d.name} desabou: ${dead} civis mortos sob os escombros.`, 'bad'); G.soc.despair += 4; }
       G.soc.morale = clamp(G.soc.morale - Math.min(12, 4 + dead * 0.15), 0, 100); // collapsed homes crush civilian morale
     } else { log(`${d.name} foi destruído!`, 'bad'); if (b.built && (d.shop || d.school || d.hospital)) G.soc.morale = clamp(G.soc.morale - 3, 0, 100); }
     if (b.type === 'prefeitura') {
@@ -615,7 +615,7 @@ function laborPool(m) {
   return Math.max(0, base + prisonersLabor + Math.floor(crecheLabor()) - soldierCount() - Math.floor(G.pop.wounded) - vets);
 }
 function soldierCap() {
-  const adults = G.pop.commoners * 0.62;
+  const adults = G.pop.commoners * (G.demo ? G.demo.a : 0.62);
   return Math.floor(adults * (G.laws.servico === 'conscricao' ? 0.25 : G.laws.servico === 'penalmerc' ? 0.12 : 0.10) * (G.laws.regime === 'junta' ? 1.4 : 1));
 }
 
@@ -873,17 +873,16 @@ function dailyUpdate() {
   const disease = (1 - waterR) * 0.004 + (1 - healthR) * 0.0015 + (s.health < 40 ? 0.002 : 0);
   const dd = Math.floor(pop * disease * (0.5 + rng()));
   if (dd) { deaths += dd; if (dd > 3) log(`Disenteria e infecções: ${dd} mortos (água sem tratamento, poucos hospitais).`, 'bad'); }
-  const kill = Math.min(deaths, P.commoners);
-  P.commoners -= kill; G.dayStats.deaths += kill; G.hist.deaths7 += kill;
+  killPop(deaths);
 
   // --- Crescimento, migração, fuga de cérebros (fluxo normal: vagas+moradia puxam, miséria empurra)
   const jobsVac = G.buildings.reduce((a, b) => { const d = B[b.type]; return a + (b.built && b.priority > 0 && d.workers ? Math.round(d.workers * (1 - (b.staff || 0))) : 0); }, 0);
   const housingVac = Math.max(0, (G.cov.housingCap || 0) - pop);
   const pull = 0.3 + clamp((s.morale - 45) / 25, -0.35, 0.6) + clamp(jobsVac / Math.max(1, pop), 0, 0.35) * 1.4 + clamp(housingVac / Math.max(1, pop), 0, 0.5) * 0.8;
   const push = clamp((35 - s.morale) / 30, 0, 0.8) + (fr < 0.8 ? 0.35 : 0) + (cold && G.heatCov < 0.6 ? 0.25 : 0);
-  if (fr >= 0.9 && housingR > 0.8 && !(G.mode === 'pvp' && pop >= 50000)) { const nb = Math.floor(pop * 0.0012 + rng() * 2); const ny = Math.floor(nb * 0.5); P.youth = (P.youth || 0) + ny; P.commoners += nb - ny; } // births: metade vira jovem (coorte), amadurece em popsDay
+  // nascimentos, envelhecimento e mortes naturais: só em demoDay (profundidade.js)
   if (pull > push + 0.12) { const room = housingVac + Math.floor(pop * 0.2); const n = Math.min(room, Math.floor(pop * 0.004 * (pull - push) + rng() * 3), G.mode === 'pvp' ? Math.max(0, 50000 - pop) : 1e9); if (n > 0) { addImmigrants(n); if (rng() < 0.35) log(`${n} famílias chegaram em busca de trabalho e moradia.`, 'good'); } }
-  else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { P.commoners = Math.max(0, P.commoners - n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
+  else if (push > pull + 0.2) { const n = Math.floor(pop * 0.003 * (push - pull) * (s.morale < 25 ? 3 : 1)); if (n > 0) { removePop(n); if (rng() < 0.4) log(`${n} moradores partiram para cidades rivais.`, 'bad'); } }
   if (G.time >= (G.waveCd || 20)) { // immigration waves when the city is attractive
     if (s.morale > 50 && jobsVac > 20 && housingVac > 40) { const n = Math.floor(30 + rng() * 90 * (0.5 + housingVac / Math.max(1, pop))); addImmigrants(n); G.waveCd = G.time + 25 + rng() * 20; log(`Onda de imigração: ${n} recém-chegados buscam trabalho e moradia.`, 'event'); }
     else G.waveCd = G.time + 10;
@@ -1127,8 +1126,8 @@ const EVENTS = [
         text: `A tubulação principal de aquecimento do Distrito Operário rompeu a ${getTemp().toFixed(0)} °C. ${n} cidadãos ficarão sem calor. O reparo exige 40 t de aço e 5 dias de trabalho.`,
         options: [
           { label: 'Evacuar para escolas, quartéis e fábricas', desc: 'Produção e treino param por 5 dias; quase todos sobrevivem; +coesão.', fx: () => { G.strikeDays = 5; G.soc.cohesion += 10; repairPlant(40); } },
-          { label: 'Distribuir lenha, queimar móveis e parques', desc: 'Fábricas abertas; centenas de intoxicados por monóxido e incêndios.', fx: () => { const d = Math.floor(n * 0.04); G.pop.commoners -= d; G.soc.morale -= 8; G.soc.despair += 10; log(`${d} mortos por monóxido de carbono e incêndios domésticos.`, 'bad'); repairPlant(40); } },
-          { label: 'Priorizar distritos técnicos e quartéis', desc: 'Operários à própria sorte. Centenas morrem; revolta na primavera.', fx: () => { const d = Math.floor(n * 0.12); G.pop.commoners -= d; G.soc.radical += 25; G.soc.morale -= 15; G.evFlags.springRevolt = true; log(`${d} operários morreram congelados. Os sobreviventes não esquecerão.`, 'bad'); repairPlant(40); } },
+          { label: 'Distribuir lenha, queimar móveis e parques', desc: 'Fábricas abertas; centenas de intoxicados por monóxido e incêndios.', fx: () => { const d = Math.floor(n * 0.04); killPop(d); G.soc.morale -= 8; G.soc.despair += 10; log(`${d} mortos por monóxido de carbono e incêndios domésticos.`, 'bad'); repairPlant(40); } },
+          { label: 'Priorizar distritos técnicos e quartéis', desc: 'Operários à própria sorte. Centenas morrem; revolta na primavera.', fx: () => { const d = Math.floor(n * 0.12); killPop(d); G.soc.radical += 25; G.soc.morale -= 15; G.evFlags.springRevolt = true; log(`${d} operários morreram congelados. Os sobreviventes não esquecerão.`, 'bad'); repairPlant(40); } },
         ],
       };
     },
@@ -1258,8 +1257,8 @@ const EVENTS = [
       text: 'Água sem tratamento nos bairros superlotados. Diarreia, desidratação e mortes começam nas favelas.',
       options: [
         { label: 'Quarentena dos bairros', desc: 'Produção −50% por 3 dias; contém o surto.', fx: () => { G.strikeDays = 3; G.soc.health += 10; } },
-        { label: 'Distribuir antibióticos (15 cx)', desc: '', fx: () => { if (G.res.medicine >= 15) { G.res.medicine -= 15; G.soc.health += 12; } else { log('Não há remédios suficientes!', 'bad'); G.pop.commoners -= Math.floor(totalPop() * 0.03); } } },
-        { label: 'Ignorar', desc: 'Centenas morrem.', fx: () => { const d = Math.floor(totalPop() * 0.05); G.pop.commoners -= d; G.soc.despair += 12; log(`${d} mortos pela cólera.`, 'bad'); } },
+        { label: 'Distribuir antibióticos (15 cx)', desc: '', fx: () => { if (G.res.medicine >= 15) { G.res.medicine -= 15; G.soc.health += 12; } else { log('Não há remédios suficientes!', 'bad'); killPop(Math.floor(totalPop() * 0.03)); } } },
+        { label: 'Ignorar', desc: 'Centenas morrem.', fx: () => { const d = Math.floor(totalPop() * 0.05); killPop(d); G.soc.despair += 12; log(`${d} mortos pela cólera.`, 'bad'); } },
       ],
     }),
   },
@@ -1270,8 +1269,8 @@ const EVENTS = [
       title: 'Cegueira por Metanol',
       text: 'Destiladores clandestinos venderam álcool adulterado. Dezenas de operários cegos ou mortos.',
       options: [
-        { label: 'Regulamentar o álcool', desc: 'Muda a lei para “Regulados”.', fx: () => { G.laws.substancias = 'regulada'; G.pop.commoners -= 12; } },
-        { label: 'Caçar os destiladores', desc: '−mercado negro, +radicalização.', fx: () => { G.soc.blackMarket -= 15; G.soc.radical += 6; G.pop.commoners -= 25; } },
+        { label: 'Regulamentar o álcool', desc: 'Muda a lei para “Regulados”.', fx: () => { G.laws.substancias = 'regulada'; killPop(12); } },
+        { label: 'Caçar os destiladores', desc: '−mercado negro, +radicalização.', fx: () => { G.soc.blackMarket -= 15; G.soc.radical += 6; killPop(25); } },
       ],
     }),
   },

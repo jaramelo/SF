@@ -142,7 +142,7 @@ function politicsDay() {
   if (G.time >= PL.plotT && !G.activeEvent) { PL.plotT = G.time + 6; intrigue(); }
   // golpe militar por conspiração acumulada
   const mil = PL.blocs.militares;
-  if ((PL.coupRisk || 0) >= 2 && mil.power > 40 && mil.approval < 25 && rng() < 0.15) gameOver(`Golpe de Estado: o Alto Comando (poder ${Math.round(mil.power)}, aprovação ${Math.round(mil.approval)}) tomou o Palácio.`);
+  if ((PL.coupRisk || 0) >= 2 && mil.power > 40 && mil.approval < 25 && rng() < 0.15) startCoup('O Alto Comando perdeu a paciência.');
 }
 
 function intrigue() {

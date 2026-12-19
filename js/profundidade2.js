@@ -31,14 +31,18 @@ function crewDay() {
 })();
 
 // ---------- polícia contra gangues e revoltas ----------
+const POLICE_R = 80; // ~1,3 km: só delegacias perto do tumulto respondem
 function policeStations() { return G.buildings.filter(b => b.built && B[b.type].police && ((b.staff || 0) > 0.2 || !B[b.type].workers)); }
 function dispatchPolice(r) {
   const st = policeStations(); if (!st.length) return 0;
   let cx = 0, cy = 0; for (const u of r.units) { cx += u.x; cy += u.y; } cx /= Math.max(1, r.units.length); cy /= Math.max(1, r.units.length);
   let n = 0;
-  for (const s of st) for (let i = 0; i < 2; i++) {
-    const u = spawnInf('policia', 0, bcx(s) + rnd(-1, 1), s.y + s.h + 0.6, { police: true, station: s.id, merc: true });
-    orderMove([u], cx + rnd(-2, 2), cy + rnd(-2, 2), true); n++;
+  for (const s of st) {
+    if (dist(bcx(s), bcy(s), cx, cy) > POLICE_R || G.units.some(u => u.alive && u.police && u.station === s.id)) continue; // longe demais ou já está na rua
+    for (let i = 0, k = (s.staff || 0) > 0.6 || !B[s.type].workers ? 2 : 1; i < k; i++) {
+      const u = spawnInf('policia', 0, bcx(s) + rnd(-1, 1), s.y + s.h + 0.6, { police: true, station: s.id, merc: true });
+      orderMove([u], cx + rnd(-2, 2), cy + rnd(-2, 2), true); n++;
+    }
   }
   if (n) log(`Polícia de choque: ${n} esquadrões saem dos distritos contra ${FACTIONS[r.faction].short}.`, 'event');
   return n;
@@ -100,7 +104,7 @@ function gangPressure() {
     let M = mag || 5 + rng() * 2.2; if (tech('antissismica')) M -= 0.4;
     const r = eq(M, ex, ey);
     const cd = G.buildings.some(b => b.built && B[b.type].civilDefense && (b.staff || 0) > 0.2);
-    if (cd && r && r.dead > 1) { const saved = Math.floor(r.dead / 2); G.pop.commoners += saved; r.dead -= saved; log(`Defesa Civil: ${saved} pessoas resgatadas com vida dos escombros.`, 'good'); }
+    if (cd && r && r.dead > 1) { const saved = Math.floor(r.dead / 2); G.pop.commoners += saved; G.dayStats.deaths -= saved; G.hist.deaths7 -= saved; /* resgatados: desfaz parte das mortes do terremoto */ r.dead -= saved; log(`Defesa Civil: ${saved} pessoas resgatadas com vida dos escombros.`, 'good'); }
     return r;
   };
   // logística científica: veículos civis 15% mais rápidos

@@ -5,13 +5,20 @@
 // Simulação determinística (usa rng()); o desenho fica em cidade_ui.js.
 // =====================================================================
 
-// mortes repartidas entre as classes conforme o peso de cada uma na população
+// Única saída de população: tira de cada classe na proporção (subgrupos — soldados, veteranos, feridos, desamparados — moram nos commoners).
+// killPop = mortes (entram na estatística); removePop = emigração/partidas.
 function killPop(n) {
+  const d = removePop(n);
+  if (d && G.dayStats) { G.dayStats.deaths += d; G.hist.deaths7 = (G.hist.deaths7 || 0) + d; }
+  return d;
+}
+function removePop(n) {
   n = Math.max(0, Math.floor(n)); if (!n) return 0;
-  const P = G.pop, tot = Math.max(1, totalPop()); let left = n;
-  for (const k of ['engineers', 'scientists']) { const q = Math.min(P[k] || 0, Math.floor(n * (P[k] || 0) / tot + rng())); P[k] = (P[k] || 0) - q; left -= q; }
-  P.commoners = Math.max(0, P.commoners - Math.max(0, left));
-  return n;
+  const P = G.pop, tot = Math.max(1, totalPop()); let dead = 0;
+  for (const k of ['engineers', 'scientists', 'elite']) { const q = Math.min(P[k] || 0, n - dead, Math.floor(n * (P[k] || 0) / tot + rng())); P[k] = (P[k] || 0) - q; dead += q; }
+  const c = Math.min(Math.max(0, P.commoners), n - dead); P.commoners -= c;
+  for (const k of ['veterans', 'wounded', 'unsupported', 'traumatized']) if ((P[k] || 0) > P.commoners) P[k] = P.commoners;
+  return dead + c;
 }
 // ---------- grade de poluição (célula de 4 × 4 tiles = 64 m) ----------
 const PC = 4, PW = Math.ceil(MAP_W / PC), PH = Math.ceil(MAP_H / PC);

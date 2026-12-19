@@ -23,7 +23,7 @@ function epidemicDay() {
     const e = G.epidemic; e.days--;
     const san = clamp(((G.cov.waterCap || 0) / Math.max(1, totalPop())) * 0.5 + ((G.cov.healthCap || 0) / Math.max(1, totalPop())) * 0.5, 0, 1); // sanitation cuts lethality
     const deaths = Math.max(0, Math.round(totalPop() * 0.002 * e.sev * (1.3 - san * 0.8)));
-    if (deaths) G.pop.commoners = Math.max(0, G.pop.commoners - deaths);
+    if (deaths) killPop(deaths);
     G.soc.health = clamp(G.soc.health - 2 * e.sev, 0, 100);
     G.soc.morale = clamp(G.soc.morale - 1.5 * e.sev, 0, 100);
     const vax = G.buildings.some(b => b.built && b.type === 'vacinas');

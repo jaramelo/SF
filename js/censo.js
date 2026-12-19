@@ -10,30 +10,28 @@ function housingCapNow() { // G.cov só existe após a primeira hora; no início
   return cap;
 }
 function censo() {
-  const P = G.pop, D = G.demo || { c: 0.22, a: 0.62, i: 0.16 }, ativos = Math.round(totalPop());
-  const jovens = Math.round(P.youth || 0), populacao = ativos + jovens;
+  const P = G.pop, D = G.demo || { c: 0.22, a: 0.62, i: 0.16 }, populacao = Math.round(totalPop()); // todos os moradores; idades em G.demo
   const W = typeof agentW === 'function' ? agentW() : 1, amostra = (G.agents || []).length;
-  // pirâmide estimada (frações de demoDay) ajustada para somar exatamente os ativos
-  const pir = { criancas: Math.round(ativos * (D.c || 0)), adultos: Math.round(ativos * (D.a || 0)), idosos: Math.round(ativos * (D.i || 0)) };
+  // pirâmide (frações de demoDay) ajustada para somar exatamente os moradores
+  const pir = { criancas: Math.round(populacao * (D.c || 0)), adultos: Math.round(populacao * (D.a || 0)), idosos: Math.round(populacao * (D.i || 0)) };
   const somaPir = pir.criancas + pir.adultos + pir.idosos;
-  if (somaPir !== ativos) pir.adultos += ativos - somaPir;
+  if (somaPir !== populacao) pir.adultos += populacao - somaPir;
   const C = G.classes || {};
   const cls = { operario: Math.round(C.operario || 0), tecnico: Math.round(C.tecnico || 0), militar: Math.round(C.militar || 0), comerciante: Math.round(C.comerciante || 0), elite: Math.round(C.elite || 0) };
   const classeSoma = cls.operario + cls.tecnico + cls.militar + cls.comerciante + cls.elite;
   const cap = housingCapNow();
   const out = {
-    ativos, jovens, populacao,
+    populacao,
     piramide: pir,
     classes: cls, classeSoma,
     trabalho: { disponivel: Math.round((G.labor && G.labor.total) || 0), empregado: Math.round((G.labor && G.labor.used) || 0), ocioso: Math.round((G.labor && G.labor.idle) || 0) },
-    moradia: { capacidade: cap, sem_teto: Math.max(0, ativos - cap) },
+    moradia: { capacidade: cap, sem_teto: Math.max(0, populacao - cap) },
     contingente: { dependentes: Math.round(P.dependents || 0), desamparados: Math.round(P.unsupported || 0), veteranos: Math.round(P.veterans || 0), feridos: Math.round(P.wounded || 0), presos: Math.round(P.prisoners || 0) },
     amostra: { agentes: amostra, peso: W, cobertura: Math.round(amostra * W) },
     avisos: [],
   };
-  if (ativos > 10 && Math.abs(classeSoma - ativos) > ativos * 0.1) out.avisos.push(`classes somam ${classeSoma} de ${ativos} ativos (é estimativa por emprego, não um recenseamento exato)`);
-  if (amostra > 0 && Math.abs(amostra * W - ativos) > ativos * 0.25) out.avisos.push(`a amostra de moradores cobre ${Math.round(amostra * W)} de ${ativos} (${amostra} agentes × ${W.toFixed(1)} pessoas)`);
-  if (out.trabalho.disponivel > ativos + 1) out.avisos.push('força de trabalho maior que a população ativa (verifique creches/prisioneiros)');
-  if (jovens > ativos + 1) out.avisos.push('mais jovens que adultos: a cidade é muito jovem');
+  if (pir.adultos > 10 && Math.abs(classeSoma - pir.adultos) > pir.adultos * 0.15) out.avisos.push(`classes somam ${classeSoma} de ${pir.adultos} adultos (é estimativa por emprego, não um recenseamento exato)`);
+  if (amostra > 0 && Math.abs(amostra * W - populacao) > populacao * 0.25) out.avisos.push(`a amostra de moradores cobre ${Math.round(amostra * W)} de ${populacao} (${amostra} agentes × ${W.toFixed(1)} pessoas)`);
+  if (out.trabalho.disponivel > pir.adultos + (P.prisoners || 0) + 1) out.avisos.push('força de trabalho maior que os adultos (verifique creches/prisioneiros)');
   return out;
 }

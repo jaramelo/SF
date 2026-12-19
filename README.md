@@ -58,4 +58,4 @@ node fuzz_all.js 120 2
 
 ## Documentação
 
-`NOVIDADES.md` (histórico de versões) · `CONTEXTO_IA.md` (arquitetura completa) · `ARQUITETURA.md` · `MULTIPLAYER.md` · `PUBLICAR.md` (como publicar no itch.io/GameJolt).
+`NOVIDADES.md` (histórico de versões) · `ARQUITETURA.md` (módulos) · `AUDITORIA.md` (status real × docs) · `MULTIPLAYER.md` · `PUBLICAR.md` (como publicar no itch.io/GameJolt).
