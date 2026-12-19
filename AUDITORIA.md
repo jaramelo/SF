@@ -119,3 +119,9 @@ Referência: todos os `.md` + bom senso de game design. Lidos: polimento, profun
 **Mudança:** defesa de zona (`combat.js`, `GUARD_R = 35`): unidade ociosa, fora de "segurar fogo", vai ao encontro de invasores avistados a até 35 tiles do seu posto e volta depois.
 
 **Resultado sem torres:** nenhuma facção termina o jogo. Krivoy deixa o Palácio em 91%; bandos, tribos, Rio Negro, comuna e Hanse são repelidos; a PMC fica contida.
+
+## Menu e HUD (19/12/2026)
+
+- **Bug:** havia dois tutoriais com o mesmo contador `G.tutStep`. A lista por dia (`TUT04`, `sistemas04.js`) avançava sozinha e fazia o tutorial central pular passos. Ela foi removida.
+- **Menu:** o cenário aparece ao fundo e o HUD e os avisos da partida ficam escondidos (`body.menu-open`). Ganhou layout lateral e a versão no rodapé; "Continuar" sem save some; o botão de feedback ficou no mesmo estilo dos outros.
+- **HUD:** o título do jogo sai da barra (fica só no menu). Abaixo de 1800 px, os indicadores mostram só ícone e valor (o rótulo fica na dica), sem barra de rolagem. O tutorial fica abaixo da barra de recursos e o painel de objetivos para acima das Camadas.

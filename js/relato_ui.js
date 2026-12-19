@@ -75,7 +75,7 @@ function bindRelato() {
     if (sys) sys.insertAdjacentHTML('beforeend', `<button id="btnReport" class="ico" title="Relatar bug ou enviar feedback (F8)">🐞</button>`);
     const br = $('btnReport'); if (br) br.onclick = () => openModal('relato');
     const mm = document.querySelector('#mainMenu .mmBtns');
-    if (mm) mm.insertAdjacentHTML('beforeend', `<button id="mmReport">Relatar bug / feedback</button>`);
+    if (mm) mm.insertAdjacentHTML('beforeend', `<button id="mmReport" class="big">Relatar bug / feedback</button>`);
     const mr = $('mmReport'); if (mr) mr.onclick = () => openModal('relato');
     window.addEventListener('keydown', e => { if (e.key === 'F8') { e.preventDefault(); openModal('relato'); } });
   });

@@ -22,6 +22,8 @@ function showMainMenu() {
   if (typeof G !== 'undefined' && G) G.paused = true;
   const el = $('mainMenu'); if (!el) return;
   el.classList.add('show');
+  if (typeof document !== 'undefined' && document.body) document.body.classList.add('menu-open');
+  const ver = $('mmVer'); if (ver && typeof GAME_VERSION !== 'undefined') ver.textContent = 'v' + GAME_VERSION;
   const slot = latestSaveSlot();
   const btn = $('mmContinue'), info = $('mmInfo');
   if (btn) btn.disabled = !slot;
@@ -37,6 +39,7 @@ function hideMainMenu() {
   if (typeof UI === 'undefined' || !UI.menuOpen) return;
   UI.menuOpen = false;
   const el = $('mainMenu'); if (el) el.classList.remove('show');
+  if (typeof document !== 'undefined' && document.body) document.body.classList.remove('menu-open');
   if (typeof G !== 'undefined' && G && !G.gameOver) G.paused = false;
 }
 function returnToMenu(saveFirst) {

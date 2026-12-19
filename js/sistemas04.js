@@ -92,24 +92,6 @@ function ruinsDay() {
   });
 }
 
-// ---------- guided tutorial: one short lesson on key days ----------
-const TUT04 = [
-  [0, 'trace uma avenida e pinte zona residencial (construção → Vias/Zonas); casas nascem sozinhas onde há rua e demanda.'],
-  [1, 'ligue energia: geradores bastam no começo; prédios longe da subestação precisam de Linha de Transmissão.'],
-  [2, 'complete as redes: tubulação de calor (caldeira) e adutora de água (ETA) — casa sem rede não tem satisfação no inverno.'],
-  [3, 'comida primeiro: fazendas e silo antes do inverno; os números de fome aparecem no painel de moradores (Y).'],
-  [6, 'pesquisa (U) libera prédios e blindados; o Instituto precisa de cientistas empregados.'],
-  [10, 'comércio (T) e Mapa Regional (R): facções vendem o que falta — preço sobe quando seu estoque acaba.'],
-  [16, 'segurança e serviços (L): cobertura é tempo de viagem pela rua, não raio no mapa.'],
-];
-function tutorialDay() {
-  if (!s04on()) return;
-  const step = G.tutStep || 0;
-  if (step < TUT04.length && Math.floor(G.time) >= TUT04[step][0]) {
-    G.tutStep = step + 1;
-    log('📘 Tutorial: ' + TUT04[step][1], 'info');
-  }
-}
 
 // ---------- river life: fishing, freight and passengers from built wharves ----------
 function boatsDay() {
@@ -237,7 +219,6 @@ registerSystem({ name: 'eventos_json04', phase: 'day', order: 64, fn: eventsJson
 registerSystem({ name: 'epidemia04', phase: 'day', order: 65, fn: epidemicDay });
 registerSystem({ name: 'gerentes04', phase: 'day', order: 66, fn: managersDay });
 registerSystem({ name: 'ruinas04', phase: 'day', order: 67, fn: ruinsDay });
-registerSystem({ name: 'tutorial04', phase: 'day', order: 68, fn: tutorialDay });
 registerSystem({ name: 'barcos04', phase: 'day', order: 69, fn: boatsDay });
 registerSystem({ name: 'heli_drone04', phase: 'day', order: 70, fn: heliDroneDay });
 registerSystem({ name: 'asa04', phase: 'day', order: 71, fn: airWingDay });

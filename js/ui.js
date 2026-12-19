@@ -163,7 +163,6 @@ function updateSide() {
   if (sel.length) { el.innerHTML = sel.length === 1 ? unitPanel(sel[0]) : multiPanel(sel); bindSide(); return; }
   if (G.selB && G.buildings.includes(G.selB)) { el.innerHTML = buildingPanel(G.selB); bindSide(); return; }
   el.innerHTML = (G.mode === 'zero' || G.mode === 'deserto' || G.mode === 'pvp' ? `<h3>Marcos — Cidade do zero</h3>` : G.mode === 'vila' ? `<h3>Marcos — Povoado</h3>` : G.mode === 'porto' ? `<h3>Objetivos — Cidade-Estado Portuária</h3>` : `<h3>Objetivos — “O Inverno de Karaganda”</h3>`) + objectivesFor().map(o => `<div class="obj ${G.objectivesDone[o.id] ? 'done' : ''}">${G.objectivesDone[o.id] ? '✔' : '○'} ${o.text}</div>`).join('') +
-    (typeof TUT04 !== 'undefined' ? `<h4>📘 Tutorial guiado</h4>` + TUT04.map((t, i) => `<div class="obj ${(G.tutStep || 0) > i ? 'done' : ''}">${(G.tutStep || 0) > i ? '✔' : (G.tutStep || 0) === i ? '▶' : '○'} ${esc(t[1])}${(G.tutStep || 0) === i ? ` <button data-tutgo="${i}">Fazer agora ▸</button>` : ''}</div>`).join('') : '') +
     `<button data-goto="incident" style="margin:4px 0">⌖ Ir ao incidente</button>` +
     `<p class="dim small">Selecione edifícios ou unidades. Botão direito move; Ctrl+direito = avançar atacando; clique direito num inimigo = atacar. C = comando direto.</p>` + queuesHTML();
   bindSide();
@@ -371,7 +370,6 @@ function multiPanel(sel) {
 
 function bindSide() {
   const el = $('side');
-  el.querySelectorAll('[data-tutgo]').forEach(b => b.onclick = () => { const i = +b.dataset.tutgo; const cat = ['zona', 'redes', 'redes', 'agro'][i]; if (cat) setBuildOpen(true, cat); else if (i === 4) openModal('pesquisa'); else if (i === 5) openModal('trade'); else if (i === 6) openModal('seguranca'); });
   el.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { UI.bTab = b.dataset.btab; updateSide(); });
   el.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => {
     const inc = (G.incidents || [])[0], ib = inc && bById(inc.bid);
