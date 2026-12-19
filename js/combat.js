@@ -1062,9 +1062,16 @@ function think(u) {
   else thinkPlayer(u, best);
 }
 
+const GUARD_R = 35; // ~560 m: raio de resposta da guarnição ociosa
 function thinkPlayer(u, best) {
   const o = u.order;
   if (!o) {
+    // defesa de zona: ocioso que não está segurando fogo vai ao encontro de invasores avistados a até GUARD_R do seu posto
+    if (!best && u.stance !== 'segurar' && u.kind !== 'drone' && G.raids.some(r => r.spawned && !r.done)) {
+      const a = u.anchor || [u.x, u.y]; let g = null, gd = GUARD_R;
+      for (const e of enemiesOf(u)) if (e.alive && e.raid && e.kind !== 'air' && seenBySide(e, 0)) { const d = dist(e.x, e.y, a[0], a[1]); if (d < gd) { gd = d; g = e; } }
+      if (g) { u.anchor = a; if (!u.path || u.pathI >= u.path.length || (u.repathT = (u.repathT || 0) - 0.4) <= 0) { u.path = findPath(u, g.x, g.y, 6000); u.pathI = 0; u.repathT = 3; } u.chasing = true; return; }
+    }
     // postura agressiva: persegue inimigos avistados, mas sem se afastar mais de ~25 tiles de onde estava
     if (u.stance === 'agressiva' && best && u.kind !== 'drone') {
       if (!u.anchor) u.anchor = [u.x, u.y];

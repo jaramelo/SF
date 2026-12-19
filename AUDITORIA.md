@@ -109,3 +109,13 @@ Referência: todos os `.md` + bom senso de game design. Lidos: polimento, profun
 - **Campanha:** ainda cai no dia 70, mas por defesa (o Palácio é destruído) e por carvão no inverno. Esses ficam para as próximas etapas.
 
 **Pendente de desempenho a 100 mil:** picos de 100–270 ms (`commuteAllocate` ~65 ms/h; `moradores_dia` ~470 ms/dia).
+
+## Defesa viável (19/12/2026)
+
+**Diagnóstico** (cerco simulado, força máxima s=2,2, cidade inicial da campanha, sem ordens do jogador):
+- A guarnição nunca reagia: na postura padrão a unidade só atirava no que já estava no alcance. 1 T-72 + 1 quadrúpede + 1 pelotão destruíam o Palácio = fim de jogo.
+- Nas partidas do bot, as incursões eram todas repelidas; a campanha cai por moral 0 (motins e revolução), carvão no inverno e mortes.
+
+**Mudança:** defesa de zona (`combat.js`, `GUARD_R = 35`): unidade ociosa, fora de "segurar fogo", vai ao encontro de invasores avistados a até 35 tiles do seu posto e volta depois.
+
+**Resultado sem torres:** nenhuma facção termina o jogo. Krivoy deixa o Palácio em 91%; bandos, tribos, Rio Negro, comuna e Hanse são repelidos; a PMC fica contida.
